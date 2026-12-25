@@ -19,10 +19,14 @@ from app.security import hash_password, verify_password
 logger = logging.getLogger(__name__)
 
 
-def apply_owner_settings(db: sqlite3.Connection) -> None:
-    """Runs at every start of the server."""
-    if not settings.admin_email or not settings.admin_password or _was_used(db):
-        return
+def apply_owner_settings(db: sqlite3.Connection) -> str:
+    """Runs at every start of the server. Returns what happened, without any value."""
+    if not settings.admin_email:
+        return "ADMIN_EMAIL is missing"
+    if not settings.admin_password:
+        return "ADMIN_PASSWORD is missing"
+    if _was_used(db):
+        return "this ADMIN_PASSWORD was already used"
     try:
         owner = NewEmployee(
             employee_code=next_employee_code(db),
@@ -31,10 +35,11 @@ def apply_owner_settings(db: sqlite3.Connection) -> None:
             password=settings.admin_password,
             role="admin",
         )
-    except ValidationError:
-        # The error itself holds the password, so it must not reach the log.
-        logger.error("ADMIN_EMAIL is wrong or ADMIN_PASSWORD has under 8 characters. Nothing done.")
-        return
+    except ValidationError as error:
+        # The error itself holds the password, so only the names of the fields are shown.
+        fields = ", ".join(sorted({f"ADMIN_{item['loc'][0]}".upper() for item in error.errors()}))
+        logger.error("Nothing done, not valid: %s", fields)
+        return f"not valid: {fields}"
 
     known = db.execute("SELECT id FROM employees WHERE email = ?", (owner.email,)).fetchone()
     if known:
@@ -47,6 +52,7 @@ def apply_owner_settings(db: sqlite3.Connection) -> None:
         "INSERT INTO owner_passwords (password_hash, used_at) VALUES (?, ?)",
         (hash_password(owner.password), now().isoformat()),
     )
+    return "new ADMIN_PASSWORD applied"
 
 
 def _was_used(db: sqlite3.Connection) -> bool:

@@ -1,4 +1,5 @@
 """Login, logout and the employee's own profile."""
+import logging
 from datetime import timedelta
 
 from fastapi import APIRouter, HTTPException, Request, Response
@@ -11,6 +12,7 @@ from app.deps import SESSION_COOKIE, ClientIp, Database, User
 from app.employees import get_employee
 from app.security import hash_password, hash_token, new_token, verify_password
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 
@@ -66,6 +68,8 @@ def login(form: LoginForm, request: Request, response: Response, ip: ClientIp) -
                 "INSERT INTO failed_logins (email, attempted_at, ip, browser) VALUES (?, ?, ?, ?)",
                 (email, now().isoformat(), ip, browser),
             )
+        # Only the owner of the server sees the log, the visitor is not told which one it was.
+        logger.warning("Login failed: %s", "wrong password" if known else "no account has this email")
         raise HTTPException(401, "Wrong email or password.")
 
     token = new_token()

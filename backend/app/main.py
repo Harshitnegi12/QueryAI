@@ -1,4 +1,5 @@
 """QueryAI backend. Run from the backend folder: uvicorn app.main:app --reload"""
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -27,7 +28,7 @@ from app.website import add_website
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     create_tables()
     with open_db() as db:
-        apply_owner_settings(db)
+        app.state.owner_settings = apply_owner_settings(db)
     yield
 
 
@@ -41,9 +42,14 @@ for module in (auth, access, employees, activity, explorer, dashboard, chat, his
 
 @app.get("/api/health")
 def health(db: Database) -> dict:
-    """Also shows whether the database answers and an admin can log in."""
+    """Also shows whether the database answers and an admin can log in. Never shows a value."""
     admin = db.execute("SELECT 1 FROM employees WHERE role = 'admin' AND is_active = 1").fetchone()
-    return {"status": "ok", "has_admin": admin is not None}
+    return {
+        "status": "ok",
+        "has_admin": admin is not None,
+        "owner_settings": app.state.owner_settings,
+        "version": os.environ.get("VERCEL_GIT_COMMIT_SHA", "")[:7],
+    }
 
 
 add_website(app)

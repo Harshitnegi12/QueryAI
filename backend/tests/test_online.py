@@ -104,7 +104,9 @@ def test_a_short_admin_password_stays_out_of_the_log(monkeypatch, caplog):
     monkeypatch.setattr(settings, "admin_email", "first@example.com")
     monkeypatch.setattr(settings, "admin_password", "short")
     with TestClient(app) as client:
-        assert client.get("/api/health").status_code == 200
+        health = client.get("/api/health").json()
+    assert health["owner_settings"] == "not valid: ADMIN_PASSWORD"
+    assert not health["has_admin"]
     assert "Nothing done" in caplog.text
     assert "'short'" not in caplog.text
 
