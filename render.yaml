@@ -1,4 +1,4 @@
-# Tells Render (render.com) how to run QueryAI for free.
+# A second choice for hosting: tells Render (render.com) how to run QueryAI for free.
 # "sync: false" means: Render asks for the value. Never write a key in this file.
 services:
   - type: web
@@ -10,10 +10,6 @@ services:
     envVars:
       - key: ONLINE
         value: "true"
-      - key: QUESTIONS_PER_DAY
-        value: "30"
-      - key: QUESTIONS_PER_DAY_EVERYONE
-        value: "120"
       - key: ADMIN_NAME
         sync: false
       - key: ADMIN_EMAIL

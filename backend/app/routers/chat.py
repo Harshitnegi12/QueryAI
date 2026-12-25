@@ -58,18 +58,18 @@ def ask_plan(plan: Plan, data: ChosenData, user: User) -> dict:
 
 def _check_daily_limit(user: CurrentUser) -> None:
     """The free AI allows only so many questions, so nobody can use up all of them."""
-    mine, everyone = settings.questions_per_day, settings.questions_per_day_everyone
-    if not mine and not everyone:
+    if not settings.online:
         return
+    mine, everyone = settings.questions_per_day, settings.questions_per_day_everyone
     with open_db() as db:
         asked, asked_by_all = db.execute(
             "SELECT COALESCE(SUM(employee_id = ?), 0), COUNT(*) FROM query_history "
             f"WHERE date(created_at, {INDIA_SQL}) = ?",
             (user.id, india_now().date().isoformat()),
         ).fetchone()
-    if mine and asked >= mine:
+    if asked >= mine:
         raise HTTPException(429, f"You have asked {mine} questions today. Please come back tomorrow.")
-    if everyone and asked_by_all >= everyone:
+    if asked_by_all >= everyone:
         raise HTTPException(429, "The team has used today's questions. Please come back tomorrow.")
 
 

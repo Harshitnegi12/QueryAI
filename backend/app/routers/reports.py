@@ -5,8 +5,8 @@ from typing import Literal
 from fastapi import APIRouter, Response
 
 from app.activity import log_activity
+from app.csv_file import make_csv
 from app.deps import Database, User
-from app.reports import make_csv, make_excel, make_pdf
 from app.routers.history import load_answer
 
 router = APIRouter(prefix="/api/reports", tags=["reports"])
@@ -29,6 +29,9 @@ def download_report(
     table: bool = True,
 ) -> Response:
     """The sql, chart and table choices are for PDF only."""
+    # Loaded here, because the PDF and Excel packages would slow down the start of the server.
+    from app.reports import make_excel, make_pdf
+
     answer = load_answer(db, user, history_id)
     if format == "pdf":
         content = make_pdf(answer, user.name, show_sql=sql, show_chart=chart, show_table=table)

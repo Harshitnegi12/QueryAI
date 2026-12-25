@@ -1,13 +1,16 @@
 """All settings live here. Secrets are read from backend/.env."""
 from pathlib import Path
 
+from pydantic import AliasChoices, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=BACKEND_DIR / ".env", extra="ignore", hide_input_in_errors=True
+    )
 
     shop_path: Path = BACKEND_DIR / "data" / "shop.sqlite"
     chinook_path: Path = BACKEND_DIR / "data" / "chinook.sqlite"
@@ -21,16 +24,17 @@ class Settings(BaseSettings):
     max_requests_per_ip: int = 3
     max_failed_logins_per_ip: int = 20
 
-    # Set by the host, see render.yaml. On a laptop these stay as they are.
-    online: bool = False  # Safer cookies, no API page, and visitors come through a proxy.
+    # Set by the host, see the README. On a laptop these stay as they are.
+    vercel: bool = False  # Vercel sets this by itself.
+    online: bool = False  # Safer cookies, no API page, question limits. On by itself with Turso.
     website_path: Path = BACKEND_DIR.parent / "frontend" / "dist"
-    turso_url: str = ""
-    turso_token: str = ""
+    turso_url: str = Field("", validation_alias=AliasChoices("turso_url", "turso_database_url"))
+    turso_token: str = Field("", validation_alias=AliasChoices("turso_token", "turso_auth_token"))
     admin_name: str = "Admin"  # The first admin. Made once, when there is no admin yet.
     admin_email: str = ""
     admin_password: str = ""
-    questions_per_day: int = 0  # For each person. 0 means no limit.
-    questions_per_day_everyone: int = 0
+    questions_per_day: int = 30  # For each person. Counted only online.
+    questions_per_day_everyone: int = 120
 
     query_timeout_seconds: float = 5
     query_row_limit: int = 1000
@@ -47,6 +51,13 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     pinecone_api_key: str = ""
     pinecone_timeout_seconds: float = 6
+
+    @model_validator(mode="after")
+    def check_online(self) -> "Settings":
+        self.online = self.online or self.vercel or bool(self.turso_url)
+        if self.online and not self.turso_url:
+            raise ValueError("Add TURSO_URL and TURSO_TOKEN to the settings of the host.")
+        return self
 
 
 settings = Settings()

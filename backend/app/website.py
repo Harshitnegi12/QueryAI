@@ -1,4 +1,4 @@
-"""Serves the finished website next to the API, so online one server is enough."""
+"""Serves the finished website next to the API. On Vercel, vercel.json does this instead."""
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from starlette.datastructures import MutableHeaders

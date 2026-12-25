@@ -1,5 +1,4 @@
-"""Builds report files from a query result."""
-import csv
+"""Builds the PDF and Excel report of an answer."""
 import io
 
 from fpdf import FPDF
@@ -9,8 +8,9 @@ from openpyxl.chart import BarChart, LineChart, Reference
 from openpyxl.styles import Font
 from openpyxl.utils import get_column_letter
 
-from app.db.app_db import india_now
 from app.config import BACKEND_DIR
+from app.csv_file import safe_cell
+from app.db.app_db import india_now
 from app.results import format_value, label_column
 
 FONTS = BACKEND_DIR / "assets" / "fonts"
@@ -22,21 +22,6 @@ EXCEL_MONEY = {
     "USD": "$#,##0.00",
     "INR": r'[>=10000000]"₹"##\,##\,##\,##0.00;[>=100000]"₹"##\,##\,##0.00;"₹"#,##0.00',
 }
-
-
-def safe_cell(value: object) -> object:
-    """Stop Excel from running text that looks like a formula."""
-    if isinstance(value, str) and value.startswith(("=", "+", "-", "@", "\t", "\r")):
-        return f"'{value}"
-    return value
-
-
-def make_csv(columns: list[str], rows: list[list]) -> bytes:
-    output = io.StringIO()
-    writer = csv.writer(output)
-    writer.writerow(columns)
-    writer.writerows([safe_cell(value) for value in row] for row in rows)
-    return output.getvalue().encode("utf-8-sig")  # The mark tells Excel this is UTF-8.
 
 
 def make_excel(answer: dict, author: str) -> bytes:

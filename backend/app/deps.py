@@ -15,9 +15,15 @@ SESSION_COOKIE = "queryai_session"
 
 
 def get_client_ip(request: Request) -> str:
-    """Online, the host's proxy sits in between and writes the visitor's address in a header."""
+    """Online, the host's proxy sits in between and writes the visitor's address in a header.
+
+    Each host has its own header, and visitors can fake the header of the other one.
+    """
     direct = request.client.host if request.client else ""
-    return request.headers.get("cf-connecting-ip", direct) if settings.online else direct
+    if not settings.online:
+        return direct
+    header = "x-vercel-forwarded-for" if settings.vercel else "cf-connecting-ip"
+    return request.headers.get(header, direct)
 
 
 ClientIp = Annotated[str, Depends(get_client_ip)]

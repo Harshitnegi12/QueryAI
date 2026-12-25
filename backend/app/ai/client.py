@@ -1,15 +1,18 @@
 """Talks to the AI. Gemini answers first, then a lighter Gemini, then Groq."""
+from __future__ import annotations
+
 import logging
 import time
 from collections.abc import Callable, Iterator
 from functools import partial
+from typing import TYPE_CHECKING
 
-from langchain_core.language_models import BaseChatModel
-from langchain_google_genai import ChatGoogleGenerativeAI
-from langchain_groq import ChatGroq
 from pydantic import BaseModel
 
 from app.config import settings
+
+if TYPE_CHECKING:
+    from langchain_core.language_models import BaseChatModel
 
 logger = logging.getLogger(__name__)
 
@@ -24,12 +27,17 @@ _resting_until: dict[str, float] = {}
 
 def _models() -> Iterator[tuple[str, Callable[[], BaseChatModel]]]:
     limits = {"timeout": settings.ai_timeout_seconds, "max_retries": 1}
+    # LangChain is loaded with the first question, so the server itself starts fast.
     if settings.gemini_api_key:
+        from langchain_google_genai import ChatGoogleGenerativeAI
+
         for name in filter(None, (settings.gemini_model, settings.gemini_backup_model)):
             yield name, partial(
                 ChatGoogleGenerativeAI, model=name, api_key=settings.gemini_api_key, **limits
             )
     if settings.groq_api_key:
+        from langchain_groq import ChatGroq
+
         name = settings.groq_model
         yield name, partial(ChatGroq, model=name, api_key=settings.groq_api_key, **limits)
 

@@ -41,16 +41,26 @@ Put a free key from pinecone.io in `backend/.env` as `PINECONE_API_KEY`, then ru
 
 Without a key, the AI reads the descriptions of all tables.
 
-## Put it online
+## Put it online with Vercel
 
-The website and the API run as one free server on Render. Accounts and history are saved on Turso, because the free server forgets its files.
+`vercel.json` runs the website and the API as one free Vercel project. Accounts and history are saved on Turso, because Vercel keeps no files.
 
 1. On turso.tech, make a database and a token for it with read and write access.
-2. On render.com, choose **New > Blueprint** and connect this repository. Render reads `render.yaml`.
-3. Fill in the values Render asks for: the Turso address and token, the Gemini key, and the name, email and password of the first admin (8 or more characters).
-4. Press **Deploy Blueprint**. Colleagues use **Sign up**, and the admin approves them on the Employees page.
+2. On vercel.com, choose **Add New > Project** and import this repository. Keep the root folder as it is.
+3. Under **Environment Variables**, add these:
 
-The free server sleeps after 15 minutes without visitors, so the next visit takes about a minute.
+   | Name | Value |
+   | --- | --- |
+   | `TURSO_URL` | The database address, `libsql://...` |
+   | `TURSO_TOKEN` | The database token |
+   | `GEMINI_API_KEY` | The Gemini key |
+   | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | The first admin. The password needs 8 or more characters |
+
+4. Press **Deploy**. Colleagues use **Sign up**, and the admin approves them on the Employees page.
+
+Every push to `main` puts the new version online. Each person can ask 30 questions a day and the whole team 120, see `backend/app/config.py`.
+
+`render.yaml` and `Dockerfile` are a second choice: the same app on render.com, with **New > Blueprint**.
 
 ## Run the tests
 

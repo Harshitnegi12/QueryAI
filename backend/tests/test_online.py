@@ -1,12 +1,14 @@
 """What is different when the app runs on the internet."""
+import json
 import sqlite3
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app.config import settings
+from app.config import BACKEND_DIR, Settings, settings
 from app.db.app_db import create_tables, now, open_db
 from app.main import app
+from app.website import SAFE_HEADERS
 from tests.conftest import PASSWORD, use_fake_turso
 
 
@@ -90,6 +92,7 @@ def test_many_wrong_logins_from_one_address(client, login, monkeypatch):
 @pytest.mark.parametrize("limit", ["questions_per_day", "questions_per_day_everyone"])
 def test_daily_question_limit(client, login, monkeypatch, limit):
     employee_id = login("employee").json()["id"]
+    monkeypatch.setattr(settings, "online", True)
     monkeypatch.setattr(settings, limit, 1)
     with open_db() as db:
         db.execute(
@@ -97,3 +100,31 @@ def test_daily_question_limit(client, login, monkeypatch, limit):
             (employee_id, now().isoformat()),
         )
     assert client.post("/api/chat", json={"question": "Top artists"}).status_code == 429
+
+
+def test_vercel_turns_on_the_online_settings(monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setenv("TURSO_DATABASE_URL", "")
+    with pytest.raises(ValueError, match="TURSO_URL"):
+        Settings(_env_file=None)
+    monkeypatch.setenv("TURSO_DATABASE_URL", "libsql://test.turso.io")
+    assert Settings(_env_file=None).online
+
+
+@pytest.mark.parametrize(
+    ("is_vercel", "header"), [(True, "x-vercel-forwarded-for"), (False, "cf-connecting-ip")]
+)
+def test_visitor_address_comes_from_the_host(client, monkeypatch, is_vercel, header):
+    monkeypatch.setattr(settings, "online", True)
+    monkeypatch.setattr(settings, "vercel", is_vercel)
+    headers = {"x-vercel-forwarded-for": "1.1.1.1", "cf-connecting-ip": "2.2.2.2"}
+    form = {"email": "nobody@example.com", "password": "wrong-password"}
+    client.post("/api/auth/login", json=form, headers=headers)
+    with open_db() as db:
+        assert db.execute("SELECT ip FROM failed_logins").fetchone()[0] == headers[header]
+
+
+def test_vercel_sends_the_same_safe_headers():
+    config = json.loads((BACKEND_DIR.parent / "vercel.json").read_text(encoding="utf-8"))
+    sent = {item["key"]: item["value"] for item in config["services"]["frontend"]["headers"][0]["headers"]}
+    assert sent.items() >= SAFE_HEADERS.items()
