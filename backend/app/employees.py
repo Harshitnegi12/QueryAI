@@ -3,9 +3,9 @@ import sqlite3
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
-from app.db.app_db import now
+from app.db.app_db import india_now, now
 from app.security import NewPassword, hash_password
 
 PUBLIC_COLUMNS = (
@@ -23,6 +23,16 @@ class EmployeeDetails(BaseModel):
     department: str = Field(default="", max_length=100)
     role: Literal["admin", "employee"] = "employee"
     joining_date: date | None = None
+
+
+class OwnProfile(BaseModel):
+    """What employees may change themselves. The email, role and dates stay with the admin."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str = Field(min_length=1, max_length=100)
+    department: str = Field(min_length=1, max_length=100)
+    phone: str = Field(default="", max_length=30)
 
 
 class NewEmployee(EmployeeDetails):
@@ -52,6 +62,7 @@ def create_employee(db: sqlite3.Connection, employee: NewEmployee) -> int:
 def save_employee(db: sqlite3.Connection, employee: EmployeeDetails, password_hash: str) -> int:
     values = employee.model_dump(mode="json", exclude={"password"})
     values |= {"password_hash": password_hash, "created_at": now().isoformat()}
+    values["joining_date"] = values["joining_date"] or india_now().date().isoformat()
     cursor = db.execute(
         "INSERT INTO employees (employee_code, name, email, phone, department, role, "
         "joining_date, password_hash, created_at) VALUES (:employee_code, :name, :email, "

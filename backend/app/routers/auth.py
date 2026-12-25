@@ -9,7 +9,7 @@ from app.activity import log_activity
 from app.config import settings
 from app.db.app_db import now, open_db
 from app.deps import SESSION_COOKIE, ClientIp, Database, User
-from app.employees import get_employee
+from app.employees import OwnProfile, get_employee
 from app.security import NewPassword, hash_password, hash_token, new_token, verify_password
 
 logger = logging.getLogger(__name__)
@@ -117,6 +117,16 @@ def logout(db: Database, user: User, response: Response) -> None:
 
 @router.get("/me")
 def my_profile(db: Database, user: User) -> dict:
+    return get_employee(db, user.id)
+
+
+@router.put("/profile")
+def save_profile(form: OwnProfile, db: Database, user: User) -> dict:
+    db.execute(
+        "UPDATE employees SET name = ?, department = ?, phone = ? WHERE id = ?",
+        (form.name, form.department, form.phone, user.id),
+    )
+    log_activity(db, user.id, user.session_id, "employee_change", "Updated own profile")
     return get_employee(db, user.id)
 
 

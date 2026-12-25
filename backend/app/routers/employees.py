@@ -56,7 +56,7 @@ def update_employee(employee_id: int, form: EmployeeUpdate, db: Database, admin:
         db.execute(
             "UPDATE employees SET employee_code = :employee_code, name = :name, email = :email, "
             "phone = :phone, department = :department, role = :role, "
-            "joining_date = :joining_date, is_active = :is_active WHERE id = :id",
+            "joining_date = COALESCE(:joining_date, joining_date), is_active = :is_active WHERE id = :id",
             {**form.model_dump(mode="json"), "id": employee_id},
         )
     except sqlite3.IntegrityError as error:

@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 
 from app.activity import log_activity
 from app.config import settings
-from app.db.app_db import now, open_db
+from app.db.app_db import india_now, now, open_db
 from app.deps import Admin, ClientIp, Database
 from app.employees import (
     EMAIL_PATTERN,
@@ -75,7 +75,7 @@ def approve(request_id: int, db: Database, admin: Admin) -> dict:
         name=waiting["name"],
         email=waiting["email"],
         role="employee",
-        joining_date=now().date(),
+        joining_date=india_now().date(),
     )
     try:
         employee_id = save_employee(db, details, waiting["password_hash"])

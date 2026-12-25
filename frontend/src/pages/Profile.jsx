@@ -4,6 +4,7 @@ import { errorMessage } from '../api/client.js'
 import { useChangePassword, useMySessions } from '../api/profile.js'
 import BarList from '../components/BarList.jsx'
 import ErrorCard from '../components/ErrorCard.jsx'
+import ProfileDialog from '../components/ProfileDialog.jsx'
 import Skeleton from '../components/Skeleton.jsx'
 import ThemeChoices from '../components/ThemeChoices.jsx'
 import { formatBrowser, formatDay, formatDuration, formatTime } from '../data/format.js'
@@ -34,6 +35,7 @@ export default function Profile() {
 }
 
 function Details({ user }) {
+  const [isEditing, setIsEditing] = useState(false)
   const details = [
     ['Employee ID', user.employee_code],
     ['Email', user.email],
@@ -44,7 +46,11 @@ function Details({ user }) {
   ]
   return (
     <section className="card">
-      <h2 className="mb-3 text-xl">{user.name}</h2>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-xl">{user.name}</h2>
+        <button type="button" className="btn btn-quiet" onClick={() => setIsEditing(true)}>Edit profile</button>
+      </div>
+      {isEditing && <ProfileDialog user={user} title="Edit your profile" closeText="Cancel" onClose={() => setIsEditing(false)} />}
       <dl>
         {details.map(([name, value]) => (
           <div key={name} className="flex justify-between gap-4 border-t border-line py-2.5">

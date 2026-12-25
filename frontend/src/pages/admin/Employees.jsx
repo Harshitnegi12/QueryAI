@@ -7,10 +7,14 @@ import EmployeeForm from '../../components/EmployeeForm.jsx'
 import ErrorCard from '../../components/ErrorCard.jsx'
 import NewPasswordForm from '../../components/NewPasswordForm.jsx'
 import Skeleton from '../../components/Skeleton.jsx'
-import { formatDateTime, formatDuration } from '../../data/format.js'
+import { formatDateTime, formatDay, formatDuration } from '../../data/format.js'
 import { useToast } from '../../stores/toastStore.js'
 
 const NEW_EMPLOYEE = {}
+const GROUPS = [
+  { role: 'admin', title: 'Admin' },
+  { role: 'employee', title: 'Employees', empty: 'No employees yet. Add one, or approve a sign-up.' },
+]
 const SMALL_BUTTON = 'btn btn-quiet px-3 text-[13px]'
 
 export default function Employees() {
@@ -49,11 +53,20 @@ export default function Employees() {
       </div>
       {editing && <EmployeeForm key={editing.id ?? 'new'} employee={editing} onClose={() => setEditing(null)} />}
       {locked && <NewPasswordForm key={locked.id} employee={locked} onClose={() => setLocked(null)} />}
-      {shown.length ? (
-        <EmployeeTable employees={shown} onEdit={(employee) => open(employee, null)} onNewPassword={(employee) => open(null, employee)} />
-      ) : (
-        <p className="card text-quiet">No employee matches. Try another name.</p>
-      )}
+      {GROUPS.map(({ role, title, empty }) => {
+        const people = shown.filter((employee) => employee.role === role)
+        if (!people.length && role === 'admin') return null
+        return (
+          <section key={role} className="card relative overflow-x-auto px-3 py-2">
+            <h2 className="px-3 pt-3 pb-1">{title} <span className="font-normal text-quiet">{people.length}</span></h2>
+            {people.length ? (
+              <EmployeeTable employees={people} onEdit={(employee) => open(employee, null)} onNewPassword={(employee) => open(null, employee)} />
+            ) : (
+              <p className="px-3 pb-3 text-quiet">{words ? 'No employee matches. Try another name.' : empty}</p>
+            )}
+          </section>
+        )
+      })}
     </>
   )
 }
@@ -76,12 +89,12 @@ function EmployeeTable({ employees, onEdit, onNewPassword }) {
   }
 
   return (
-    <div className="card relative overflow-x-auto px-3 py-2">
+    <>
       {error && <p className="role-3 px-3 py-2 font-medium text-role" role="alert">{errorMessage(error)}</p>}
       <table className="table table-stack">
         <thead>
           <tr>
-            {['Employee', 'Department', 'Role', 'Last active', 'Last 7 days', 'Account'].map((title) => (
+            {['Employee', 'Department', 'Joined', 'Last active', 'Last 7 days', 'Account'].map((title) => (
               <th key={title} scope="col">{title}</th>
             ))}
           </tr>
@@ -117,7 +130,7 @@ function EmployeeTable({ employees, onEdit, onNewPassword }) {
                 )}
               </td>
               <td data-label="Department">{employee.department || '-'}</td>
-              <td data-label="Role">{employee.role === 'admin' ? 'Admin' : 'Employee'}</td>
+              <td data-label="Joined" className="whitespace-nowrap">{employee.joining_date ? formatDay(employee.joining_date) : '-'}</td>
               <td data-label="Last active" className="whitespace-nowrap">{formatDateTime(employee.last_active_at)}</td>
               <td data-label="Last 7 days" className="whitespace-nowrap tabular-nums">{formatDuration(employee.week_seconds)}</td>
               <td data-label="Account">
@@ -127,7 +140,7 @@ function EmployeeTable({ employees, onEdit, onNewPassword }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </>
   )
 }
 

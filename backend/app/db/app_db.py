@@ -24,6 +24,14 @@ NEW_COLUMNS = [
     ("employees", "removed_at", "TEXT NOT NULL DEFAULT ''"),
 ]
 
+# Accounts without a joining date get the day they were made, in India's time.
+# Before 26 December 2026 approvals saved the UTC day, which is a day early after midnight.
+FILL_JOINING_DATES = f"""
+    UPDATE employees SET joining_date = date(created_at, {INDIA_SQL})
+    WHERE joining_date IS NULL
+       OR (joining_date = date(created_at) AND created_at < '2026-12-26')
+"""
+
 
 def now() -> datetime:
     return datetime.now(UTC).replace(microsecond=0)
@@ -61,3 +69,4 @@ def create_tables() -> None:
         for table, column, kind in NEW_COLUMNS:
             if column not in [row["name"] for row in db.execute(f"PRAGMA table_info({table})")]:
                 db.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind}")
+        db.execute(FILL_JOINING_DATES)

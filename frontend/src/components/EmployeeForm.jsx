@@ -9,7 +9,7 @@ const FIELDS = [
   { name: 'employee_code', label: 'Employee ID', required: true },
   { name: 'department', label: 'Department' },
   { name: 'phone', label: 'Phone', type: 'tel' },
-  { name: 'joining_date', label: 'Joining date', type: 'date' },
+  { name: 'joining_date', label: 'Joining date, empty means today', type: 'date' },
 ]
 
 /** Adds an employee, or edits one when `employee` has an id. */
@@ -36,7 +36,7 @@ export default function EmployeeForm({ employee, onClose }) {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {FIELDS.map(({ name, label, type = 'text', required }) => (
             <label key={name}>
-              <span className="label">{label}</span>
+              <span className="label">{isNew ? label : label.split(',')[0]}</span>
               <input type={type} className="field" autoComplete="off" required={required} value={form[name] ?? ''} onChange={change(name)} />
             </label>
           ))}

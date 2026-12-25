@@ -277,7 +277,12 @@
     @apply mx-auto mt-[12dvh] mb-0 w-[min(620px,calc(100vw-24px))] rounded-xl border border-line bg-card p-0 text-ink shadow-panel;
     animation: page-in 0.15s ease-out;
   }
-  .search-dialog::backdrop {
+  .form-dialog {
+    @apply m-auto max-h-[calc(100dvh-24px)] w-[min(440px,calc(100vw-24px))] overflow-y-auto rounded-xl border border-line bg-card p-0 text-ink shadow-panel;
+    animation: page-in 0.15s ease-out;
+  }
+  .search-dialog::backdrop,
+  .form-dialog::backdrop {
     background: rgb(8 14 11 / 0.42);
   }
 
