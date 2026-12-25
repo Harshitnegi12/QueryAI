@@ -16,10 +16,10 @@ const TYPES = [
   { value: 'pie', name: 'Pie' },
 ]
 const COLOURS = [
-  { value: 'var(--c1)', name: 'Green' },
+  { value: 'var(--c1)', name: 'Purple' },
   { value: 'var(--c2)', name: 'Blue' },
-  { value: 'var(--c3)', name: 'Amber' },
-  { value: 'var(--c4)', name: 'Violet' },
+  { value: 'var(--c3)', name: 'Pink' },
+  { value: 'var(--c4)', name: 'Amber' },
 ]
 const MAX_POINTS = 12
 

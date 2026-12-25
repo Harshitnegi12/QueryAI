@@ -39,7 +39,7 @@ export default function Landing() {
   )
 }
 
-/** Stays on top. The green line shows how far the page is read. */
+/** Stays on top. The purple line shows how far the page is read. */
 function Header() {
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-card">
