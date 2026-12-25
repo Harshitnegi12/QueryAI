@@ -4,7 +4,6 @@ import pytest
 from app.ai import pipeline
 from app.ai.client import AiUnavailable
 from app.ai.models import Draft, Review
-from app.ai.summary import summarize
 
 GOOD_SQL = "SELECT BillingCountry AS country, ROUND(SUM(Total), 2) AS revenue\nFROM Invoice\nGROUP BY country\nORDER BY revenue DESC\nLIMIT 3"
 WRONG_SQL = "SELECT BillingCountry AS country, COUNT(*) AS revenue FROM Invoice GROUP BY country"
@@ -52,6 +51,7 @@ def test_good_answer(client, login, fake_ai):
     answer = ask(client).json()
     assert answer["rows"][0] == ["USA", 523.06]
     assert answer["summary"] == "USA has the highest revenue: $523.06."
+    assert answer["chart"]["type"] == "bar"
     assert answer["fixes"] == []
     assert len(answer["follow_ups"]) == 3
 
@@ -129,16 +129,3 @@ def test_history_is_private(client, login, fake_ai):
     login("admin")
     assert client.get("/api/history").json() == []
     assert len(client.get("/api/history", params={"everyone": True}).json()) == 1
-
-
-@pytest.mark.parametrize(
-    ("columns", "rows", "expected"),
-    [
-        (["name"], [], "No rows match this question."),
-        (["never_sold"], [[1519]], "Never sold: 1,519."),
-        (["Name"], [["A"], ["B"]], "Found 2 rows."),
-        (["artist", "tracks"], [["A", 2], ["B", 9]], "B has the highest tracks: 9."),
-    ],
-)
-def test_summary(columns, rows, expected):
-    assert summarize({"columns": columns, "rows": rows, "truncated": False}) == expected

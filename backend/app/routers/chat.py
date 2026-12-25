@@ -10,10 +10,10 @@ from pydantic import BaseModel, Field, StringConstraints
 from app.activity import log_activity
 from app.ai.client import AiUnavailable
 from app.ai.pipeline import Answer, CannotAnswer, answer_question
-from app.ai.summary import summarize
 from app.db import chinook
 from app.db.app_db import now, open_db
 from app.deps import CurrentUser, User
+from app.results import describe
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
 
@@ -56,11 +56,11 @@ def ask(form: Question, user: User) -> dict:
         "id": history_id,
         "question": form.question,
         "title": answer.title,
-        "summary": summarize(answer.result),
         "sql": answer.sql,
         "fixes": answer.fixes,
         "follow_ups": answer.follow_ups,
         **answer.result,
+        **describe(answer.result),
     }
 
 

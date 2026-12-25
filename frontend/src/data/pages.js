@@ -19,7 +19,11 @@ export const MENU = [
         name: 'Ask a question',
         about: 'Type it the way you would say it',
         icon: 'chat',
-        help: [],
+        help: [
+          'Write a question in plain English and press Ask.',
+          'Every answer is checked before you see it.',
+          'Switch between chart, table and SQL above each result.',
+        ],
       },
     ],
   },

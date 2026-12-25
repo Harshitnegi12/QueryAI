@@ -9,6 +9,7 @@ import Skeleton from '../components/Skeleton.jsx'
 import TrendChart from '../components/TrendChart.jsx'
 import WorldMap from '../components/WorldMap.jsx'
 import { formatCount, formatMoney, formatPeriod } from '../data/format.js'
+import { useChat } from '../stores/chatStore.js'
 
 const YEARS = [
   ...[2021, 2022, 2023, 2024, 2025].map((year) => ({ value: year, name: String(year) })),
@@ -34,11 +35,15 @@ export default function Home() {
 function AskBox() {
   const [question, setQuestion] = useState('')
   const navigate = useNavigate()
-  const ask = (text) => navigate('/chat', { state: { question: text } })
+  const askInChat = useChat((state) => state.ask)
+  const ask = (text) => {
+    askInChat(text)
+    navigate('/chat')
+  }
 
   const submit = (event) => {
     event.preventDefault()
-    if (question.trim()) ask(question.trim())
+    if (question.trim().length >= 3) ask(question.trim())
   }
 
   return (
@@ -49,6 +54,7 @@ function AskBox() {
           className="field min-h-12 min-w-0 flex-1 text-base"
           placeholder="Ask about sales, artists, customers or tracks"
           autoComplete="off"
+          minLength={3}
           maxLength={500}
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
@@ -168,7 +174,7 @@ function SalesCards({ data }) {
           <p className="mt-1 mb-3 text-quiet">
             Best {data.year ? 'month' : 'year'}: {best.name}, with {formatMoney(best.value)}
           </p>
-          <TrendChart rows={trend} format={formatMoney} />
+          <TrendChart rows={trend} name="Revenue" format={formatMoney} isMoney />
         </section>
         <section className="card">
           <h2 className="mb-3.5">Top artists</h2>

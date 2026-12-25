@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './client.js'
+import { useChat } from '../stores/chatStore.js'
 
 const USER_KEY = ['user']
 
 /** Switches the user and forgets everything the previous user had loaded. */
 function changeUser(queryClient, user) {
   queryClient.setQueryData(USER_KEY, user)
+  useChat.getState().clear()
   queryClient.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== USER_KEY[0] })
 }
 
