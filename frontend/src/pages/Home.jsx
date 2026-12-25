@@ -1,20 +1,29 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { lazy, Suspense, useState } from 'react'
+import { Link, useNavigate, useOutletContext } from 'react-router'
 import { useDashboard, useProgress } from '../api/dashboard.js'
 import BarList from '../components/BarList.jsx'
-import CountUp from '../components/motion/CountUp.jsx'
+import BusyDays from '../components/home/BusyDays.jsx'
+import FilterBar from '../components/home/FilterBar.jsx'
+import Highlights from '../components/home/Highlights.jsx'
+import LatestOrders from '../components/home/LatestOrders.jsx'
+import NumberCards from '../components/home/NumberCards.jsx'
+import TimeCard from '../components/home/TimeCard.jsx'
+import TopProducts from '../components/home/TopProducts.jsx'
 import ErrorCard from '../components/ErrorCard.jsx'
 import Icon from '../components/Icon.jsx'
-import Segments from '../components/Segments.jsx'
 import Skeleton from '../components/Skeleton.jsx'
-import TrendChart from '../components/TrendChart.jsx'
-import { formatColumn, formatCount, formatPeriod, MONEY } from '../data/format.js'
+import { capitalise, formatShort } from '../data/format.js'
+import { measureFormat, toBars } from '../data/sales.js'
 import { useChat } from '../stores/chatStore.js'
 import { useDataset } from '../stores/datasetStore.js'
+import { useHome } from '../stores/homeStore.js'
+
+const SalesMap = lazy(() => import('../components/maps/SalesMap.jsx'))
 
 const HIDE_KEY = 'queryai-hide-get-started'
 const IDEAS_SHOWN = 3
-const PLACES_SHOWN = 6
+const CATEGORIES_SHOWN = 8
+const PLACES_SHOWN = 5
 
 export default function Home() {
   return (
@@ -27,6 +36,7 @@ export default function Home() {
 }
 
 function AskBox() {
+  const { user } = useOutletContext()
   const [question, setQuestion] = useState('')
   const { ideas, placeholder } = useDataset()
   const navigate = useNavigate()
@@ -43,6 +53,7 @@ function AskBox() {
 
   return (
     <section className="card pb-2.5">
+      <h2 className="mb-3 text-[17px]">{greeting()}, {user.name.split(' ')[0]}. What would you like to know?</h2>
       <form onSubmit={submit} className="flex gap-2.5">
         <input
           aria-label="Your question"
@@ -104,20 +115,21 @@ function GetStarted() {
   )
 }
 
-function SalesOverview() {
-  const { years } = useDataset()
-  const [year, setYear] = useState(years.at(-1))
-  const { data, error, isPending, refetch } = useDashboard(year)
+function greeting() {
+  const hour = new Date().getHours()
+  if (hour < 12) return 'Good morning'
+  return hour < 17 ? 'Good afternoon' : 'Good evening'
+}
 
+function SalesOverview() {
+  const filters = useHome((state) => state.filters)
+  const { data, error, isPending, refetch } = useDashboard(filters)
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-[17px]">Sales overview</h2>
-        <Segments label="Year" options={[...years.map((value) => ({ value, name: String(value) })), { value: null, name: 'All years' }]} value={year} onChange={setYear} />
-      </div>
+      <FilterBar />
       {error && <ErrorCard error={error} onRetry={refetch} />}
       {isPending && <SalesSkeleton />}
-      {data && !error && <SalesCards data={data} />}
+      {data && !error && (data.totals.orders ? <SalesCards data={data} /> : <NothingSold />)}
     </>
   )
 }
@@ -125,71 +137,72 @@ function SalesOverview() {
 function SalesSkeleton() {
   return (
     <>
-      <Skeleton className="h-32" />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[1, 2, 3, 4].map((number) => <Skeleton key={number} className="h-36" />)}
+      </div>
       <Skeleton className="h-80" />
     </>
   )
 }
 
-function compareWithLastYear({ year, totals, previous_totals: previous }, key, format, years) {
-  if (!year) return `${years[0]} to ${years.at(-1)}`
-  if (!previous) return 'First year of data'
-  const change = totals[key] - previous[key]
-  if (change === 0) return `Same as ${year - 1}`
-  return `${format(Math.abs(change))} ${change > 0 ? 'more' : 'less'} than ${year - 1}`
+function NothingSold() {
+  const clear = useHome((state) => state.clear)
+  return (
+    <section className="card py-14 text-center">
+      <h2 className="text-xl">Nothing was sold for this choice</h2>
+      <p className="mt-1.5 mb-4 text-quiet">Remove a filter, or pick another year.</p>
+      <button type="button" className="btn btn-primary" onClick={clear}>Clear all filters</button>
+    </section>
+  )
 }
 
-const toBars = (rows, name = 'name') => rows.map((row) => ({ name: row[name], value: row.revenue }))
-
 function SalesCards({ data }) {
-  const { currency, years } = useDataset()
-  const money = MONEY[currency]
-  const trend = data.trend.map((row) => ({ name: formatPeriod(row.period), value: row.revenue }))
-  const best = trend.reduce((top, row) => (row.value > top.value ? row : top))
-  const [top, groups] = data.top_lists
+  const { filters, measure, toggle } = useHome()
+  const { currency, words } = useDataset()
+  // An average cannot be split into parts, so the lists show revenue then.
+  const listMeasure = measure === 'average' ? 'revenue' : measure
+  const format = (value) => formatShort(value, measureFormat(listMeasure, currency))
 
   return (
     <>
-      <div className="cells sm:grid-cols-2 lg:grid-cols-4">
-        {Object.entries(data.totals).map(([key, value]) => {
-          const format = key === 'revenue' ? money : formatCount
-          return (
-            <section key={key}>
-              <h3 className="text-[14.5px] font-normal tracking-normal text-quiet">{formatColumn(key)}</h3>
-              <p className="text-[28px] leading-[1.35] font-semibold tracking-tight"><CountUp value={value} format={format} /></p>
-              <p className="text-[13px] text-quiet">{compareWithLastYear(data, key, format, years)}</p>
-            </section>
-          )
-        })}
-      </div>
-
-      <div className="grid grid-cols-1 gap-[18px] lg:grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)]">
+      <NumberCards data={data} />
+      <div className="grid grid-cols-1 gap-[18px] xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)]">
+        <TimeCard data={data} />
         <section className="card">
-          <h2>{data.year ? `Revenue by month, ${data.year}` : 'Revenue by year'}</h2>
-          <p className="mt-1 mb-3 text-quiet">
-            Best {data.year ? 'month' : 'year'}: {best.name}, with {money(best.value)}
-          </p>
-          <TrendChart rows={trend} name="Revenue" format={currency} />
-        </section>
-        <section className="card">
-          <h2 className="mb-3.5">{top.title}</h2>
-          <BarList rows={toBars(top.rows)} format={money} stacked />
+          <h2 className="mb-2.5">{capitalise(words.category[1])}</h2>
+          <BarList
+            rows={toBars(data.categories, listMeasure).slice(0, CATEGORIES_SHOWN)}
+            format={format}
+            picked={filters.category}
+            onPick={(name) => toggle('category', name)}
+          />
         </section>
       </div>
-
-      <div className="grid grid-cols-1 gap-[18px] lg:grid-cols-2">
-        <section className="card">
-          <h2 className="mb-3.5">{groups.title}</h2>
-          <BarList rows={toBars(groups.rows)} format={money} />
-        </section>
+      <Highlights data={data} />
+      <div className="grid grid-cols-1 items-start gap-[18px] lg:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-1 gap-[18px]">
+          <TopProducts rows={data.products} measure={listMeasure} />
+          <BusyDays rows={data.busy_days} />
+        </div>
         <section className="card">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-            <h2>Where sales come from</h2>
-            <Link to="/maps" className="btn-link">See the map</Link>
+            <h2>Where {words.order[1]} come from</h2>
+            <Link to="/maps" className="btn-link">Open the map</Link>
           </div>
-          <BarList rows={toBars(data.places.slice(0, PLACES_SHOWN), 'place')} format={money} />
+          <Suspense fallback={<Skeleton className="h-[380px]" />}>
+            <SalesMap rows={data.places} measure={listMeasure} picked={filters.place} onPick={(name) => toggle('place', name)} isSmall />
+          </Suspense>
+          <div className="mt-3">
+            <BarList
+              rows={toBars(data.places, listMeasure).slice(0, PLACES_SHOWN)}
+              format={format}
+              picked={filters.place}
+              onPick={(name) => toggle('place', name)}
+            />
+          </div>
         </section>
       </div>
+      <LatestOrders orders={data.latest_orders} />
     </>
   )
 }

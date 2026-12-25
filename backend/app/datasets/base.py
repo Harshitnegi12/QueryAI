@@ -6,14 +6,6 @@ from app.db.business import BusinessDb
 
 
 @dataclass(frozen=True)
-class TopList:
-    """One "most revenue" list on the Home page. The query returns name and revenue."""
-
-    title: str
-    sql: str
-
-
-@dataclass(frozen=True)
 class Dataset:
     key: str
     path: Path
@@ -21,13 +13,19 @@ class Dataset:
     rules: str  # Facts the AI needs, such as what counts as revenue.
     first_year: int
     last_year: int
-    # Every query below may use :year, which is NULL for all years.
-    totals_sql: str  # One row. Column names become the labels on the page.
-    trend_sql: str  # period, revenue
-    top_lists: tuple[TopList, TopList]
-    places_sql: str  # place, area, latitude, longitude, revenue, orders, customers
+    # One row for each thing sold: order_id, day, year, month, customer, category, place, product,
+    # status, amount, units. Every total in app/sales.py is counted from these rows.
+    lines_sql: str
+    # One order, by :order_id. Both return the columns that the order panel shows.
+    order_sql: str  # order_id, day, customer, place, status, paid_by, total
+    order_items_sql: str  # name, product, units, price
+    places_sql: str  # place, area, latitude, longitude
     chart_sql: dict[str, str]  # Ready-made data for the chart page, by group.
 
     @property
     def db(self) -> BusinessDb:
         return BusinessDb(self.path)
+
+    @property
+    def years(self) -> range:
+        return range(self.first_year, self.last_year + 1)

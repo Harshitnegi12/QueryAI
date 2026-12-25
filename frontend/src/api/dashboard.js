@@ -2,13 +2,14 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useDataset } from '../stores/datasetStore.js'
 import { api } from './client.js'
 
-/** Sales numbers for one year, or for all years when year is null. */
-export function useDashboard(year) {
+/** Sales for the picked year, month, category, place and product. Left out means everything. */
+export function useDashboard(filters) {
   const { key } = useDataset()
   return useQuery({
-    queryKey: ['dashboard', key, year],
-    queryFn: async () => (await api.get('/dashboard', { params: { year } })).data,
+    queryKey: ['dashboard', key, filters],
+    queryFn: async () => (await api.get('/dashboard', { params: filters })).data,
     placeholderData: keepPreviousData,
+    staleTime: Infinity,
   })
 }
 

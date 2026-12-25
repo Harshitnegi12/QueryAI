@@ -1,6 +1,6 @@
 """Chinook: a well-known sample database of a digital music store."""
 from app.config import settings
-from app.datasets.base import Dataset, TopList
+from app.datasets.base import Dataset
 
 RULES = """\
 The database is Chinook, a digital music store, in SQLite.
@@ -10,7 +10,6 @@ InvoiceLine.Quantity) when split by track, album, artist or genre.
 - Dates are text like '2024-03-15 00:00:00'. Invoices run from 2021-01-01 to 2025-12-22.
 - The Employee table holds the store's sample staff."""
 
-IN_YEAR = "(:year IS NULL OR strftime('%Y', Invoice.InvoiceDate) = :year)"
 LINE_REVENUE = "ROUND(SUM(InvoiceLine.UnitPrice * InvoiceLine.Quantity), 2)"
 LINES = """
 FROM InvoiceLine
@@ -46,45 +45,35 @@ CHINOOK = Dataset(
     rules=RULES,
     first_year=2021,
     last_year=2025,
-    totals_sql=f"""
-SELECT ROUND(SUM(Total), 2)       AS revenue,
-       COUNT(*)                   AS invoices,
-       COUNT(DISTINCT CustomerId) AS customers,
-       (SELECT SUM(Quantity)
-        FROM InvoiceLine
-        JOIN Invoice ON Invoice.InvoiceId = InvoiceLine.InvoiceId
-        WHERE {IN_YEAR})          AS tracks_sold
-FROM Invoice
-WHERE {IN_YEAR}
+    lines_sql=f"""
+SELECT InvoiceId AS order_id, date(InvoiceDate) AS day,
+       CAST(strftime('%Y', InvoiceDate) AS INTEGER) AS year,
+       CAST(strftime('%m', InvoiceDate) AS INTEGER) AS month,
+       FirstName || ' ' || LastName AS customer, Genre.Name AS category, BillingCountry AS place,
+       Artist.Name AS product, 'Paid' AS status,
+       InvoiceLine.UnitPrice * InvoiceLine.Quantity AS amount, InvoiceLine.Quantity AS units
+{LINES}
+JOIN Customer USING (CustomerId)
 """,
-    trend_sql=f"""
-SELECT strftime(CASE WHEN :year IS NULL THEN '%Y' ELSE '%Y-%m' END, InvoiceDate) AS period,
-       ROUND(SUM(Total), 2) AS revenue
-FROM Invoice
-WHERE {IN_YEAR}
-GROUP BY period
-ORDER BY period
+    order_sql="""
+SELECT InvoiceId AS order_id, date(InvoiceDate) AS day, FirstName || ' ' || LastName AS customer,
+       BillingCountry AS place, 'Paid' AS status, NULL AS paid_by, Total AS total
+FROM Invoice JOIN Customer USING (CustomerId)
+WHERE InvoiceId = :order_id
 """,
-    top_lists=(
-        TopList(
-            "Top artists",
-            f"SELECT Artist.Name AS name, {LINE_REVENUE} AS revenue {LINES} WHERE {IN_YEAR} "
-            "GROUP BY ArtistId ORDER BY revenue DESC, Artist.Name LIMIT 5",
-        ),
-        TopList(
-            "Revenue by genre",
-            f"SELECT Genre.Name AS name, {LINE_REVENUE} AS revenue {LINES} WHERE {IN_YEAR} "
-            "GROUP BY GenreId ORDER BY revenue DESC, Genre.Name LIMIT 6",
-        ),
-    ),
+    order_items_sql="""
+SELECT Track.Name AS name, Artist.Name AS product, Quantity AS units, InvoiceLine.UnitPrice AS price
+FROM InvoiceLine
+JOIN Track  USING (TrackId)
+JOIN Album  USING (AlbumId)
+JOIN Artist USING (ArtistId)
+WHERE InvoiceId = :order_id
+ORDER BY Track.Name
+""",
     places_sql=f"""
-SELECT BillingCountry AS place, '' AS area, {_centre(0)} AS latitude, {_centre(1)} AS longitude,
-       ROUND(SUM(Total), 2) AS revenue, COUNT(*) AS orders,
-       COUNT(DISTINCT CustomerId) AS customers
+SELECT DISTINCT BillingCountry AS place, '' AS area,
+       {_centre(0)} AS latitude, {_centre(1)} AS longitude
 FROM Invoice
-WHERE {IN_YEAR}
-GROUP BY BillingCountry
-ORDER BY revenue DESC, place
 """,
     chart_sql={
         "country": """

@@ -26,6 +26,12 @@
   --sh: #f0f2f1;
   --sa: #e4f1ea;
   --sat: #0b5f3b;
+  --bad: #b3261e;
+  --sea: #a9d3de;
+  --land: #f7f4ec;
+  --border: #a493ae;
+  --map-text: #4a4650;
+  --halo: #ffffff;
 }
 
 [data-mode='night'] {
@@ -54,6 +60,12 @@
   --sh: #1f2523;
   --sa: #18342a;
   --sat: #7fdcb0;
+  --bad: #ff9d94;
+  --sea: #12232b;
+  --land: #2a302e;
+  --border: #7d7289;
+  --map-text: #d5dad7;
+  --halo: #151918;
 }
 
 [data-palette='purple'][data-mode='day'] {

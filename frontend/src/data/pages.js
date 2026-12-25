@@ -55,12 +55,12 @@ export const MENU = [
       {
         path: '/maps',
         name: 'Sales map',
-        about: 'All-time revenue by place',
+        about: 'See where sales come from, month by month',
         icon: 'pin',
         help: [
-          'Light yellow means low revenue, red means high revenue.',
-          'Tap a circle on the map, or a name in the list.',
-          'Use + and - to zoom, and drag to move the map.',
+          'Light yellow means low sales, red means high sales.',
+          'Tap a place on the map or in the list to see what sells best there.',
+          'Play the year shows how sales move from January to December.',
         ],
       },
     ],

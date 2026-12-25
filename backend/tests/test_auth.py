@@ -38,6 +38,8 @@ def test_wrong_password_is_recorded_then_locked(client, login):
         "/api/dashboard",
         "/api/explorer/tables",
         "/api/maps/places",
+        "/api/maps/months/2025",
+        "/api/orders/1",
         "/api/activity/me",
         "/api/admin/employees",
         "/api/admin/activity",

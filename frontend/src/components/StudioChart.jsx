@@ -1,7 +1,7 @@
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, LabelList, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
-import { formatTick, formatValue } from '../data/format.js'
+import { formatShort, formatValue } from '../data/format.js'
 
 const TEXT = { fill: 'var(--ink2)', fontSize: 13 }
 const TOOLTIP = { background: 'var(--s1)', border: '1px solid var(--line)', borderRadius: 8 }
@@ -24,7 +24,7 @@ export default function StudioChart({ type, rows, measure, format: kind, color }
   const axes = [
     <CartesianGrid key="grid" vertical={false} stroke="var(--line)" />,
     <XAxis key="x" dataKey="name" tick={TEXT} tickLine={false} axisLine={{ stroke: 'var(--line)' }} tickFormatter={(name) => shorten(name)} {...slant} />,
-    <YAxis key="y" tick={TEXT} tickLine={false} axisLine={false} width={64} tickFormatter={(value) => formatTick(value, kind)} />,
+    <YAxis key="y" tick={TEXT} tickLine={false} axisLine={false} width={64} tickFormatter={(value) => formatShort(value, kind)} />,
   ]
   const margin = { top: 24, right: 20, bottom: 8, left: 0 }
 

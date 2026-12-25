@@ -47,9 +47,8 @@ def test_home_page_numbers_add_up(client, login, year):
     params = {"year": year} if year else {}
     data = client.get("/api/dashboard", params=params, headers=SHOP).json()
     revenue = data["totals"]["revenue"]
-    assert sum(row["revenue"] for row in data["trend"]) == revenue
-    assert sum(row["revenue"] for row in data["places"]) == revenue
-    assert [len(top["rows"]) for top in data["top_lists"]] == [5, 6]
+    for part in ("series", "places", "categories", "products"):
+        assert sum(row["revenue"] for row in data[part]) == revenue
 
 
 def test_pages_follow_the_chosen_database(client, login):

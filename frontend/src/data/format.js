@@ -8,7 +8,7 @@ const moneyFormats = Object.fromEntries(
     const style = { style: 'currency', currency }
     return [currency, {
       full: new Intl.NumberFormat(locale, { ...style, ...whole }),
-      short: new Intl.NumberFormat(locale, { ...style, notation: 'compact', maximumFractionDigits: 1 }),
+      short: new Intl.NumberFormat(locale, { ...style, notation: 'compact', maximumFractionDigits: 2 }),
     }]
   }),
 )
@@ -16,23 +16,25 @@ const count = new Intl.NumberFormat('en-IN')
 
 export const formatMoney = (value, currency) => moneyFormats[currency].full.format(value ?? 0)
 export const formatRupees = (value) => formatMoney(value, 'INR')
-const formatDollars = (value) => formatMoney(value, 'USD')
-export const MONEY = { INR: formatRupees, USD: formatDollars }
 export const formatCount = (value) => count.format(value ?? 0)
 
-/** Short numbers for chart axes: 1500000 rupees becomes ₹15L. */
-export const formatTick = (value, format) =>
-  format in CURRENCIES ? moneyFormats[format].short.format(value) : formatCount(value)
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-
-/** '2025-03' becomes 'Mar'. A plain year stays as it is. */
-export function formatPeriod(period) {
-  const month = period.split('-')[1]
-  return month ? MONTHS[Number(month) - 1] : period
+const LAKH = 100_000
+/** Short numbers for cards and axes: 1550000 rupees becomes ₹15.5L. Below one lakh, rupees stay whole. */
+export function formatShort(value, format) {
+  if (!(format in CURRENCIES)) return formatCount(value)
+  if (format === 'INR' && Math.abs(value) < LAKH) return formatMoney(Math.round(value), format)
+  return moneyFormats[format].short.format(value)
 }
 
-/** Shows one value the way the backend says its column should look. */
+export const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+]
+export const shortMonth = (month) => month.slice(0, 3)
+
+export const capitalise = (text) => text.charAt(0).toUpperCase() + text.slice(1)
+
+/** Text for a table cell or chart value. The backend names the format of each column. */
 export function formatValue(value, format) {
   if (value === null || value === undefined) return '-'
   if (format in CURRENCIES) return formatMoney(value, format)
@@ -43,13 +45,16 @@ export function formatValue(value, format) {
 /** 'total_revenue' and 'TotalRevenue' become 'Total revenue'. */
 export function formatColumn(name) {
   const words = name.replace(/([a-z])([A-Z])/g, '$1 $2').replaceAll('_', ' ').toLowerCase()
-  return words.charAt(0).toUpperCase() + words.slice(1)
+  return capitalise(words)
 }
 
 const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' })
 const dayMonthYear = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
 export const formatTime = (iso) => (iso ? clock.format(new Date(iso)) : '-')
+
+/** '2025-12-22' becomes '22 Dec 2025'. */
+export const formatDate = (day) => dayMonthYear.format(new Date(day))
 
 /** 'Today', 'Yesterday' or '22 Dec 2026'. */
 export function formatDay(iso) {

@@ -1,8 +1,12 @@
-/** The databases an employee can choose from. The keys match backend/app/datasets. */
+/**
+ * The databases an employee can choose from. The keys match backend/app/datasets.
+ * `words` are the names used on the pages, as one and many.
+ */
 export const DATASETS = {
   shop: {
     name: 'QueryKart shop',
-    about: 'Made-up sample data of an Indian online shop',
+    shortName: 'QueryKart',
+    about: 'Online shop, sample data',
     currency: 'INR',
     years: [2023, 2024, 2025],
     placeholder: 'Ask about sales, products, cities or customers',
@@ -13,12 +17,19 @@ export const DATASETS = {
       { question: 'How many products were never sold?', hint: 'See one number' },
     ],
     chartGroups: ['category', 'brand', 'city', 'year'],
-    placeName: 'cities',
     firstTable: 'orders',
+    words: {
+      order: ['order', 'orders'],
+      product: ['product', 'products'],
+      category: ['category', 'categories'],
+      place: ['city', 'cities'],
+      units: 'units sold',
+    },
   },
   chinook: {
     name: 'Chinook music store',
-    about: 'A well-known sample database of a digital music store',
+    shortName: 'Chinook',
+    about: 'Music store, sample data',
     currency: 'USD',
     years: [2021, 2022, 2023, 2024, 2025],
     placeholder: 'Ask about sales, artists, customers or tracks',
@@ -29,7 +40,13 @@ export const DATASETS = {
       { question: 'How many tracks were never sold?', hint: 'See one number' },
     ],
     chartGroups: ['country', 'artist', 'genre', 'year'],
-    placeName: 'countries',
     firstTable: 'Track',
+    words: {
+      order: ['invoice', 'invoices'],
+      product: ['artist', 'artists'],
+      category: ['genre', 'genres'],
+      place: ['country', 'countries'],
+      units: 'tracks sold',
+    },
   },
 }

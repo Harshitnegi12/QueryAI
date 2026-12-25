@@ -21,6 +21,7 @@
   --color-role: var(--role);
   --color-tint: var(--tint);
   --color-bar: var(--c1);
+  --color-bad: var(--bad);
   --font-sans: 'Geist Variable', system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
   --shadow-panel: 0 24px 60px -24px rgb(10 30 20 / 0.28);
@@ -48,6 +49,13 @@
 @keyframes marquee {
   to {
     transform: translateX(-50%);
+  }
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
   }
 }
 
@@ -130,7 +138,7 @@
     @apply hidden min-h-11 items-center text-quiet hover:text-ink md:flex;
   }
   .btn-link {
-    @apply min-h-11 text-left font-medium text-accent hover:underline;
+    @apply inline-flex min-h-11 items-center text-left font-medium text-accent hover:underline;
   }
 
   .card {
@@ -173,6 +181,39 @@
   .segments > button[aria-pressed='true'] {
     @apply font-semibold;
     background: var(--t1);
+  }
+
+  /* A total that can be chosen, with a small line inside. */
+  .number-card {
+    @apply flex min-w-0 flex-col gap-0.5 rounded-[10px] border border-line bg-card px-[18px] py-4 text-left transition hover:border-quiet max-sm:px-3.5 max-sm:py-3;
+  }
+  .number-card[aria-pressed='true'] {
+    @apply border-accent;
+    box-shadow: inset 0 0 0 1px var(--a1);
+  }
+  /* A row of BarList that can be clicked. */
+  .bar-row {
+    @apply -mx-2 grid min-h-[38px] w-[calc(100%+16px)] items-center gap-3 rounded-lg px-2 text-left transition-colors hover:bg-raised;
+  }
+  .pick-row {
+    @apply -mx-2 flex min-h-[52px] w-[calc(100%+16px)] min-w-0 items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-raised;
+  }
+  .bar-row[aria-pressed='true'],
+  .pick-row[aria-pressed='true'] {
+    @apply font-semibold;
+    background: var(--t1);
+  }
+  .icon-box {
+    @apply grid size-9 shrink-0 place-items-center rounded-lg text-accent;
+    background: var(--t1);
+  }
+
+  .detail-panel {
+    @apply fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-[min(440px,100vw)] max-w-none overflow-y-auto border-l border-line bg-card text-ink;
+    animation: slide-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .detail-panel::backdrop {
+    background: rgb(8 14 11 / 0.42);
   }
 
   .tag {
@@ -281,12 +322,26 @@
   }
 }
 
-/* The street map stays below the menu. At night its colours are turned around, but the circles are not. */
-.place-map {
+/* The map of India. Its names are drawn over the shapes. */
+.india-map.leaflet-container {
   isolation: isolate;
   font: inherit;
-  background: var(--s2);
+  background: var(--sea);
 }
-[data-mode='night'] .place-map .leaflet-tile-pane {
-  filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.88);
+.map-name span {
+  @apply absolute -translate-x-1/2 -translate-y-1/2 text-xs font-medium whitespace-nowrap;
+  color: var(--map-text);
+}
+.map-name-city span {
+  @apply translate-y-2.5 text-[12.5px] font-semibold;
+  text-shadow: 0 0 3px var(--halo), 0 0 3px var(--halo), 0 0 3px var(--halo), 0 0 3px var(--halo);
+}
+.map-name-state span {
+  @apply text-[11px] opacity-70;
+}
+.map-name-country span {
+  @apply tracking-wide opacity-80;
+}
+.map-name-sea span {
+  @apply italic opacity-80;
 }

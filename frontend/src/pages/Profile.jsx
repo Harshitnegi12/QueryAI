@@ -70,7 +70,7 @@ function ActiveHours({ sessions }) {
     <section className="card">
       <h2>Active time, last 7 days</h2>
       <p className="mt-1 mb-3.5 text-quiet">{formatDuration(total)} in total</p>
-      <BarList rows={days} format={formatDuration} nameWidth={96} />
+      <BarList rows={days} format={formatDuration} nameWidth="96px" />
     </section>
   )
 }

@@ -4,11 +4,13 @@ import { useUser } from '../api/auth.js'
 import { ALL_PAGES } from '../data/pages.js'
 import { useActivityTracking } from '../hooks/useActivityTracking.js'
 import { useDataset } from '../stores/datasetStore.js'
+import DetailPanel from './DetailPanel.jsx'
 import ErrorCard from './ErrorCard.jsx'
 import Icon from './Icon.jsx'
 import ModeButton from './ModeButton.jsx'
 import SideMenu from './SideMenu.jsx'
 import Skeleton from './Skeleton.jsx'
+import Toast from './Toast.jsx'
 
 /** Checks the login first, then shows the menu around every app page. */
 export default function AppLayout() {
@@ -36,6 +38,8 @@ function Shell({ user }) {
         <PageHeader page={page} />
         <Outlet context={{ user }} />
       </main>
+      <DetailPanel />
+      <Toast />
     </div>
   )
 }

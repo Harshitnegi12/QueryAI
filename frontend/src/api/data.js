@@ -12,7 +12,11 @@ function useSampleData(path) {
   })
 }
 
+/** All places with their position on the map and their all-time totals. */
 export const usePlaces = () => useSampleData('/maps/places')
+/** Twelve lists of places, one for each month. */
+export const usePlacesByMonth = (year) => useSampleData(`/maps/months/${year}`)
+export const useOrder = (id) => useSampleData(`/orders/${id}`)
 export const useTables = () => useSampleData('/explorer/tables')
 export const useTable = (name) => useSampleData(`/explorer/tables/${name}`)
 

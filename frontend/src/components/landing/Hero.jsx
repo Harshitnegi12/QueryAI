@@ -60,7 +60,7 @@ function FloatingCards() {
       <div className="parallax absolute bottom-0 left-0 w-[310px] [--shift:-90px]">
         <div className="card animate-rise p-4 shadow-panel [animation-delay:480ms]">
           <p className="mb-1 font-semibold">Revenue by city, 2024</p>
-          <BarList rows={example.rows.slice(0, 4).map(([name, value]) => ({ name, value }))} format={formatRupees} nameWidth={82} />
+          <BarList rows={example.rows.slice(0, 4).map(([name, value]) => ({ name, value }))} format={formatRupees} nameWidth="82px" />
         </div>
       </div>
       <div className="parallax absolute right-6 bottom-5 hidden xl:block [--shift:-200px]">

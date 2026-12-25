@@ -1,6 +1,6 @@
 """QueryKart: a made-up Indian online shop. The data comes from scripts/make_shop.py."""
 from app.config import settings
-from app.datasets.base import Dataset, TopList
+from app.datasets.base import Dataset
 
 RULES = """\
 The database is QueryKart, a made-up Indian online shop, in SQLite. Money is in rupees.
@@ -13,7 +13,6 @@ order counts, unless the question is about cancelled orders.
 - Dates are text like '2025-03-15'. Orders run from 2023-01-01 to 2025-12-31.
 - An order is late when deliveries.delivered_on is more than 5 days after orders.order_date."""
 
-SOLD = "orders.status <> 'Cancelled' AND (:year IS NULL OR strftime('%Y', order_date) = :year)"
 ITEM_REVENUE = "SUM(order_items.unit_price * order_items.quantity)"
 ITEMS = """
 FROM order_items
@@ -48,43 +47,32 @@ SHOP = Dataset(
     rules=RULES,
     first_year=2023,
     last_year=2025,
-    totals_sql=f"""
-SELECT SUM(total)                  AS revenue,
-       COUNT(*)                    AS orders,
-       COUNT(DISTINCT customer_id) AS customers,
-       (SELECT SUM(quantity) FROM order_items JOIN orders USING (order_id) WHERE {SOLD})
-                                   AS units_sold
-FROM orders
-WHERE {SOLD}
+    lines_sql=f"""
+SELECT order_id, order_date AS day,
+       CAST(strftime('%Y', order_date) AS INTEGER) AS year,
+       CAST(strftime('%m', order_date) AS INTEGER) AS month,
+       customers.name AS customer, categories.name AS category, cities.name AS place,
+       products.name AS product, status,
+       order_items.unit_price * order_items.quantity AS amount, order_items.quantity AS units
+{ITEMS}
+JOIN customers  USING (customer_id)
+JOIN cities     USING (city_id)
+WHERE status <> 'Cancelled'
 """,
-    trend_sql=f"""
-SELECT strftime(CASE WHEN :year IS NULL THEN '%Y' ELSE '%Y-%m' END, order_date) AS period,
-       SUM(total) AS revenue
-FROM orders
-WHERE {SOLD}
-GROUP BY period
-ORDER BY period
-""",
-    top_lists=(
-        TopList(
-            "Top products",
-            f"SELECT products.name AS name, {ITEM_REVENUE} AS revenue {ITEMS} WHERE {SOLD} "
-            "GROUP BY product_id ORDER BY revenue DESC, products.name LIMIT 5",
-        ),
-        TopList(
-            "Revenue by category",
-            f"SELECT categories.name AS name, {ITEM_REVENUE} AS revenue {ITEMS} WHERE {SOLD} "
-            "GROUP BY category_id ORDER BY revenue DESC, categories.name LIMIT 6",
-        ),
-    ),
-    places_sql=f"""
-SELECT cities.name AS place, state AS area, latitude, longitude,
-       SUM(total) AS revenue, COUNT(*) AS orders, COUNT(DISTINCT customer_id) AS customers
+    order_sql=f"""
+SELECT order_id, order_date AS day, customers.name AS customer, cities.name AS place,
+       orders.status, payments.method AS paid_by, total
 {CUSTOMER_CITY}
-WHERE {SOLD}
-GROUP BY city_id
-ORDER BY revenue DESC, place
+JOIN payments USING (order_id)
+WHERE order_id = :order_id
 """,
+    order_items_sql="""
+SELECT name, name AS product, quantity AS units, unit_price AS price
+FROM order_items JOIN products USING (product_id)
+WHERE order_id = :order_id
+ORDER BY unit_price * quantity DESC, name
+""",
+    places_sql="SELECT name AS place, state AS area, latitude, longitude FROM cities",
     chart_sql={
         "category": _chart("categories.name", "category", ITEMS, ITEM_REVENUE, UNITS),
         "brand": _chart("products.brand", "brand", ITEMS, ITEM_REVENUE, UNITS),
