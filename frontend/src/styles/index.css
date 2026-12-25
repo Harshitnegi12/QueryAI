@@ -24,7 +24,10 @@
   --font-sans: 'Geist Variable', system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
   --shadow-panel: 0 24px 60px -24px rgb(10 30 20 / 0.28);
-  --animate-page: page-in 0.2s ease-out;
+  --animate-page: page-in 0.25s ease-out;
+  --animate-rise: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  --animate-marquee: marquee 45s linear infinite;
+  --animate-grow: grow 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 
 @keyframes page-in {
@@ -34,7 +37,37 @@
   }
 }
 
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+/* The list is shown twice, so half its width is one full round. */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes shine {
+  to {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
 @layer base {
+  /* Links to a part of the landing page glide there. */
+  html:has(#how) {
+    @apply motion-safe:scroll-smooth;
+  }
   body {
     @apply bg-ground font-sans text-[14.5px] leading-normal text-ink;
   }
@@ -60,13 +93,25 @@
   .role-4 { --role: var(--a4); --tint: var(--t4); }
 
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 font-medium whitespace-nowrap transition;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 font-medium whitespace-nowrap transition active:scale-[.98];
   }
   .btn-primary {
     @apply bg-accent text-on-accent hover:brightness-110;
   }
   .btn-quiet {
     @apply border border-line bg-card hover:border-quiet;
+  }
+  /* A band of light crosses the button when the pointer is on it. */
+  .btn-shine {
+    @apply relative overflow-hidden;
+  }
+  .btn-shine::after {
+    content: '';
+    @apply absolute inset-y-0 left-0 w-1/2 bg-linear-to-r from-transparent via-white/35 to-transparent;
+    transform: translateX(-160%) skewX(-20deg);
+  }
+  .btn-shine:hover::after {
+    animation: shine 0.8s ease-out;
   }
   .btn-link {
     @apply min-h-11 text-left font-medium text-accent hover:underline;
@@ -81,6 +126,18 @@
   }
   .cells > * {
     @apply min-w-0 bg-card px-5 py-[18px];
+  }
+
+  /* A soft light follows the pointer. Spotlight.jsx sets --x and --y. */
+  .spotlight {
+    @apply relative transition-colors;
+    background-image: radial-gradient(260px circle at var(--x, -300px) var(--y, -300px), var(--t1), transparent);
+  }
+
+  .dot-grid {
+    background-image: radial-gradient(var(--line) 1.2px, transparent 1.2px);
+    background-size: 26px 26px;
+    mask-image: radial-gradient(ellipse at 70% 20%, black, transparent 68%);
   }
 
   .chip {
@@ -134,6 +191,13 @@
   .nav-item.active {
     @apply bg-side-active font-semibold text-side-active-ink;
   }
+}
+
+/* The new day or night colours open as a circle from the button (see ModeButton). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {

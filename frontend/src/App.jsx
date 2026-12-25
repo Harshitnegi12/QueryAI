@@ -1,11 +1,13 @@
-import { lazy, Suspense } from 'react'
-import { Route, Routes } from 'react-router'
+import { MotionConfig } from 'framer-motion'
+import { lazy, Suspense, useLayoutEffect } from 'react'
+import { Route, Routes, useLocation } from 'react-router'
 import AppLayout from './components/AppLayout.jsx'
 import Skeleton from './components/Skeleton.jsx'
 import { ALL_PAGES } from './data/pages.js'
-import Landing from './pages/Landing.jsx'
-import Login from './pages/Login.jsx'
 import NotFound from './pages/NotFound.jsx'
+
+const Landing = lazy(() => import('./pages/Landing.jsx'))
+const Login = lazy(() => import('./pages/Login.jsx'))
 
 /** Each page is loaded when it is first opened. */
 const PAGES = {
@@ -31,16 +33,26 @@ function AppPage({ path }) {
 }
 
 export default function App() {
+  const { pathname } = useLocation()
+  // Every page opens at its top.
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [pathname])
+
   return (
-    <Routes>
-      <Route path="/" element={<Landing />} />
-      <Route path="/login" element={<Login />} />
-      <Route element={<AppLayout />}>
-        {ALL_PAGES.map(({ path }) => (
-          <Route key={path} path={path} element={<AppPage path={path} />} />
-        ))}
-      </Route>
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+    <MotionConfig reducedMotion="user">
+      <Suspense>
+        <Routes>
+          <Route path="/" element={<Landing />} />
+          <Route path="/login" element={<Login />} />
+          <Route element={<AppLayout />}>
+            {ALL_PAGES.map(({ path }) => (
+              <Route key={path} path={path} element={<AppPage path={path} />} />
+            ))}
+          </Route>
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
+    </MotionConfig>
   )
 }

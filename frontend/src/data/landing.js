@@ -99,3 +99,22 @@ export const FEATURES = [
   { icon: 'people', title: 'Managed accounts', text: 'Admins create every account and can switch one off at any time.' },
   { icon: 'activity', title: 'Activity log', text: 'Logins, questions and exports, recorded with time and employee.' },
 ]
+
+/** Sizes of the Chinook sample database. */
+export const STATS = [
+  { value: 3503, name: 'tracks to ask about' },
+  { value: 412, name: 'invoices, 2021 to 2025' },
+  { value: 24, name: 'countries on the map' },
+  { value: 11, name: 'connected tables' },
+]
+
+export const SAMPLE_QUESTIONS = [
+  'Top 5 artists by revenue in 2025',
+  'Which countries brought the most revenue in 2024?',
+  'Monthly sales in 2025',
+  'How many tracks were never sold?',
+  'Which genre has the longest tracks?',
+  'Top customers by total spend',
+  'Which employee supports the most customers?',
+  'Albums with more than 20 tracks',
+]

@@ -8,8 +8,8 @@ export default function BarList({ rows, format, nameWidth = 140, stacked = false
         const amount = <span className="text-right font-medium tabular-nums">{format(value)}</span>
         const bar = (
           <span
-            className={`${stacked ? 'h-2.5' : 'h-3.5'} block rounded-r bg-bar transition-[width] duration-500`}
-            style={{ width: `${(Math.max(value, 0) / highest) * 100}%` }}
+            className={`${stacked ? 'h-2.5' : 'h-3.5'} block origin-left animate-grow rounded-r bg-bar transition-[width] duration-500`}
+            style={{ width: `${(Math.max(value, 0) / highest) * 100}%`, animationDelay: `${Math.min(index, 10) * 50}ms` }}
           />
         )
         return stacked ? (

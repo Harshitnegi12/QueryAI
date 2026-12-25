@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useDashboard, useProgress } from '../api/dashboard.js'
 import BarList from '../components/BarList.jsx'
+import CountUp from '../components/motion/CountUp.jsx'
 import ErrorCard from '../components/ErrorCard.jsx'
 import Icon from '../components/Icon.jsx'
 import Segments from '../components/Segments.jsx'
@@ -162,7 +163,7 @@ function SalesCards({ data }) {
         {TOTALS.map(({ key, name, format }) => (
           <section key={key}>
             <h3 className="text-[14.5px] font-normal tracking-normal text-quiet">{name}</h3>
-            <p className="text-[28px] leading-[1.35] font-semibold tracking-tight">{format(data.totals[key])}</p>
+            <p className="text-[28px] leading-[1.35] font-semibold tracking-tight"><CountUp value={data.totals[key]} format={format} /></p>
             <p className="text-[13px] text-quiet">{compareWithLastYear(data, key, format)}</p>
           </section>
         ))}
