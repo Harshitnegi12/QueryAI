@@ -1,0 +1,352 @@
+[
+  {
+    "id": 1,
+    "level": "easy",
+    "ordered": false,
+    "question": "How many customers are there?",
+    "sql": "SELECT COUNT(*) FROM Customer"
+  },
+  {
+    "id": 2,
+    "level": "easy",
+    "ordered": false,
+    "question": "How many tracks are in the store?",
+    "sql": "SELECT COUNT(*) FROM Track"
+  },
+  {
+    "id": 3,
+    "level": "easy",
+    "ordered": false,
+    "question": "What is the total revenue of all time?",
+    "sql": "SELECT ROUND(SUM(Total), 2) FROM Invoice"
+  },
+  {
+    "id": 4,
+    "level": "easy",
+    "ordered": false,
+    "question": "How many invoices were made in 2023?",
+    "sql": "SELECT COUNT(*) FROM Invoice WHERE strftime('%Y', InvoiceDate) = '2023'"
+  },
+  {
+    "id": 5,
+    "level": "easy",
+    "ordered": false,
+    "question": "What is the average invoice total?",
+    "sql": "SELECT ROUND(AVG(Total), 2) FROM Invoice"
+  },
+  {
+    "id": 6,
+    "level": "easy",
+    "ordered": false,
+    "question": "How many customers have no company?",
+    "sql": "SELECT COUNT(*) FROM Customer WHERE Company IS NULL"
+  },
+  {
+    "id": 7,
+    "level": "easy",
+    "ordered": false,
+    "question": "List the names of all media types.",
+    "sql": "SELECT Name FROM MediaType"
+  },
+  {
+    "id": 8,
+    "level": "easy",
+    "ordered": false,
+    "question": "How many tracks have no composer?",
+    "sql": "SELECT COUNT(*) FROM Track WHERE Composer IS NULL"
+  },
+  {
+    "id": 9,
+    "level": "easy",
+    "ordered": false,
+    "question": "Which employees are sales support agents?",
+    "sql": "SELECT FirstName || ' ' || LastName FROM Employee WHERE Title = 'Sales Support Agent'"
+  },
+  {
+    "id": 10,
+    "level": "easy",
+    "ordered": false,
+    "question": "How many different countries do our customers come from?",
+    "sql": "SELECT COUNT(DISTINCT Country) FROM Customer"
+  },
+  {
+    "id": 11,
+    "level": "easy",
+    "ordered": true,
+    "question": "Show revenue for each year, oldest year first.",
+    "sql": "SELECT strftime('%Y', InvoiceDate), ROUND(SUM(Total), 2) FROM Invoice GROUP BY 1 ORDER BY 1"
+  },
+  {
+    "id": 12,
+    "level": "easy",
+    "ordered": true,
+    "question": "What is the longest track, and how many milliseconds does it last?",
+    "sql": "SELECT Name, Milliseconds FROM Track ORDER BY Milliseconds DESC LIMIT 1"
+  },
+  {
+    "id": 13,
+    "level": "easy",
+    "ordered": false,
+    "question": "How many customers live in Brazil?",
+    "sql": "SELECT COUNT(*) FROM Customer WHERE Country = 'Brazil'"
+  },
+  {
+    "id": 14,
+    "level": "easy",
+    "ordered": true,
+    "question": "Top 3 countries by revenue",
+    "sql": "SELECT BillingCountry, ROUND(SUM(Total), 2) AS r FROM Invoice GROUP BY 1 ORDER BY r DESC LIMIT 3"
+  },
+  {
+    "id": 15,
+    "level": "easy",
+    "ordered": false,
+    "question": "How many tracks cost more than 1 dollar?",
+    "sql": "SELECT COUNT(*) FROM Track WHERE UnitPrice > 1"
+  },
+  {
+    "id": 16,
+    "level": "easy",
+    "ordered": false,
+    "question": "What is the largest single invoice total?",
+    "sql": "SELECT MAX(Total) FROM Invoice"
+  },
+  {
+    "id": 17,
+    "level": "medium",
+    "ordered": true,
+    "question": "Top 5 genres by number of tracks",
+    "sql": "SELECT g.Name, COUNT(*) AS n FROM Track t JOIN Genre g USING (GenreId) GROUP BY g.GenreId ORDER BY n DESC LIMIT 5"
+  },
+  {
+    "id": 18,
+    "level": "medium",
+    "ordered": false,
+    "question": "How many albums does Iron Maiden have?",
+    "sql": "SELECT COUNT(*) FROM Album JOIN Artist ar USING (ArtistId) WHERE ar.Name = 'Iron Maiden'"
+  },
+  {
+    "id": 19,
+    "level": "medium",
+    "ordered": false,
+    "question": "Top 5 artists by number of albums",
+    "sql": "SELECT ar.Name, COUNT(*) AS n FROM Album JOIN Artist ar USING (ArtistId) GROUP BY ar.ArtistId ORDER BY n DESC LIMIT 5"
+  },
+  {
+    "id": 20,
+    "level": "medium",
+    "ordered": false,
+    "question": "How many customers does each support employee look after?",
+    "sql": "SELECT e.FirstName || ' ' || e.LastName, COUNT(*) FROM Customer c JOIN Employee e ON e.EmployeeId = c.SupportRepId GROUP BY e.EmployeeId"
+  },
+  {
+    "id": 21,
+    "level": "medium",
+    "ordered": false,
+    "question": "Show the revenue from customers of each support employee.",
+    "sql": "SELECT e.FirstName || ' ' || e.LastName, ROUND(SUM(i.Total), 2) FROM Invoice i JOIN Customer c USING (CustomerId) JOIN Employee e ON e.EmployeeId = c.SupportRepId GROUP BY e.EmployeeId"
+  },
+  {
+    "id": 22,
+    "level": "medium",
+    "ordered": true,
+    "question": "Which customer spent the most money, and how much?",
+    "sql": "SELECT c.FirstName || ' ' || c.LastName, ROUND(SUM(i.Total), 2) AS s FROM Invoice i JOIN Customer c USING (CustomerId) GROUP BY c.CustomerId ORDER BY s DESC LIMIT 1"
+  },
+  {
+    "id": 23,
+    "level": "medium",
+    "ordered": true,
+    "question": "Monthly revenue in 2025, month by month",
+    "sql": "SELECT CAST(strftime('%m', InvoiceDate) AS INTEGER), ROUND(SUM(Total), 2) FROM Invoice WHERE strftime('%Y', InvoiceDate) = '2025' GROUP BY 1 ORDER BY 1"
+  },
+  {
+    "id": 24,
+    "level": "medium",
+    "ordered": false,
+    "question": "How many Rock tracks are there?",
+    "sql": "SELECT COUNT(*) FROM Track JOIN Genre g USING (GenreId) WHERE g.Name = 'Rock'"
+  },
+  {
+    "id": 25,
+    "level": "medium",
+    "ordered": false,
+    "question": "What is the average track length in minutes for the Jazz genre?",
+    "sql": "SELECT ROUND(AVG(t.Milliseconds) / 60000.0, 2) FROM Track t JOIN Genre g USING (GenreId) WHERE g.Name = 'Jazz'"
+  },
+  {
+    "id": 26,
+    "level": "medium",
+    "ordered": false,
+    "question": "How many tracks does the playlist called Grunge have?",
+    "sql": "SELECT COUNT(*) FROM PlaylistTrack JOIN Playlist p USING (PlaylistId) WHERE p.Name = 'Grunge'"
+  },
+  {
+    "id": 27,
+    "level": "medium",
+    "ordered": false,
+    "question": "List the album titles by Led Zeppelin.",
+    "sql": "SELECT al.Title FROM Album al JOIN Artist ar USING (ArtistId) WHERE ar.Name = 'Led Zeppelin'"
+  },
+  {
+    "id": 28,
+    "level": "medium",
+    "ordered": false,
+    "question": "How many tracks use each media type?",
+    "sql": "SELECT m.Name, COUNT(*) FROM Track JOIN MediaType m USING (MediaTypeId) GROUP BY m.MediaTypeId"
+  },
+  {
+    "id": 29,
+    "level": "medium",
+    "ordered": false,
+    "question": "Which employees report to Nancy Edwards?",
+    "sql": "SELECT e.FirstName || ' ' || e.LastName FROM Employee e JOIN Employee b ON b.EmployeeId = e.ReportsTo WHERE b.FirstName = 'Nancy' AND b.LastName = 'Edwards'"
+  },
+  {
+    "id": 30,
+    "level": "medium",
+    "ordered": false,
+    "question": "How much revenue came from Canada in 2024?",
+    "sql": "SELECT ROUND(SUM(Total), 2) FROM Invoice WHERE BillingCountry = 'Canada' AND strftime('%Y', InvoiceDate) = '2024'"
+  },
+  {
+    "id": 31,
+    "level": "medium",
+    "ordered": true,
+    "question": "Which album has the most tracks, and how many?",
+    "sql": "SELECT al.Title, COUNT(*) AS n FROM Track JOIN Album al USING (AlbumId) GROUP BY al.AlbumId ORDER BY n DESC LIMIT 1"
+  },
+  {
+    "id": 32,
+    "level": "medium",
+    "ordered": false,
+    "question": "How many different customers bought something in 2022?",
+    "sql": "SELECT COUNT(DISTINCT CustomerId) FROM Invoice WHERE strftime('%Y', InvoiceDate) = '2022'"
+  },
+  {
+    "id": 33,
+    "level": "medium",
+    "ordered": false,
+    "question": "What is the average invoice total in Germany?",
+    "sql": "SELECT ROUND(AVG(Total), 2) FROM Invoice WHERE BillingCountry = 'Germany'"
+  },
+  {
+    "id": 34,
+    "level": "medium",
+    "ordered": true,
+    "question": "Top 3 genres by revenue",
+    "sql": "SELECT g.Name, ROUND(SUM(il.UnitPrice * il.Quantity), 2) AS r FROM InvoiceLine il JOIN Track t USING (TrackId) JOIN Genre g USING (GenreId) GROUP BY g.GenreId ORDER BY r DESC LIMIT 3"
+  },
+  {
+    "id": 35,
+    "level": "hard",
+    "ordered": false,
+    "question": "How many tracks were never sold?",
+    "sql": "SELECT COUNT(*) FROM Track WHERE TrackId NOT IN (SELECT TrackId FROM InvoiceLine)"
+  },
+  {
+    "id": 36,
+    "level": "hard",
+    "ordered": false,
+    "question": "How many artists have no album in the store?",
+    "sql": "SELECT COUNT(*) FROM Artist WHERE ArtistId NOT IN (SELECT ArtistId FROM Album)"
+  },
+  {
+    "id": 37,
+    "level": "hard",
+    "ordered": false,
+    "question": "How many playlists have no tracks?",
+    "sql": "SELECT COUNT(*) FROM Playlist WHERE PlaylistId NOT IN (SELECT PlaylistId FROM PlaylistTrack)"
+  },
+  {
+    "id": 38,
+    "level": "hard",
+    "ordered": true,
+    "question": "Which artist earned the most revenue, and how much?",
+    "sql": "SELECT ar.Name, ROUND(SUM(il.UnitPrice * il.Quantity), 2) AS r FROM InvoiceLine il JOIN Track t USING (TrackId) JOIN Album al USING (AlbumId) JOIN Artist ar USING (ArtistId) GROUP BY ar.ArtistId ORDER BY r DESC LIMIT 1"
+  },
+  {
+    "id": 39,
+    "level": "hard",
+    "ordered": false,
+    "question": "How many customers spent more than the average customer?",
+    "sql": "WITH s AS (SELECT SUM(Total) AS t FROM Invoice GROUP BY CustomerId) SELECT COUNT(*) FROM s WHERE t > (SELECT AVG(t) FROM s)"
+  },
+  {
+    "id": 40,
+    "level": "hard",
+    "ordered": false,
+    "question": "How many tracks are longer than the average track?",
+    "sql": "SELECT COUNT(*) FROM Track WHERE Milliseconds > (SELECT AVG(Milliseconds) FROM Track)"
+  },
+  {
+    "id": 41,
+    "level": "hard",
+    "ordered": false,
+    "question": "What percentage of total revenue comes from the USA?",
+    "sql": "SELECT ROUND(100.0 * SUM(CASE WHEN BillingCountry = 'USA' THEN Total END) / SUM(Total), 2) FROM Invoice"
+  },
+  {
+    "id": 42,
+    "level": "hard",
+    "ordered": false,
+    "question": "How much did revenue change from 2023 to 2024?",
+    "sql": "SELECT ROUND(SUM(CASE strftime('%Y', InvoiceDate) WHEN '2024' THEN Total WHEN '2023' THEN -Total ELSE 0 END), 2) FROM Invoice"
+  },
+  {
+    "id": 43,
+    "level": "hard",
+    "ordered": false,
+    "question": "How many customers have bought at least one Blues track?",
+    "sql": "SELECT COUNT(DISTINCT i.CustomerId) FROM Invoice i JOIN InvoiceLine il USING (InvoiceId) JOIN Track t USING (TrackId) JOIN Genre g USING (GenreId) WHERE g.Name = 'Blues'"
+  },
+  {
+    "id": 44,
+    "level": "hard",
+    "ordered": false,
+    "question": "How many customers have never bought a Jazz track?",
+    "sql": "SELECT COUNT(*) FROM Customer WHERE CustomerId NOT IN (SELECT i.CustomerId FROM Invoice i JOIN InvoiceLine il USING (InvoiceId) JOIN Track t USING (TrackId) JOIN Genre g USING (GenreId) WHERE g.Name = 'Jazz')"
+  },
+  {
+    "id": 45,
+    "level": "hard",
+    "ordered": true,
+    "question": "Which year had the biggest revenue growth over the year before, and by how much?",
+    "sql": "WITH y AS (SELECT strftime('%Y', InvoiceDate) AS year, SUM(Total) AS r FROM Invoice GROUP BY 1), g AS (SELECT year, r - LAG(r) OVER (ORDER BY year) AS growth FROM y) SELECT year, ROUND(growth, 2) FROM g WHERE growth IS NOT NULL ORDER BY growth DESC LIMIT 1"
+  },
+  {
+    "id": 46,
+    "level": "hard",
+    "ordered": false,
+    "question": "Which countries have more than 5 customers?",
+    "sql": "SELECT Country FROM Customer GROUP BY Country HAVING COUNT(*) > 5"
+  },
+  {
+    "id": 47,
+    "level": "hard",
+    "ordered": false,
+    "question": "How many albums contain tracks from more than one genre?",
+    "sql": "SELECT COUNT(*) FROM (SELECT AlbumId FROM Track GROUP BY AlbumId HAVING COUNT(DISTINCT GenreId) > 1)"
+  },
+  {
+    "id": 48,
+    "level": "hard",
+    "ordered": false,
+    "question": "How much revenue did Metallica tracks bring in 2025?",
+    "sql": "SELECT ROUND(SUM(il.UnitPrice * il.Quantity), 2) FROM InvoiceLine il JOIN Invoice i USING (InvoiceId) JOIN Track t USING (TrackId) JOIN Album al USING (AlbumId) JOIN Artist ar USING (ArtistId) WHERE ar.Name = 'Metallica' AND strftime('%Y', i.InvoiceDate) = '2025'"
+  },
+  {
+    "id": 49,
+    "level": "hard",
+    "ordered": false,
+    "question": "On average, how many tracks are on an invoice?",
+    "sql": "SELECT ROUND(1.0 * SUM(Quantity) / COUNT(DISTINCT InvoiceId), 2) FROM InvoiceLine"
+  },
+  {
+    "id": 50,
+    "level": "hard",
+    "ordered": false,
+    "question": "How many tracks are in more than 3 playlists?",
+    "sql": "SELECT COUNT(*) FROM (SELECT TrackId FROM PlaylistTrack GROUP BY TrackId HAVING COUNT(DISTINCT PlaylistId) > 3)"
+  }
+]

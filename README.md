@@ -33,4 +33,11 @@ You can also double-click `start.bat`. Both serve the finished, fast site. While
     cd backend
     .venv\Scripts\python -m pytest
 
+## Measure the AI
+
+    cd backend
+    .venv\Scripts\python -m accuracy.run
+
+Asks the next 10 of 50 questions and shows how often the AI is right with and without the verifier. It needs the Gemini key and saves its progress.
+
 Sample data: [Chinook database](https://github.com/lerocha/chinook-database) by Luis Rocha.
