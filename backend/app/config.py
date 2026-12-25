@@ -19,7 +19,18 @@ class Settings(BaseSettings):
     lockout_minutes: int = 15
     max_waiting_requests: int = 30  # People waiting for approval at the same time.
     max_requests_per_ip: int = 3
-    cookie_secure: bool = False  # Set to true when the app runs on HTTPS.
+    max_failed_logins_per_ip: int = 20
+
+    # Set by the host, see render.yaml. On a laptop these stay as they are.
+    online: bool = False  # Safer cookies, no API page, and visitors come through a proxy.
+    website_path: Path = BACKEND_DIR.parent / "frontend" / "dist"
+    turso_url: str = ""
+    turso_token: str = ""
+    admin_name: str = "Admin"  # The first admin. Made once, when there is no admin yet.
+    admin_email: str = ""
+    admin_password: str = ""
+    questions_per_day: int = 0  # For each person. 0 means no limit.
+    questions_per_day_everyone: int = 0
 
     query_timeout_seconds: float = 5
     query_row_limit: int = 1000
@@ -35,6 +46,7 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     groq_api_key: str = ""
     pinecone_api_key: str = ""
+    pinecone_timeout_seconds: float = 6
 
 
 settings = Settings()

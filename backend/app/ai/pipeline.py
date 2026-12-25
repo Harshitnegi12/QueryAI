@@ -1,6 +1,6 @@
 """From a question to a checked result.
 
-1. The writer agent drafts SQL.
+1. Pinecone finds the tables, and the writer agent drafts SQL.
 2. The safety check allows only one SELECT on real tables and columns.
 3. The verifier agent checks that the SQL matches the question.
 4. The query runs on the read-only database.
@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from app.ai.client import ask_ai
 from app.ai.models import Draft, Review
 from app.ai.prompts import checker_instructions, writer_instructions
+from app.ai.tables import find_tables
 from app.config import settings
 from app.datasets.base import Dataset
 from app.db.business import QueryTimeout, UnsafeQuery
@@ -61,8 +62,13 @@ def work_on(
     request = f"{context}Question: {question}"
     fixes: list[str] = []
 
+    tables = find_tables(data, request)
     for _ in range(settings.max_sql_attempts):
-        draft = ask_ai(Draft, writer_instructions(data), request)
+        draft = ask_ai(Draft, writer_instructions(data, tables), request)
+        if tables and not draft.can_answer:
+            # Perhaps a table was missing, so ask once more with all of them.
+            tables = None
+            draft = ask_ai(Draft, writer_instructions(data), request)
         if not draft.can_answer or not draft.sql.strip():
             raise CannotAnswer(
                 draft.reason or "This data cannot answer that question.", len(fixes)
@@ -76,6 +82,7 @@ def work_on(
 
         yield {"step": "problem", "text": problem}
         fixes.append(problem)
+        tables = None  # A correction sees every table.
         request = (
             f"{context}Question: {question}\n\nYour last SQL was:\n{sql}\n\n"
             f"Problem found: {problem}\nWrite a corrected query."

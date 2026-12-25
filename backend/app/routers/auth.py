@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from app.activity import log_activity
 from app.config import settings
 from app.db.app_db import now, open_db
-from app.deps import SESSION_COOKIE, Database, User
+from app.deps import SESSION_COOKIE, ClientIp, Database, User
 from app.employees import get_employee
 from app.security import hash_password, hash_token, new_token, verify_password
 
@@ -25,18 +25,18 @@ class PasswordForm(BaseModel):
 
 
 @router.post("/login")
-def login(form: LoginForm, request: Request, response: Response) -> dict:
+def login(form: LoginForm, request: Request, response: Response, ip: ClientIp) -> dict:
     email = form.email.strip()
-    ip = request.client.host if request.client else ""
     browser = request.headers.get("user-agent", "")[:300]
 
     # Separate connections, so a failed attempt is saved before the error is raised.
     with open_db() as db:
         window_start = (now() - timedelta(minutes=settings.lockout_minutes)).isoformat()
-        failures = db.execute(
-            "SELECT COUNT(*) FROM failed_logins WHERE email = ? AND attempted_at > ?",
-            (email, window_start),
-        ).fetchone()[0]
+        for_email, from_ip = db.execute(
+            "SELECT COALESCE(SUM(email = ?), 0), COALESCE(SUM(ip = ?), 0) "
+            "FROM failed_logins WHERE attempted_at > ?",
+            (email, ip, window_start),
+        ).fetchone()
         employee = db.execute(
             "SELECT id, password_hash, is_active FROM employees WHERE email = ?", (email,)
         ).fetchone()
@@ -44,7 +44,10 @@ def login(form: LoginForm, request: Request, response: Response) -> dict:
             "SELECT password_hash FROM access_requests WHERE email = ?", (email,)
         ).fetchone()
 
-    if failures >= settings.max_failed_logins:
+    if (
+        for_email >= settings.max_failed_logins
+        or from_ip >= settings.max_failed_logins_per_ip
+    ):
         raise HTTPException(
             429, f"Too many wrong attempts. Try again in {settings.lockout_minutes} minutes."
         )
@@ -78,7 +81,7 @@ def login(form: LoginForm, request: Request, response: Response) -> dict:
         max_age=settings.session_hours * 3600,
         httponly=True,
         samesite="lax",
-        secure=settings.cookie_secure,
+        secure=settings.online,
     )
     return profile
 

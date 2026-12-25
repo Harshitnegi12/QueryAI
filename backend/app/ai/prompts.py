@@ -31,10 +31,11 @@ the sorting and the limit. Do not reject a query for its style or column names.
 If something is wrong, describe the problem in one simple sentence a non-expert understands."""
 
 
-def describe_schema(db: BusinessDb) -> str:
+def describe_schema(db: BusinessDb, only: set[str] | None = None) -> str:
     """One line per table, for example: Album(AlbumId, Title, ArtistId -> Artist.ArtistId)."""
     lines = []
-    for table in map(db.describe_table, db.list_tables()):
+    names = [name for name in db.list_tables() if only is None or name in only]
+    for table in map(db.describe_table, names):
         links = {
             key["column"]: f" -> {key['references_table']}.{key['references_column']}"
             for key in table["foreign_keys"]
@@ -46,8 +47,9 @@ def describe_schema(db: BusinessDb) -> str:
     return "\n".join(lines)
 
 
-def writer_instructions(data: Dataset) -> str:
-    return WRITER.format(rules=data.rules, schema=describe_schema(data.db))
+def writer_instructions(data: Dataset, tables: set[str] | None = None) -> str:
+    """`tables` keeps the schema short. None shows every table."""
+    return WRITER.format(rules=data.rules, schema=describe_schema(data.db, tables))
 
 
 def checker_instructions(data: Dataset) -> str:

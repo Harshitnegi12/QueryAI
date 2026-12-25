@@ -6,9 +6,9 @@ import ErrorCard from '../components/ErrorCard.jsx'
 import Icon from '../components/Icon.jsx'
 import Segments from '../components/Segments.jsx'
 import Skeleton from '../components/Skeleton.jsx'
+import PlaceList from '../components/maps/PlaceList.jsx'
 import SalesMap from '../components/maps/SalesMap.jsx'
 import { capitalise, formatShort, formatValue, MONTHS } from '../data/format.js'
-import { heatColour } from '../data/heat.js'
 import { measureFormat, measureName, percentOf, sumOf, toBars, TOTAL_MEASURES } from '../data/sales.js'
 import { useDataset } from '../stores/datasetStore.js'
 import { usePanel } from '../stores/panelStore.js'
@@ -136,13 +136,7 @@ function MapPage({ year, setYear, month, measure, setMeasure, rows, highest, whe
           )}
           <section className="card">
             <h2 className="mb-2">{capitalise(words.place[1])} by {measureName(measure, words).toLowerCase()}</h2>
-            {bars.slice(0, LISTED).map(({ name, value }) => (
-              <button key={name} type="button" className="pick-row min-h-11" aria-pressed={name === picked} onClick={() => togglePicked(name)}>
-                <span className="size-3.5 shrink-0 rounded-full" style={{ background: heatColour(value, top) }} />
-                <span className="flex-1 truncate">{name}</span>
-                <span className="font-medium tabular-nums">{format(value)}</span>
-              </button>
-            ))}
+            <PlaceList rows={bars.slice(0, LISTED)} highest={top} format={format} picked={picked} onPick={togglePicked} />
           </section>
         </div>
       </div>

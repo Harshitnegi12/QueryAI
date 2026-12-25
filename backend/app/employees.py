@@ -5,6 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from app.config import settings
 from app.db.app_db import now
 from app.security import hash_password
 
@@ -59,6 +60,22 @@ def save_employee(db: sqlite3.Connection, employee: EmployeeDetails, password_ha
         values,
     )
     return cursor.lastrowid
+
+
+def create_first_admin(db: sqlite3.Connection) -> None:
+    """Online there is no terminal, so the first admin comes from the host's secret settings."""
+    if not settings.admin_email or not settings.admin_password:
+        return
+    if db.execute("SELECT 1 FROM employees WHERE role = 'admin' LIMIT 1").fetchone():
+        return
+    admin = NewEmployee(
+        employee_code=next_employee_code(db),
+        name=settings.admin_name,
+        email=settings.admin_email,
+        password=settings.admin_password,
+        role="admin",
+    )
+    create_employee(db, admin)
 
 
 def next_employee_code(db: sqlite3.Connection) -> str:

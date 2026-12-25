@@ -1,18 +1,42 @@
+import os
+
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
 from app.config import settings
+from app.db import turso
 from app.db.app_db import open_db
 from app.employees import NewEmployee, create_employee
 from app.main import app
+from tests.fake_turso import FakeTurso
 
 PASSWORD = "test-password-1"
 
 
-@pytest.fixture
-def client(tmp_path, monkeypatch):
-    """A client with its own empty app database, so real data is never touched."""
+@pytest.fixture(autouse=True)
+def app_database(tmp_path, monkeypatch):
+    """Every test has its own empty app database, so real data is never touched.
+
+    With TEST_TURSO=1 the same tests run on the online database code instead.
+    """
     monkeypatch.setattr(settings, "app_db_path", tmp_path / "app.sqlite")
+    monkeypatch.setattr(settings, "turso_url", "")
+    monkeypatch.setattr(settings, "pinecone_api_key", "")
+    if os.environ.get("TEST_TURSO"):
+        use_fake_turso(tmp_path / "app.sqlite", monkeypatch)
+
+
+def use_fake_turso(path, monkeypatch) -> FakeTurso:
+    fake = FakeTurso(path)
+    monkeypatch.setattr(turso, "_http", httpx.Client(transport=httpx.MockTransport(fake.handle)))
+    monkeypatch.setattr(settings, "turso_url", "libsql://test.turso.io")
+    monkeypatch.setattr(settings, "turso_token", "test-token")
+    return fake
+
+
+@pytest.fixture
+def client(app_database):
     # Most tests use Chinook, because its numbers are well known. test_shop.py uses the shop.
     with TestClient(app, headers={"X-Dataset": "chinook"}) as test_client:
         with open_db() as db:

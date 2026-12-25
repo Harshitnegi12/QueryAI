@@ -22,6 +22,7 @@ class Dataset:
     key: str
     path: Path
     currency: str  # INR or USD
+    tables: dict[str, str]  # What each table holds. Pinecone finds tables by this text.
     rules: str  # Facts the AI needs, such as what counts as revenue.
     first_year: int
     last_year: int

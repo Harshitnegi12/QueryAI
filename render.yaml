@@ -1,0 +1,28 @@
+# Tells Render (render.com) how to run QueryAI for free.
+# "sync: false" means: Render asks for the value. Never write a key in this file.
+services:
+  - type: web
+    name: queryai
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - key: ONLINE
+        value: "true"
+      - key: QUESTIONS_PER_DAY
+        value: "30"
+      - key: QUESTIONS_PER_DAY_EVERYONE
+        value: "120"
+      - key: ADMIN_NAME
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: TURSO_URL
+        sync: false
+      - key: TURSO_TOKEN
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false

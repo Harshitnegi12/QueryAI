@@ -1,7 +1,6 @@
 """Builds report files from a query result."""
 import csv
 import io
-from datetime import datetime
 
 from fpdf import FPDF
 from fpdf.fonts import FontFace
@@ -10,6 +9,7 @@ from openpyxl.chart import BarChart, LineChart, Reference
 from openpyxl.styles import Font
 from openpyxl.utils import get_column_letter
 
+from app.db.app_db import india_now
 from app.config import BACKEND_DIR
 from app.results import format_value, label_column
 
@@ -95,7 +95,7 @@ def make_pdf(
 ) -> bytes:
     pdf = _new_pdf()
     _write(pdf, answer["title"] or answer["question"], size=20, bold=True)
-    today = f"{datetime.now():%d %B %Y}"
+    today = f"{india_now():%d %B %Y}"
     _write(pdf, f"Made by {author} with QueryAI on {today}", size=9, color=GREY)
     pdf.ln(5)
     _write(pdf, answer["question"], size=11, color=GREY)

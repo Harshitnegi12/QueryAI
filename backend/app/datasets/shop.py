@@ -13,6 +13,19 @@ order counts, unless the question is about cancelled orders.
 - Dates are text like '2025-03-15'. Orders run from 2023-01-01 to 2025-12-31.
 - An order is late when deliveries.delivered_on is more than 5 days after orders.order_date."""
 
+TABLES = {
+    "categories": "Groups of products, such as Mobiles and Fashion.",
+    "products": "Everything on sale, with name and price in rupees.",
+    "order_items": "Each product in an order, with price and quantity. Units sold.",
+    "orders": "Each order, with date, status and total. Revenue and sales over time.",
+    "customers": "People who shop here, and the city they live in.",
+    "cities": "Cities and states where customers live.",
+    "payments": "How each order was paid, such as UPI, card or cash on delivery.",
+    "deliveries": "When each order was shipped and delivered. Late deliveries.",
+    "returns": "Items sent back, with the reason and the refund.",
+    "reviews": "Star ratings from customers, 1 to 5.",
+}
+
 ITEM_REVENUE = "SUM(order_items.unit_price * order_items.quantity)"
 ITEMS = """
 FROM order_items
@@ -45,6 +58,7 @@ SHOP = Dataset(
     key="shop",
     path=settings.shop_path,
     currency="INR",
+    tables=TABLES,
     rules=RULES,
     first_year=2023,
     last_year=2025,

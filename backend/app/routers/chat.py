@@ -12,9 +12,10 @@ from pydantic import BaseModel, Field, StringConstraints
 from app.activity import log_activity
 from app.ai.client import AiUnavailable
 from app.ai.pipeline import Answer, CannotAnswer, work_on
+from app.config import settings
 from app.datasets import ChosenData
 from app.datasets.base import Dataset
-from app.db.app_db import now, open_db
+from app.db.app_db import INDIA_SQL, india_now, now, open_db
 from app.db.business import QueryTimeout
 from app.deps import CurrentUser, User
 from app.plans import Plan, describe_plan, find_plan, question_of, sql_text
@@ -36,8 +37,12 @@ class Question(BaseModel):
 @router.post("")
 def ask(form: Question, data: ChosenData, user: User) -> StreamingResponse:
     """One JSON object on each line. The last one holds the answer or the error."""
+    _check_daily_limit(user)
     lines = (json.dumps(event) + "\n" for event in _work(form, data, user))
-    return StreamingResponse(lines, media_type="application/x-ndjson")
+    # "identity" keeps the lines out of the compression, which would hold the steps back.
+    return StreamingResponse(
+        lines, media_type="application/x-ndjson", headers={"Content-Encoding": "identity"}
+    )
 
 
 @router.post("/plan")
@@ -49,6 +54,23 @@ def ask_plan(plan: Plan, data: ChosenData, user: User) -> dict:
     question, sql = question_of(data, plan), sql_text(data, plan)
     answer = Answer(question, sql, data.db.run_query(sql))
     return _finish(user, data, question, started, answer, plan)
+
+
+def _check_daily_limit(user: CurrentUser) -> None:
+    """The free AI allows only so many questions, so nobody can use up all of them."""
+    mine, everyone = settings.questions_per_day, settings.questions_per_day_everyone
+    if not mine and not everyone:
+        return
+    with open_db() as db:
+        asked, asked_by_all = db.execute(
+            "SELECT COALESCE(SUM(employee_id = ?), 0), COUNT(*) FROM query_history "
+            f"WHERE date(created_at, {INDIA_SQL}) = ?",
+            (user.id, india_now().date().isoformat()),
+        ).fetchone()
+    if mine and asked >= mine:
+        raise HTTPException(429, f"You have asked {mine} questions today. Please come back tomorrow.")
+    if everyone and asked_by_all >= everyone:
+        raise HTTPException(429, "The team has used today's questions. Please come back tomorrow.")
 
 
 def _work(form: Question, data: Dataset, user: CurrentUser) -> Iterator[dict]:

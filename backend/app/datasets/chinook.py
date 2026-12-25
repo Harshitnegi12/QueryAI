@@ -10,6 +10,20 @@ InvoiceLine.Quantity) when split by track, album, artist or genre.
 - Dates are text like '2024-03-15 00:00:00'. Invoices run from 2021-01-01 to 2025-12-22.
 - The Employee table holds the store's sample staff."""
 
+TABLES = {
+    "Artist": "Bands and performers. Use it for questions about the best or top artists.",
+    "Album": "Albums, each by one artist.",
+    "Genre": "Music styles, such as Rock and Jazz.",
+    "MediaType": "File formats a track is sold in, such as MPEG or AAC.",
+    "Track": "Every song and episode in the store, with length, composer, price and genre.",
+    "Playlist": "Named lists of tracks.",
+    "PlaylistTrack": "Which tracks are on which playlist.",
+    "InvoiceLine": "Each track sold, with price and quantity. Sales by track, artist or genre.",
+    "Invoice": "Each purchase, with date, billing city, country and total. Revenue and sales over time.",
+    "Customer": "People who buy from the store, with name, city, country and email.",
+    "Employee": "Store staff who support customers, with job title and manager.",
+}
+
 LINE_REVENUE = "ROUND(SUM(InvoiceLine.UnitPrice * InvoiceLine.Quantity), 2)"
 LINES = """
 FROM InvoiceLine
@@ -42,6 +56,7 @@ CHINOOK = Dataset(
     key="chinook",
     path=settings.chinook_path,
     currency="USD",
+    tables=TABLES,
     rules=RULES,
     first_year=2021,
     last_year=2025,

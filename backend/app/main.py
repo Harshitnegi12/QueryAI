@@ -4,7 +4,9 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.db.app_db import create_tables
+from app.config import settings
+from app.db.app_db import create_tables, open_db
+from app.employees import create_first_admin
 from app.routers import (
     access,
     activity,
@@ -17,15 +19,20 @@ from app.routers import (
     reports,
     studio,
 )
+from app.website import add_website
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     create_tables()
+    with open_db() as db:
+        create_first_admin(db)
     yield
 
 
-app = FastAPI(title="QueryAI", lifespan=lifespan)
+# The page that lists all API routes is only for the laptop.
+hidden = {"docs_url": None, "redoc_url": None, "openapi_url": None} if settings.online else {}
+app = FastAPI(title="QueryAI", lifespan=lifespan, **hidden)
 
 for module in (auth, access, employees, activity, explorer, dashboard, chat, history, studio, reports):
     app.include_router(module.router)
@@ -34,3 +41,6 @@ for module in (auth, access, employees, activity, explorer, dashboard, chat, his
 @app.get("/api/health")
 def health() -> dict:
     return {"status": "ok"}
+
+
+add_website(app)

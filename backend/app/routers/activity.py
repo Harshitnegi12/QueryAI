@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, Field
 
 from app.activity import log_activity
+from app.db.app_db import INDIA_SQL
 from app.deps import Admin, Database, User
 from app.reports import make_csv
 
@@ -38,10 +39,10 @@ def _where(filters: LogFilters) -> tuple[str, list]:
         conditions.append("a.type = ?")
         params.append(filters.type)
     if filters.date_from:
-        conditions.append("date(a.created_at, 'localtime') >= ?")
+        conditions.append(f"date(a.created_at, {INDIA_SQL}) >= ?")
         params.append(filters.date_from.isoformat())
     if filters.date_to:
-        conditions.append("date(a.created_at, 'localtime') <= ?")
+        conditions.append(f"date(a.created_at, {INDIA_SQL}) <= ?")
         params.append(filters.date_to.isoformat())
     return " AND ".join(conditions), params
 
@@ -116,7 +117,7 @@ def activity_by_hour(db: Database, admin: Admin, filters: Filters) -> list[int]:
     """How much was done in each hour of the day, from midnight on."""
     where, params = _where(filters)
     rows = db.execute(
-        "SELECT CAST(strftime('%H', a.created_at, 'localtime') AS INTEGER) AS hour, "
+        f"SELECT CAST(strftime('%H', a.created_at, {INDIA_SQL}) AS INTEGER) AS hour, "
         f"COUNT(*) AS total FROM activities a WHERE {where} GROUP BY hour",
         params,
     )

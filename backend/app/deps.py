@@ -5,13 +5,22 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Annotated
 
-from fastapi import Cookie, Depends, HTTPException
+from fastapi import Cookie, Depends, HTTPException, Request
 
 from app.config import settings
 from app.db.app_db import now, open_db
 from app.security import hash_token
 
 SESSION_COOKIE = "queryai_session"
+
+
+def get_client_ip(request: Request) -> str:
+    """Online, the host's proxy sits in between and writes the visitor's address in a header."""
+    direct = request.client.host if request.client else ""
+    return request.headers.get("cf-connecting-ip", direct) if settings.online else direct
+
+
+ClientIp = Annotated[str, Depends(get_client_ip)]
 
 
 def get_db() -> Iterator[sqlite3.Connection]:

@@ -1,13 +1,13 @@
 """Access requests: anyone can ask for an account, and only an admin can approve it."""
 import sqlite3
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from app.activity import log_activity
 from app.config import settings
 from app.db.app_db import now, open_db
-from app.deps import Admin, Database
+from app.deps import Admin, ClientIp, Database
 from app.employees import (
     EMAIL_PATTERN,
     EmployeeDetails,
@@ -27,9 +27,8 @@ class AccessRequest(BaseModel):
 
 
 @router.post("/access-requests", status_code=202)
-def request_access(form: AccessRequest, request: Request) -> dict:
+def request_access(form: AccessRequest, ip: ClientIp) -> dict:
     """The reply is always the same, so nobody can find out who has an account."""
-    ip = request.client.host if request.client else ""
     with open_db() as db:
         waiting, from_ip = db.execute(
             "SELECT COUNT(*), COALESCE(SUM(ip = ?), 0) FROM access_requests", (ip,)
