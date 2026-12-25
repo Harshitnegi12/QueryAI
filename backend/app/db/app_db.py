@@ -22,6 +22,7 @@ NEW_COLUMNS = [
     ("employees", "theme", "TEXT NOT NULL DEFAULT ''"),
     ("employees", "unlocked_at", "TEXT NOT NULL DEFAULT ''"),
     ("employees", "removed_at", "TEXT NOT NULL DEFAULT ''"),
+    ("employees", "photo_at", "TEXT NOT NULL DEFAULT ''"),
 ]
 
 # Accounts without a joining date get the day they were made, in India's time.

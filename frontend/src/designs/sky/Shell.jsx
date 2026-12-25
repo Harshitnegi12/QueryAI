@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useAccessRequests } from '../../api/admin.js'
+import Avatar from '../../components/Avatar.jsx'
 import DatasetPicker from '../../components/DatasetPicker.jsx'
 import HelpTips from '../../components/HelpTips.jsx'
 import Icon from '../../components/Icon.jsx'
 import MenuLinks from '../../components/MenuLinks.jsx'
 import ModeButton from '../../components/ModeButton.jsx'
 import TopRight from '../../components/TopRight.jsx'
-import { initials } from '../../data/format.js'
 import { useSearch } from '../../stores/searchStore.js'
 import HelpAndMode, { useIsHelpOpen } from './HelpAndMode.jsx'
 import SkyLogo from './SkyLogo.jsx'
@@ -65,7 +65,7 @@ function Header({ user, page }) {
         <HelpAndMode className={page.path === '/dashboard' ? 'sky-narrow-only' : ''} />
         <button type="button" className="sky-round" data-tour="search" aria-label="Quick search" title="Quick search, Ctrl K" onClick={openSearch}><Icon name="search" /></button>
         {user.role === 'admin' && <Bell />}
-        <Link to="/profile" className="sky-round sky-me" aria-label={`Your profile, ${user.name}`}>{initials(user.name)}</Link>
+        <Link to="/profile" className="sky-round sky-me" aria-label={`Your profile, ${user.name}`}><Avatar user={user} className="size-full" /></Link>
       </div>
       <TopRight />
     </header>

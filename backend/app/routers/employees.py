@@ -25,7 +25,7 @@ def list_employees(db: Database, admin: Admin) -> list[dict]:
     week_ago = (now() - timedelta(days=7)).isoformat()
     rows = db.execute(
         "SELECT e.id, e.employee_code, e.name, e.email, e.phone, e.department, e.role, "
-        "e.joining_date, e.is_active, e.created_at, MAX(s.last_active_at) AS last_active_at, "
+        "e.joining_date, e.is_active, e.photo_at, e.created_at, MAX(s.last_active_at) AS last_active_at, "
         "COALESCE(SUM(s.active_seconds), 0) AS active_seconds, "
         "COALESCE(SUM(CASE WHEN s.login_at >= ? THEN s.active_seconds END), 0) AS week_seconds "
         "FROM employees e LEFT JOIN sessions s ON s.employee_id = e.id "

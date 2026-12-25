@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useUser } from '../../api/auth.js'
 import { useEmployees, useRemoveEmployee, useSaveEmployee } from '../../api/admin.js'
 import { errorMessage } from '../../api/client.js'
+import Avatar from '../../components/Avatar.jsx'
 import AccessRequests from '../../components/AccessRequests.jsx'
 import EmployeeForm from '../../components/EmployeeForm.jsx'
 import ErrorCard from '../../components/ErrorCard.jsx'
@@ -103,8 +104,13 @@ function EmployeeTable({ employees, onEdit, onNewPassword }) {
           {employees.map((employee) => (
             <tr key={employee.id}>
               <td>
-                <strong className="font-medium">{employee.name}</strong>
-                <span className="block text-[13px] text-quiet">{employee.employee_code}, {employee.email}</span>
+                <div className="flex items-center gap-3">
+                  <Avatar user={employee} className="size-10 shrink-0 rounded-full bg-raised text-[13px] font-semibold" />
+                  <div className="min-w-0">
+                    <strong className="font-medium">{employee.name}</strong>
+                    <span className="block text-[13px] wrap-anywhere text-quiet">{employee.employee_code}, {employee.email}</span>
+                  </div>
+                </div>
                 {asking?.id === employee.id ? (
                   <Confirm
                     {...(asking.action === 'remove'

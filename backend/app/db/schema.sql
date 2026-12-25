@@ -16,7 +16,14 @@ CREATE TABLE IF NOT EXISTS employees (
     theme         TEXT NOT NULL DEFAULT '',  -- '' until the employee picks one
     unlocked_at   TEXT NOT NULL DEFAULT '',  -- wrong logins before this time do not count
     removed_at    TEXT NOT NULL DEFAULT '',  -- a removed employee stays here for the activity log
+    photo_at      TEXT NOT NULL DEFAULT '',  -- when the photo was added, '' without one
     created_at    TEXT NOT NULL
+);
+
+-- Small JPEG photos as base64 text. A table of their own keeps the employee list quick.
+CREATE TABLE IF NOT EXISTS photos (
+    employee_id INTEGER PRIMARY KEY REFERENCES employees (id),
+    image       TEXT NOT NULL
 );
 
 -- People who asked for an account. A row is removed when the admin approves or rejects it.

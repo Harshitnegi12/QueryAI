@@ -6,11 +6,12 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.db.app_db import india_now, now
+from app.photos import MAX_PHOTO_TEXT, save_photo
 from app.security import NewPassword, hash_password
 
 PUBLIC_COLUMNS = (
     "id, employee_code, name, email, phone, department, role, "
-    "joining_date, is_active, tour_seen, theme, created_at"
+    "joining_date, is_active, tour_seen, theme, photo_at, created_at"
 )
 EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
 
@@ -33,6 +34,8 @@ class OwnProfile(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     department: str = Field(min_length=1, max_length=100)
     phone: str = Field(default="", max_length=30)
+    # A picture as base64 text. Left out keeps the photo, and an empty text removes it.
+    photo: str | None = Field(default=None, max_length=MAX_PHOTO_TEXT)
 
 
 class NewEmployee(EmployeeDetails):
@@ -101,6 +104,7 @@ def remove_employee(db: sqlite3.Connection, employee_id: int) -> None:
         "password_hash = '', is_active = 0, removed_at = ? WHERE id = ?",
         (mark, mark, now().isoformat(), employee_id),
     )
+    save_photo(db, employee_id, "")
     end_sessions(db, employee_id)
 
 

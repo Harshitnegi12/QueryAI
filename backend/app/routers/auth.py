@@ -10,6 +10,7 @@ from app.config import settings
 from app.db.app_db import now, open_db
 from app.deps import SESSION_COOKIE, ClientIp, Database, User
 from app.employees import OwnProfile, get_employee
+from app.photos import make_photo, read_photo, save_photo
 from app.security import NewPassword, hash_password, hash_token, new_token, verify_password
 
 logger = logging.getLogger(__name__)
@@ -122,12 +123,29 @@ def my_profile(db: Database, user: User) -> dict:
 
 @router.put("/profile")
 def save_profile(form: OwnProfile, db: Database, user: User) -> dict:
+    if form.photo is not None:
+        try:
+            photo = make_photo(form.photo) if form.photo else ""
+        except ValueError as error:
+            raise HTTPException(400, str(error)) from error
+        save_photo(db, user.id, photo)
     db.execute(
         "UPDATE employees SET name = ?, department = ?, phone = ? WHERE id = ?",
         (form.name, form.department, form.phone, user.id),
     )
     log_activity(db, user.id, user.session_id, "employee_change", "Updated own profile")
     return get_employee(db, user.id)
+
+
+@router.get("/photo/{employee_id}")
+def show_photo(employee_id: int, db: Database, user: User) -> Response:
+    """Everybody sees their own photo, and admins see all."""
+    photo = read_photo(db, employee_id) if user.is_admin or user.id == employee_id else None
+    if photo is None:
+        raise HTTPException(404, "There is no photo.")
+    # The page adds the time of the photo to the address, so a new photo shows at once.
+    headers = {"Cache-Control": "private, max-age=86400", "X-Content-Type-Options": "nosniff"}
+    return Response(photo, media_type="image/jpeg", headers=headers)
 
 
 @router.post("/tour-seen", status_code=204)

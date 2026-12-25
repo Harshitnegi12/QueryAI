@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router'
 import { useHistory } from '../../api/history.js'
+import Avatar from '../../components/Avatar.jsx'
 import QuestionBox from '../../components/chat/QuestionBox.jsx'
 import HelpTips from '../../components/HelpTips.jsx'
 import Icon from '../../components/Icon.jsx'
@@ -42,7 +43,7 @@ function Rail({ user }) {
           {path === '/admin/employees' && <WaitingCount user={user} />}
         </NavLink>
       ))}
-      <NavLink to="/profile" className="desk-link desk-last"><Icon name="person" strokeWidth={1.8} />Profile</NavLink>
+      <NavLink to="/profile" className="desk-link desk-last">{user.photo_at ? <Avatar user={user} className="size-7" /> : <Icon name="person" strokeWidth={1.8} />}Profile</NavLink>
     </nav>
   )
 }

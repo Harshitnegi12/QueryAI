@@ -137,7 +137,7 @@ export const PROFILE_PAGE = {
   name: 'Profile',
   about: 'Your details and your own work record',
   help: [
-    'Edit your name, department and phone. Your admin manages the rest.',
+    'Edit your photo, name, department and phone. Your admin manages the rest.',
     'Active time leaves out breaks over 15 minutes.',
     'Logins show when you signed in and with which browser.',
   ],

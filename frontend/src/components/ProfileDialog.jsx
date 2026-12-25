@@ -3,6 +3,7 @@ import { errorMessage } from '../api/client.js'
 import { useSaveProfile } from '../api/profile.js'
 import { formatDay } from '../data/format.js'
 import { useToast } from '../stores/toastStore.js'
+import PhotoField from './PhotoField.jsx'
 
 const FIELDS = [
   { name: 'name', label: 'Full name', autoComplete: 'name', maxLength: 100, required: true },
@@ -37,6 +38,7 @@ export default function ProfileDialog({ user, title, closeText, onClose }) {
           <h2 id="profile-title" className="text-xl">{title}</h2>
           <p className="mt-1 text-quiet">Your admin sees these details on the Employees page.</p>
         </div>
+        <PhotoField user={user} photo={form.photo} onChange={(photo) => setForm({ ...form, photo })} />
         {FIELDS.map(({ name, label, ...input }) => (
           <label key={name}>
             <span className="label">{label}</span>

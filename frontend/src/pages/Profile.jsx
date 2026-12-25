@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useOutletContext } from 'react-router'
 import { errorMessage } from '../api/client.js'
 import { useChangePassword, useMySessions } from '../api/profile.js'
+import Avatar from '../components/Avatar.jsx'
 import BarList from '../components/BarList.jsx'
 import ErrorCard from '../components/ErrorCard.jsx'
 import ProfileDialog from '../components/ProfileDialog.jsx'
@@ -47,7 +48,10 @@ function Details({ user }) {
   return (
     <section className="card">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl">{user.name}</h2>
+        <div className="flex min-w-0 items-center gap-3">
+          <Avatar user={user} className="size-14 shrink-0 rounded-full bg-raised font-semibold" />
+          <h2 className="text-xl wrap-anywhere">{user.name}</h2>
+        </div>
         <button type="button" className="btn btn-quiet" onClick={() => setIsEditing(true)}>Edit profile</button>
       </div>
       {isEditing && <ProfileDialog user={user} title="Edit your profile" closeText="Cancel" onClose={() => setIsEditing(false)} />}

@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router'
+import Avatar from '../../components/Avatar.jsx'
 import HelpTips from '../../components/HelpTips.jsx'
 import Icon from '../../components/Icon.jsx'
 import ModeButton from '../../components/ModeButton.jsx'
 import TopRight from '../../components/TopRight.jsx'
 import WaitingCount from '../../components/WaitingCount.jsx'
-import { initials } from '../../data/format.js'
 import { pagesFor } from '../../data/pages.js'
 import { useSearch } from '../../stores/searchStore.js'
 import BentoLogo from './BentoLogo.jsx'
@@ -28,7 +28,7 @@ export default function Shell({ user, page, pageKey, children }) {
               <Icon name="help" /><span className="sr-only">Help</span>
             </button>
             <ModeButton className="bento-round" iconOnly />
-            <Link to="/profile" className="bento-round bento-me" aria-label={`Your profile, ${user.name}`}>{initials(user.name)}</Link>
+            <Link to="/profile" className="bento-round bento-me" aria-label={`Your profile, ${user.name}`}><Avatar user={user} className="size-full" /></Link>
           </div>
           <TopRight />
         </div>

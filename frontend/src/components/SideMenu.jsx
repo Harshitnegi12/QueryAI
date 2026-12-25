@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { NavLink } from 'react-router'
-import { initials } from '../data/format.js'
 import { PROFILE_PAGE } from '../data/pages.js'
+import Avatar from './Avatar.jsx'
 import DatasetPicker from './DatasetPicker.jsx'
 import Logo from './Logo.jsx'
 import MenuLinks from './MenuLinks.jsx'
@@ -34,7 +34,7 @@ export default function SideMenu({ user }) {
         <div className="mt-auto pt-2">
           <NavLink to={PROFILE_PAGE.path} onClick={close} className="nav-item">
             <span className="grid size-[30px] shrink-0 place-items-center rounded-full bg-side-active text-xs font-semibold text-side-active-ink">
-              {initials(user.name)}
+              <Avatar user={user} className="size-full" />
             </span>
             <span className="truncate">{user.name}</span>
           </NavLink>
