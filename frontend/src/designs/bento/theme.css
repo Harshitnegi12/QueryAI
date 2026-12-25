@@ -184,6 +184,11 @@
   justify-content: space-between;
   gap: 18px;
 }
+[data-design='bento'] .bento-tools {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
 [data-design='bento'] .bento-find {
   display: flex;
   flex: 0 1 430px;
@@ -254,7 +259,7 @@
   background: #fff;
   color: #14161f;
 }
-[data-design='bento'] :is(.bento-bottom, .bento-phone-only) {
+[data-design='bento'] .bento-bottom {
   display: none;
 }
 [data-design='bento'] .bento-main {
@@ -460,7 +465,7 @@
   color: #ffb39e;
 }
 
-/* ---- Login and Request access ---- */
+/* ---- Login and Sign up ---- */
 [data-design='bento'] .bento-door {
   display: flex;
   flex-direction: column;
@@ -563,6 +568,11 @@
     grid-column: span 12;
   }
 }
+@media (width < 640px) {
+  [data-design='bento'] .top-right .btn {
+    padding: 0 10px;
+  }
+}
 @media (width < 768px) {
   [data-design='bento'] :is(.bento-4, .bento-5, .bento-7, .bento-8) {
     grid-column: span 12;
@@ -574,18 +584,23 @@
   [data-design='bento'] .bento-top {
     padding: 10px 14px 0;
   }
+  /* The logo and the corner in the first row, search and buttons in the second. */
   [data-design='bento'] .bento-top-row {
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  [data-design='bento'] :is(.bento-find, .bento-tools) {
+    order: 1;
   }
   [data-design='bento'] .bento-find {
-    flex: none;
-    justify-content: center;
-    width: 46px;
-    height: 46px;
-    margin-left: auto;
-    padding: 0;
+    flex: 1 1 150px;
   }
   [data-design='bento'] .bento-find span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  [data-design='bento'] .bento-find kbd {
     display: none;
   }
   [data-design='bento'] .bento-main {
@@ -606,12 +621,6 @@
     width: auto;
     border-radius: 24px;
     box-shadow: 0 18px 50px rgb(0 0 0 / 0.35);
-  }
-  [data-design='bento'] .bento-wide-only {
-    display: none;
-  }
-  [data-design='bento'] .bento-tab.bento-phone-only {
-    display: flex;
   }
   [data-design='bento'] .bento-bottom {
     position: fixed;

@@ -19,10 +19,10 @@ export default function More() {
         <div className="reveal flex flex-wrap items-center justify-between gap-4 border-t border-line pt-10">
           <div>
             <h2 className="text-2xl">Want to use QueryAI?</h2>
-            <p className="mt-1.5 text-quiet">Request access and your admin will approve it, or log in with your work email.</p>
+            <p className="mt-1.5 text-quiet">Sign up and your admin will approve it, or log in with your work email.</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link to="/request-access" className="btn btn-primary btn-shine min-h-12 px-[22px]">Request access</Link>
+            <Link to="/request-access" className="btn btn-primary btn-shine min-h-12 px-[22px]">Sign up</Link>
             <Link to="/login" className="btn btn-quiet min-h-12">Log in</Link>
           </div>
         </div>

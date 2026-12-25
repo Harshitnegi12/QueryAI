@@ -2,10 +2,10 @@ import { Link } from 'react-router'
 import EditableQuestion from '../../components/chat/EditableQuestion.jsx'
 import Icon from '../../components/Icon.jsx'
 import More from '../../components/landing/More.jsx'
-import ModeButton from '../../components/ModeButton.jsx'
 import ResultChart from '../../components/ResultChart.jsx'
 import Segments from '../../components/Segments.jsx'
 import SqlLines from '../../components/SqlLines.jsx'
+import TopRight from '../../components/TopRight.jsx'
 import { useDemo } from '../../hooks/useDemo.js'
 import DeskLogo from './DeskLogo.jsx'
 
@@ -17,8 +17,7 @@ export default function Landing() {
           <DeskLogo />
           <div className="flex items-center gap-2.5">
             <a href="#how" className="top-link mr-3">How it works</a>
-            <ModeButton />
-            <Link to="/login" className="btn btn-primary">Log in</Link>
+            <TopRight />
           </div>
         </header>
         <div className="mx-auto max-w-[1240px] px-6 pt-[clamp(30px,5vw,64px)] pb-14 max-sm:px-3">
@@ -27,7 +26,7 @@ export default function Landing() {
             <div>
               <p className="mb-[18px] text-[17px] text-quiet">Type a question. QueryAI writes the SQL, checks it, and returns a chart.</p>
               <div className="flex flex-wrap gap-3">
-                <Link to="/request-access" className="btn btn-primary">Request access</Link>
+                <Link to="/request-access" className="btn btn-primary">Sign up</Link>
                 <Link to="/login" className="btn btn-quiet">Log in</Link>
               </div>
             </div>

@@ -1,7 +1,9 @@
 """Serves the finished website next to the API, so online one server is enough."""
-from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
+from starlette.datastructures import MutableHeaders
 from starlette.middleware.gzip import GZipMiddleware
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.config import settings
 
@@ -20,18 +22,29 @@ KEEP = {"Cache-Control": "public, max-age=31536000, immutable"}
 ASK_AGAIN = {"Cache-Control": "no-cache"}
 
 
+class SafeHeaders:
+    """Adds the headers to every response. It touches nothing else, so streamed answers flow on."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        async def send_with_headers(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                headers = MutableHeaders(scope=message)
+                if scope["path"] not in ("/docs", "/redoc"):  # These load scripts from elsewhere.
+                    headers.update(SAFE_HEADERS)
+                if settings.online:
+                    headers["Strict-Transport-Security"] = "max-age=31536000"
+            await send(message)
+
+        await self.app(scope, receive, send_with_headers)
+
+
 def add_website(app: FastAPI) -> None:
     """Call this last, because it answers every address that no API route has."""
     app.add_middleware(GZipMiddleware, minimum_size=1000)
-
-    @app.middleware("http")
-    async def add_safe_headers(request: Request, call_next) -> Response:
-        response = await call_next(request)
-        if request.url.path not in ("/docs", "/redoc"):
-            response.headers.update(SAFE_HEADERS)
-        if settings.online:
-            response.headers["Strict-Transport-Security"] = "max-age=31536000"
-        return response
+    app.add_middleware(SafeHeaders)
 
     @app.get("/{path:path}", include_in_schema=False)
     def website(path: str) -> FileResponse:

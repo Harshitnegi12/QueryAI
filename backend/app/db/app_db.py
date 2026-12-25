@@ -19,6 +19,7 @@ NEW_COLUMNS = [
     ("query_history", "dataset", "TEXT NOT NULL DEFAULT 'chinook'"),
     ("query_history", "starred", "INTEGER NOT NULL DEFAULT 0"),
     ("employees", "tour_seen", "INTEGER NOT NULL DEFAULT 0"),
+    ("employees", "theme", "TEXT NOT NULL DEFAULT ''"),
 ]
 
 

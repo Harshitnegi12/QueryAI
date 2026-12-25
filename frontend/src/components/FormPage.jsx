@@ -3,7 +3,7 @@ import { EXAMPLES } from '../data/landing.js'
 import BarList from './BarList.jsx'
 import DesignPart from './DesignPart.jsx'
 import Logo from './Logo.jsx'
-import ModeButton from './ModeButton.jsx'
+import TopRight from './TopRight.jsx'
 
 const example = EXAMPLES[1]
 
@@ -19,7 +19,7 @@ function ClassicFormPage({ children }) {
       <main className="flex flex-col gap-7 px-6 py-6 lg:px-7">
         <header className="flex items-center justify-between gap-3">
           <Logo />
-          <ModeButton />
+          <div className="page-corner"><TopRight /></div>
         </header>
         {children}
       </main>

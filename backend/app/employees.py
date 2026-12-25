@@ -11,7 +11,7 @@ from app.security import hash_password
 
 PUBLIC_COLUMNS = (
     "id, employee_code, name, email, phone, department, role, "
-    "joining_date, is_active, tour_seen, created_at"
+    "joining_date, is_active, tour_seen, theme, created_at"
 )
 EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
 

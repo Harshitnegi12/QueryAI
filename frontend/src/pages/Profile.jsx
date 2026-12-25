@@ -3,11 +3,10 @@ import { useOutletContext } from 'react-router'
 import { errorMessage } from '../api/client.js'
 import { useChangePassword, useMySessions } from '../api/profile.js'
 import BarList from '../components/BarList.jsx'
-import { DesignChoices } from '../components/DesignPicker.jsx'
 import ErrorCard from '../components/ErrorCard.jsx'
 import Skeleton from '../components/Skeleton.jsx'
+import ThemeChoices from '../components/ThemeChoices.jsx'
 import { formatBrowser, formatDay, formatDuration, formatTime } from '../data/format.js'
-import { DESIGNS } from '../designs/index.js'
 import { useStartTour } from '../hooks/useStartTour.js'
 import { useHasColours } from '../stores/designStore.js'
 import { useTheme } from '../stores/themeStore.js'
@@ -116,11 +115,11 @@ function Appearance() {
   const startTour = useStartTour()
   return (
     <section className="card">
-      <h2>Design and colour</h2>
-      <p className="mt-1 mb-3.5 text-quiet">Changes only this browser.</p>
-      {DESIGNS.length > 1 && <DesignChoices className="mb-3 gap-2" />}
+      <h2>Theme</h2>
+      <p className="mt-1 mb-3.5 text-quiet">Saved with your account, so you see it on every device.</p>
+      <ThemeChoices className="grid gap-2 md:grid-cols-2 xl:grid-cols-4" />
       {hasColours && (
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Colour">
+        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Colour">
           {PALETTES.map(({ value, name }) => (
             <button key={value} type="button" className="chip" aria-pressed={palette === value} onClick={() => setPalette(value)}>{name}</button>
           ))}

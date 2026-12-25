@@ -1,5 +1,5 @@
 import Icon from '../../components/Icon.jsx'
-import ModeButton from '../../components/ModeButton.jsx'
+import TopRight from '../../components/TopRight.jsx'
 import { formatDollars } from '../../data/format.js'
 import { EXAMPLES } from '../../data/landing.js'
 import BentoLogo from './BentoLogo.jsx'
@@ -7,13 +7,13 @@ import Podium from './Podium.jsx'
 
 const { answer, rows } = EXAMPLES[0]
 
-/** Login and Request access: the form in one tile, an example answer in the tiles beside it. */
+/** Login and Sign up: the form in one tile, an example answer in the tiles beside it. */
 export default function FormPage({ children }) {
   return (
     <div className="bento-door">
       <header className="flex items-center justify-between">
         <BentoLogo />
-        <ModeButton />
+        <TopRight />
       </header>
       <div className="bento-grid flex-1">
         <main className="card bento-5 bento-form">{children}</main>

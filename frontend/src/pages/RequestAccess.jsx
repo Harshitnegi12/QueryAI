@@ -26,8 +26,8 @@ function RequestForm({ request }) {
   return (
     <form onSubmit={submit} className="m-auto flex w-full max-w-[380px] flex-col gap-[18px]">
       <div>
-        <h1 className="text-[28px]">Request access</h1>
-        <p className="mt-1.5 text-quiet">Your admin checks each request. You can log in after it is approved.</p>
+        <h1 className="text-[28px]">Sign up</h1>
+        <p className="mt-1.5 text-quiet">Your admin checks each new account. You can log in after it is approved.</p>
       </div>
       <div>
         <label className="label" htmlFor="name">Full name</label>

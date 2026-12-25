@@ -1,4 +1,4 @@
-import ModeButton from '../../components/ModeButton.jsx'
+import TopRight from '../../components/TopRight.jsx'
 import { formatDollars } from '../../data/format.js'
 import { EXAMPLES } from '../../data/landing.js'
 import SkyLogo from './SkyLogo.jsx'
@@ -9,14 +9,14 @@ const highest = rows[0][1]
 /** The tallest bar leaves room for its number and name. */
 const FULL_HEIGHT = 72
 
-/** Login and Request access: one wide panel over the waves, with an example answer on its blue side. */
+/** Login and Sign up: one wide panel over the waves, with an example answer on its blue side. */
 export default function FormPage({ children }) {
   return (
     <div className="sky-door">
       <Waves kind="form" />
       <header>
         <SkyLogo />
-        <ModeButton />
+        <TopRight />
       </header>
       <div className="sky-panel">
         <aside>

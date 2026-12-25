@@ -1,11 +1,12 @@
 import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router'
+import { useUser } from './api/auth.js'
 import AppLayout from './components/AppLayout.jsx'
-import DesignBar from './components/DesignPicker.jsx'
 import DesignPart from './components/DesignPart.jsx'
 import Skeleton from './components/Skeleton.jsx'
 import { ALL_PAGES } from './data/pages.js'
 import NotFound from './pages/NotFound.jsx'
+import { useDesign } from './stores/designStore.js'
 
 const Landing = lazy(() => import('./pages/Landing.jsx'))
 const Login = lazy(() => import('./pages/Login.jsx'))
@@ -33,6 +34,14 @@ function useEarlyLoading() {
   }, [])
 }
 
+/** After login the theme saved with the account comes back, on any device. */
+function useAccountTheme() {
+  const theme = useUser().data?.theme
+  useEffect(() => {
+    if (theme) useDesign.getState().choose(theme).catch(() => {})
+  }, [theme])
+}
+
 function AppPage({ path }) {
   useEarlyLoading()
   return (
@@ -44,6 +53,7 @@ function AppPage({ path }) {
 
 export default function App() {
   const { pathname } = useLocation()
+  useAccountTheme()
   // Every page opens at its top.
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -51,7 +61,6 @@ export default function App() {
 
   return (
     <Suspense>
-      <DesignBar />
       <Routes>
         <Route path="/" element={<DesignPart name="Landing" fallback={Landing} />} />
         <Route path="/login" element={<Login />} />

@@ -1,14 +1,14 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { DESIGNS } from '../designs/index.js'
+import { DESIGNS, FIRST_DESIGN } from '../designs/index.js'
 
-const find = (id) => DESIGNS.find((design) => design.id === id) ?? DESIGNS[0]
+const find = (id) => DESIGNS.find((design) => design.id === id) ?? find(FIRST_DESIGN)
 
 /** The chosen design with its parts. Only the choice is remembered in this browser. */
 export const useDesign = create(
   persist(
     (set) => ({
-      id: DESIGNS[0].id,
+      id: FIRST_DESIGN,
       parts: {},
       /** Loads the design first, so the old one stays on screen until the new one is ready. */
       choose: async (id) => {
@@ -25,7 +25,7 @@ export const useDesign = create(
 /** Runs before the first page is drawn. */
 export async function loadDesign() {
   const { id, choose } = useDesign.getState()
-  await choose(id).catch(() => choose(DESIGNS[0].id))
+  await choose(id).catch(() => choose('classic'))
 }
 
 /** Whether the green and purple choice works in the chosen design. */

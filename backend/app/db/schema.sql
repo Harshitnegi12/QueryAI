@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS employees (
     is_active     INTEGER NOT NULL DEFAULT 1,
     password_hash TEXT NOT NULL,
     tour_seen     INTEGER NOT NULL DEFAULT 0, -- 1 after the first-visit tour
+    theme         TEXT NOT NULL DEFAULT '',  -- '' until the employee picks one
     created_at    TEXT NOT NULL
 );
 

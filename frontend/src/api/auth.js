@@ -51,6 +51,15 @@ export function useFinishTour() {
   })
 }
 
+/** Remembers the theme for this account, so it is there on every device. */
+export function useSaveTheme() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (theme) => api.put('/auth/theme', { theme }),
+    onMutate: (theme) => queryClient.setQueryData(USER_KEY, (user) => ({ ...user, theme })),
+  })
+}
+
 /** Asks the admin for an account. */
 export function useRequestAccess() {
   return useMutation({ mutationFn: (form) => api.post('/access-requests', form) })

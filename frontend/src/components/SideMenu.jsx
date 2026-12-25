@@ -4,7 +4,6 @@ import { initials } from '../data/format.js'
 import { PROFILE_PAGE } from '../data/pages.js'
 import DatasetPicker from './DatasetPicker.jsx'
 import Logo from './Logo.jsx'
-import LogoutButton from './LogoutButton.jsx'
 import MenuLinks from './MenuLinks.jsx'
 
 /** Left menu on a laptop, top bar with a Menu button on a phone. */
@@ -39,7 +38,6 @@ export default function SideMenu({ user }) {
             </span>
             <span className="truncate">{user.name}</span>
           </NavLink>
-          <LogoutButton />
         </div>
       </div>
     </nav>

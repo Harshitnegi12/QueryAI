@@ -321,7 +321,7 @@
   gap: 12px;
 }
 
-/* ---- Login and Request access ---- */
+/* ---- Login and Sign up ---- */
 [data-design='desk'] .desk-door {
   display: grid;
   grid-template-columns: minmax(380px, 460px) minmax(0, 1fr);

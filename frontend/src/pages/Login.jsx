@@ -48,7 +48,7 @@ function LoginForm() {
         {login.isPending ? 'Logging in' : 'Log in'}
       </button>
       <p className="text-[13px] text-quiet">
-        No account? <Link to="/request-access" className="font-medium text-accent underline">Request access</Link>. Login
+        No account? <Link to="/request-access" className="font-medium text-accent underline">Sign up</Link>. Login
         times and activity are recorded, and you can see your own record in Profile.
       </p>
     </form>

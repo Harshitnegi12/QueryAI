@@ -186,12 +186,48 @@
     background: var(--t1);
   }
 
-  .design-tab {
-    @apply min-h-9 px-3 font-medium text-quiet hover:text-ink;
+  /* Themes, Log in and Sign up, or Log out: the corner of every page. */
+  .top-right {
+    @apply flex shrink-0 items-center gap-2 max-sm:gap-1.5;
   }
-  .design-tab[aria-pressed='true'] {
-    @apply font-semibold text-accent;
-    box-shadow: inset 0 -2px 0 var(--a1);
+  .top-right .btn {
+    @apply max-sm:px-2.5 max-sm:text-sm;
+  }
+  .themes-button {
+    anchor-name: --themes;
+  }
+  .themes-menu {
+    @apply fixed inset-auto top-16 right-4 m-0 w-[min(330px,calc(100vw-24px))] rounded-2xl border border-line bg-card p-2 text-ink shadow-panel;
+  }
+  @supports (position-area: bottom) {
+    .themes-menu {
+      @apply inset-auto my-2;
+      position-anchor: --themes;
+      position-area: bottom span-left;
+      position-try-fallbacks: flip-inline;
+    }
+  }
+  .themes-menu:popover-open {
+    animation: page-in 0.15s ease-out;
+  }
+  .theme-choice {
+    @apply flex min-h-14 w-full items-center gap-3 rounded-xl px-3 py-2 text-left font-medium transition-colors hover:bg-raised;
+  }
+  .theme-choice[aria-pressed='true'] {
+    background: var(--t1);
+  }
+  /* Beside a form that fills only the left half, the corner still belongs to the page. */
+  .page-corner {
+    @apply lg:absolute lg:top-5 lg:right-6 lg:z-10;
+  }
+  /* A phone has less room. */
+  @media (width < 40rem) {
+    .themes-button > svg {
+      display: none;
+    }
+    .top-right-logout > span {
+      @apply sr-only;
+    }
   }
 
   /* Icons beside a card title and on the Ask button. Some designs show them. */

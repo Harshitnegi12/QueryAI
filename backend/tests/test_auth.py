@@ -72,3 +72,11 @@ def test_change_password(client, login):
     assert client.post("/api/auth/password", json=form).status_code == 204
     assert login("employee").status_code == 401
     assert login("employee", "another-password-2").status_code == 200
+
+
+def test_theme_belongs_to_the_account(client, login):
+    assert login("employee").json()["theme"] == ""
+    assert client.put("/api/auth/theme", json={"theme": "desk"}).status_code == 204
+    assert client.put("/api/auth/theme", json={"theme": "<b>"}).status_code == 422
+    assert login("admin").json()["theme"] == ""
+    assert login("employee").json()["theme"] == "desk"

@@ -508,7 +508,7 @@
   color: #fff;
 }
 
-/* ---- Login and Request access ---- */
+/* ---- Login and Sign up ---- */
 [data-design='sky'] .sky-door {
   position: relative;
   display: grid;
@@ -522,6 +522,7 @@
 [data-design='sky'] .sky-door > header {
   position: absolute;
   inset: 14px 24px auto;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -678,6 +679,9 @@
   }
   [data-design='sky'] .sky-door {
     padding: 84px 12px 24px;
+  }
+  [data-design='sky'] .sky-door > header {
+    inset-inline: 12px;
   }
   [data-design='sky'] .sky-panel > main {
     padding: 28px 22px;

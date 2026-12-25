@@ -19,6 +19,10 @@ class LoginForm(BaseModel):
     password: str = Field(max_length=128)
 
 
+class ThemeForm(BaseModel):
+    theme: str = Field(pattern="^[a-z]{1,20}$")  # A name from frontend/src/designs/index.js.
+
+
 class PasswordForm(BaseModel):
     current_password: str = Field(max_length=128)
     new_password: str = Field(min_length=8, max_length=128)
@@ -104,6 +108,11 @@ def my_profile(db: Database, user: User) -> dict:
 def finish_tour(db: Database, user: User) -> None:
     """The first-visit tour does not start by itself again for this employee."""
     db.execute("UPDATE employees SET tour_seen = 1 WHERE id = ?", (user.id,))
+
+
+@router.put("/theme", status_code=204)
+def save_theme(form: ThemeForm, db: Database, user: User) -> None:
+    db.execute("UPDATE employees SET theme = ? WHERE id = ?", (form.theme, user.id))
 
 
 @router.post("/password", status_code=204)

@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Link, NavLink } from 'react-router'
 import HelpTips from '../../components/HelpTips.jsx'
 import Icon from '../../components/Icon.jsx'
-import LogoutButton from '../../components/LogoutButton.jsx'
 import ModeButton from '../../components/ModeButton.jsx'
+import TopRight from '../../components/TopRight.jsx'
 import WaitingCount from '../../components/WaitingCount.jsx'
 import { initials } from '../../data/format.js'
 import { pagesFor } from '../../data/pages.js'
@@ -23,14 +23,14 @@ export default function Shell({ user, page, pageKey, children }) {
         <div className="bento-top-row">
           <BentoLogo to="/dashboard" />
           <SearchField />
-          <div className="flex gap-2">
+          <div className="bento-tools">
             <button type="button" className="bento-round" aria-expanded={isHelpOpen} title="Help" onClick={() => setHelpPage(isHelpOpen ? null : page.path)}>
               <Icon name="help" /><span className="sr-only">Help</span>
             </button>
             <ModeButton className="bento-round" iconOnly />
             <Link to="/profile" className="bento-round bento-me" aria-label={`Your profile, ${user.name}`}>{initials(user.name)}</Link>
-            <LogoutButton className="bento-round bento-wide-only" iconOnly />
           </div>
+          <TopRight />
         </div>
         <Tabs user={user} />
       </header>
@@ -67,7 +67,6 @@ function Tabs({ user }) {
     <>
       <nav aria-label="Main" className="bento-tabs" data-open={isOpen}>
         {pages.map((page) => <Tab key={page.path} page={page} user={user} onClick={close} />)}
-        <LogoutButton className="bento-tab bento-phone-only" />
       </nav>
       <nav aria-label="Main, phone" className="bento-bottom">
         {pages.filter(({ path }) => PHONE_PAGES.includes(path)).map((page) => <Tab key={page.path} page={page} user={user} onClick={close} />)}

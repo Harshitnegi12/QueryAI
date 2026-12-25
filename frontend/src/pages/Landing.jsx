@@ -1,9 +1,8 @@
-import { Link } from 'react-router'
 import Hero from '../components/landing/Hero.jsx'
 import More from '../components/landing/More.jsx'
 import ProductView from '../components/landing/ProductView.jsx'
 import Logo from '../components/Logo.jsx'
-import ModeButton from '../components/ModeButton.jsx'
+import TopRight from '../components/TopRight.jsx'
 
 export default function Landing() {
   return (
@@ -25,8 +24,7 @@ function Header() {
         <div className="flex items-center gap-2 md:gap-5">
           <a href="#how" className="top-link">How it works</a>
           <a href="#features" className="top-link">Features</a>
-          <ModeButton />
-          <Link to="/login" className="btn btn-primary">Log in</Link>
+          <TopRight />
         </div>
       </div>
       <div className="read-progress absolute inset-x-0 -bottom-px h-0.5 origin-left bg-accent" aria-hidden="true" />

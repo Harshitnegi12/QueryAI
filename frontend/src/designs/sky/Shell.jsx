@@ -4,9 +4,9 @@ import { useAccessRequests } from '../../api/admin.js'
 import DatasetPicker from '../../components/DatasetPicker.jsx'
 import HelpTips from '../../components/HelpTips.jsx'
 import Icon from '../../components/Icon.jsx'
-import LogoutButton from '../../components/LogoutButton.jsx'
 import MenuLinks from '../../components/MenuLinks.jsx'
 import ModeButton from '../../components/ModeButton.jsx'
+import TopRight from '../../components/TopRight.jsx'
 import { initials } from '../../data/format.js'
 import { useSearch } from '../../stores/searchStore.js'
 import HelpAndMode, { useIsHelpOpen } from './HelpAndMode.jsx'
@@ -45,7 +45,6 @@ function Menu({ user }) {
         <MenuLinks user={user} onPick={close} />
         <div className="mt-auto pt-6">
           <ModeButton className="nav-item" />
-          <LogoutButton />
         </div>
       </div>
       <Waves kind="menu" />
@@ -57,17 +56,18 @@ function Header({ user, page }) {
   const openSearch = useSearch((state) => state.open)
   return (
     <header className="flex flex-wrap items-start justify-between gap-3">
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         <h1 className="text-[clamp(25px,3vw,32px)]">{page.name}</h1>
         <p className="mt-0.5 text-quiet">{page.about}</p>
       </div>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3 max-lg:order-last max-lg:w-full">
         {/* On a wide screen Home shows this box in its right column. */}
         <HelpAndMode className={page.path === '/dashboard' ? 'sky-narrow-only' : ''} />
         <button type="button" className="sky-round" data-tour="search" aria-label="Quick search" title="Quick search, Ctrl K" onClick={openSearch}><Icon name="search" /></button>
         {user.role === 'admin' && <Bell />}
         <Link to="/profile" className="sky-round sky-me" aria-label={`Your profile, ${user.name}`}>{initials(user.name)}</Link>
       </div>
+      <TopRight />
     </header>
   )
 }

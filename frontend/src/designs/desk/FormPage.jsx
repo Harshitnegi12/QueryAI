@@ -1,11 +1,11 @@
 import { lazy, Suspense } from 'react'
-import ModeButton from '../../components/ModeButton.jsx'
+import TopRight from '../../components/TopRight.jsx'
 import { useWidth } from '../../hooks/useWidth.js'
 import DeskLogo from './DeskLogo.jsx'
 
 const RevenueMap = lazy(() => import('./RevenueMap.jsx'))
 
-/** Login and Request access: the form on the left, the revenue map on the right. */
+/** Login and Sign up: the form on the left, the revenue map on the right. */
 export default function FormPage({ children }) {
   // A phone hides this side, so it does not load the map.
   const [side, sideWidth] = useWidth()
@@ -14,13 +14,13 @@ export default function FormPage({ children }) {
       <div className="desk-form">
         <header className="flex items-center justify-between">
           <DeskLogo />
-          <ModeButton />
+          <div className="page-corner"><TopRight /></div>
         </header>
         <main className="flex flex-1">{children}</main>
         <p className="text-[13px] text-quiet">QueryAI is a final-year project at KCC ITM.</p>
       </div>
       <aside ref={side} className="desk-sea">
-        <div className="px-9">
+        <div className="px-9 lg:pt-14">
           <h2 className="text-2xl">Revenue by country, 2025</h2>
           <p className="mt-1">Light yellow means a little, red means the most.</p>
         </div>
