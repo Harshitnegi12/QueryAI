@@ -35,9 +35,14 @@ class CurrentUser:
 
 
 def get_current_user(
-    db: Database,
     token: Annotated[str | None, Cookie(alias=SESSION_COOKIE)] = None,
 ) -> CurrentUser:
+    # A short connection of its own, so a slow AI answer never locks the database.
+    with open_db() as db:
+        return _find_user(db, token)
+
+
+def _find_user(db: sqlite3.Connection, token: str | None) -> CurrentUser:
     row = db.execute(
         "SELECT s.id AS session_id, s.login_at, s.last_active_at, e.id, e.name, e.role "
         "FROM sessions s JOIN employees e ON e.id = s.employee_id "

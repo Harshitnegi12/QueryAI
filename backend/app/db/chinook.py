@@ -38,7 +38,7 @@ def run_query(sql: str, params: tuple = (), row_limit: int | None = None) -> dic
         }
 
 
-def fetch_all(sql: str, params: tuple = ()) -> list[dict]:
+def fetch_all(sql: str, params: tuple | dict = ()) -> list[dict]:
     """Run one of our own fixed queries and return a list of dicts."""
     with closing(connect()) as connection:
         return [dict(row) for row in connection.execute(sql, params)]

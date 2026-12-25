@@ -6,19 +6,27 @@ read-only copy of the Chinook music store database, and shows the result.
 ## Folders
 
 - `backend`: Python and FastAPI. Login, employee activity, dashboard data and database explorer.
-- `frontend`: React. The pages are being built.
+- `frontend`: React and Tailwind CSS. Landing, login and home are ready, the other pages are being built.
 
-## Start the backend (Windows PowerShell)
+## Set up once (Command Prompt)
 
     cd backend
     python -m venv .venv
     .venv\Scripts\python -m pip install -r requirements.txt
     copy .env.example .env
-    .venv\Scripts\python -m scripts.create_admin
-    .venv\Scripts\python -m uvicorn app.main:app --reload
+    cd ..\frontend
+    npm install
 
 Put your own API keys in `backend/.env`. That file is never uploaded to GitHub.
-All API routes are listed at http://localhost:8000/docs while the backend is running.
+
+## Start the app
+
+Open this folder in VS Code.
+
+1. First time only: **Terminal > Run Task > Create admin account**.
+2. Press **Ctrl+Shift+B**, then open http://localhost:5173.
+
+You can also double-click `start.bat`. All API routes are listed at http://localhost:8000/docs.
 
 ## Run the tests
 

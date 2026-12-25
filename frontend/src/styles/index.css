@@ -1,0 +1,106 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/figtree';
+@import '@fontsource-variable/jetbrains-mono';
+@import './themes.css';
+
+/* Theme colours as Tailwind classes, for example bg-card or text-quiet. */
+@theme inline {
+  --color-ground: var(--bg);
+  --color-card: var(--s1);
+  --color-raised: var(--s2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-quiet: var(--ink2);
+  --color-accent: var(--a1);
+  --color-on-accent: var(--on);
+  --color-side: var(--side);
+  --color-side-ink: var(--sink);
+  --color-side-hover: var(--sh);
+  --color-side-active: var(--sa);
+  --color-side-active-ink: var(--sat);
+  --color-role: var(--role);
+  --color-tint: var(--tint);
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --animate-page: page-in 0.35s ease-out;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-ground font-sans text-[15px] leading-normal text-ink;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-bold leading-[1.1] tracking-tight text-balance;
+  }
+  button {
+    @apply cursor-pointer disabled:cursor-default disabled:opacity-60;
+  }
+  :focus-visible {
+    outline: 3px solid var(--a2);
+    outline-offset: 2px;
+  }
+}
+
+/* Colour roles: 1 grouping, 2 measure, 3 filter, 4 limit or order. */
+@layer components {
+  .role-1 { --role: var(--a1); --tint: var(--t1); }
+  .role-2 { --role: var(--a2); --tint: var(--t2); }
+  .role-3 { --role: var(--a3); --tint: var(--t3); }
+  .role-4 { --role: var(--a4); --tint: var(--t4); }
+
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-[18px] font-semibold whitespace-nowrap transition;
+    @apply enabled:hover:-translate-y-0.5;
+  }
+  a.btn {
+    @apply hover:-translate-y-0.5;
+  }
+  .btn-primary {
+    @apply bg-accent text-on-accent;
+  }
+  .btn-quiet {
+    @apply bg-raised;
+  }
+  .card {
+    @apply min-w-0 rounded-[14px] border border-line bg-card p-5;
+  }
+  .chip {
+    @apply min-h-11 rounded-[10px] border border-line bg-card px-3.5 text-left font-medium transition-colors hover:border-accent;
+  }
+  .chip[aria-pressed='true'] {
+    @apply border-accent font-semibold;
+    background: var(--t1);
+  }
+  .field {
+    @apply min-h-11 w-full rounded-xl border border-line bg-ground px-3.5 placeholder:text-quiet;
+  }
+  .label {
+    @apply mb-1.5 block text-[13px] font-semibold text-quiet;
+  }
+  .nav-item {
+    @apply flex min-h-12 w-full items-center gap-3 rounded-xl px-3 font-medium whitespace-nowrap text-side-ink transition-colors hover:bg-side-hover lg:min-h-10;
+  }
+  .nav-item.active {
+    @apply bg-side-active font-bold text-side-active-ink;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

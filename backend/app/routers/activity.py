@@ -91,6 +91,18 @@ def my_activity(db: Database, user: User, limit: Limit = 50, offset: Offset = 0)
     return find_activities(db, LogFilters(employee_id=user.id), limit, offset)
 
 
+@router.get("/activity/me/progress")
+def my_progress(db: Database, user: User) -> dict:
+    """Which "Get started" steps on the home page are done."""
+    row = db.execute(
+        "SELECT MAX(type = 'question') AS asked_question, "
+        "MAX(type = 'page_view' AND detail = '/studio') AS opened_chart, "
+        "MAX(type = 'export') AS exported_report FROM activities WHERE employee_id = ?",
+        (user.id,),
+    ).fetchone()
+    return {step: bool(done) for step, done in dict(row).items()}
+
+
 @router.get("/activity/me/sessions")
 def my_sessions(db: Database, user: User, limit: Limit = 50) -> list[dict]:
     return find_sessions(db, user.id, limit)
