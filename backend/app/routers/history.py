@@ -1,9 +1,12 @@
 """Query history. Employees see their own questions, admins can see everyone's."""
+import sqlite3
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Query
 
-from app.deps import Database, User
+from app.db import chinook
+from app.deps import CurrentUser, Database, User
+from app.results import describe
 
 router = APIRouter(prefix="/api/history", tags=["history"])
 
@@ -49,3 +52,21 @@ def my_stats(db: Database, user: User) -> dict:
         (user.id,),
     ).fetchone()
     return dict(row)
+
+
+@router.get("/{history_id}")
+def get_answer(history_id: int, db: Database, user: User) -> dict:
+    """Run an earlier query again, so an old answer can be opened or turned into a report."""
+    return load_answer(db, user, history_id)
+
+
+def load_answer(db: sqlite3.Connection, user: CurrentUser, history_id: int) -> dict:
+    row = db.execute(
+        "SELECT id, question, title, sql FROM query_history "
+        "WHERE id = ? AND status = 'success' AND (employee_id = ? OR ?)",
+        (history_id, user.id, user.is_admin),
+    ).fetchone()
+    if row is None:
+        raise HTTPException(404, "This answer was not found.")
+    result = chinook.run_query(row["sql"])
+    return {**dict(row), **result, **describe(result)}

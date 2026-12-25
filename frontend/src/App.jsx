@@ -1,15 +1,33 @@
+import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router'
 import AppLayout from './components/AppLayout.jsx'
+import Skeleton from './components/Skeleton.jsx'
 import { ALL_PAGES } from './data/pages.js'
-import Chat from './pages/Chat.jsx'
 import ComingSoon from './pages/ComingSoon.jsx'
-import Home from './pages/Home.jsx'
 import Landing from './pages/Landing.jsx'
 import Login from './pages/Login.jsx'
 import NotFound from './pages/NotFound.jsx'
 
-/** Pages that are ready. The rest of the menu shows ComingSoon. */
-const READY = { '/dashboard': <Home />, '/chat': <Chat /> }
+/** Each page is loaded when it is first opened. Pages missing here show ComingSoon. */
+const READY = {
+  '/dashboard': lazy(() => import('./pages/Home.jsx')),
+  '/chat': lazy(() => import('./pages/Chat.jsx')),
+  '/explorer': lazy(() => import('./pages/Explorer.jsx')),
+  '/maps': lazy(() => import('./pages/Maps.jsx')),
+  '/history': lazy(() => import('./pages/History.jsx')),
+  '/profile': lazy(() => import('./pages/Profile.jsx')),
+  '/admin/employees': lazy(() => import('./pages/admin/Employees.jsx')),
+  '/admin/activity': lazy(() => import('./pages/admin/ActivityLog.jsx')),
+}
+
+function AppPage({ path }) {
+  const Page = READY[path] ?? ComingSoon
+  return (
+    <Suspense fallback={<Skeleton className="h-80" />}>
+      <Page />
+    </Suspense>
+  )
+}
 
 export default function App() {
   return (
@@ -18,7 +36,7 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route element={<AppLayout />}>
         {ALL_PAGES.map(({ path }) => (
-          <Route key={path} path={path} element={READY[path] ?? <ComingSoon />} />
+          <Route key={path} path={path} element={<AppPage path={path} />} />
         ))}
       </Route>
       <Route path="*" element={<NotFound />} />

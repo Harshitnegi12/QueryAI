@@ -122,7 +122,9 @@ def test_follow_up_knows_the_earlier_question(client, login, fake_ai):
 def test_history_is_private(client, login, fake_ai):
     login("employee")
     fake_ai(draft(GOOD_SQL), OK)
-    ask(client)
+    answer = ask(client).json()
+    assert client.get(f"/api/history/{answer['id']}").json()["rows"] == answer["rows"]
+    assert client.get("/api/history/999").status_code == 404
     assert len(client.get("/api/history", params={"search": "COUNTRIES"}).json()) == 1
     assert client.get("/api/history", params={"everyone": True}).status_code == 403
 

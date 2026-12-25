@@ -31,23 +31,73 @@ export const MENU = [
     title: 'Explore',
     pages: [
       { path: '/studio', name: 'Make a chart', about: 'Pick what to compare and how it should look', icon: 'chart', help: [] },
-      { path: '/explorer', name: 'Browse data', about: 'Tap a table to see what is inside', icon: 'database', help: [] },
-      { path: '/maps', name: 'World map', about: 'All-time revenue by billing country', icon: 'pin', help: [] },
+      {
+        path: '/explorer',
+        name: 'Browse data',
+        about: 'Tap a table to see what is inside',
+        icon: 'database',
+        help: [
+          'Each box is a table, like a sheet in Excel.',
+          'Tap a box. The lines show which tables it links to.',
+          'Open Sample rows to see real data.',
+        ],
+      },
+      {
+        path: '/maps',
+        name: 'World map',
+        about: 'All-time revenue by billing country',
+        icon: 'pin',
+        help: [
+          'Stronger colour means more revenue.',
+          'Point at a country, or tap a name in the list.',
+          'The total for that country shows above the map.',
+        ],
+      },
     ],
   },
   {
     title: 'My work',
     pages: [
       { path: '/reports', name: 'Reports', about: 'Turn an answer into a file you can share', icon: 'report', help: [] },
-      { path: '/history', name: 'My history', about: 'Every question you have asked', icon: 'history', help: [] },
+      {
+        path: '/history',
+        name: 'My history',
+        about: 'Every question you have asked',
+        icon: 'history',
+        help: [
+          'Search, or tap one of the words you use most.',
+          'Use the buttons to see only corrected or unanswered questions.',
+          'Tap a question to ask it again. Your admin can see this list too.',
+        ],
+      },
     ],
   },
   {
     title: 'Admin',
     adminOnly: true,
     pages: [
-      { path: '/admin/employees', name: 'Employees', about: 'Create accounts and switch them on or off', icon: 'people', help: [] },
-      { path: '/admin/activity', name: 'Activity log', about: 'Who did what, and when', icon: 'activity', help: [] },
+      {
+        path: '/admin/employees',
+        name: 'Employees',
+        about: 'Create accounts and switch them on or off',
+        icon: 'people',
+        help: [
+          'Add an employee to create their account.',
+          'Tap Active to switch an account off.',
+          'Use Edit to change details or reset a password.',
+        ],
+      },
+      {
+        path: '/admin/activity',
+        name: 'Activity log',
+        about: 'Who did what, and when',
+        icon: 'activity',
+        help: [
+          'Pick a day, a person or an activity to narrow the list.',
+          'Choose Failed login to see wrong passwords.',
+          'Export CSV saves the list you picked.',
+        ],
+      },
     ],
   },
 ]
@@ -56,7 +106,11 @@ export const PROFILE_PAGE = {
   path: '/profile',
   name: 'Profile',
   about: 'Your details and your own work record',
-  help: [],
+  help: [
+    'Your details are managed by your admin.',
+    'Active time leaves out breaks over 15 minutes.',
+    'Logins show when you signed in and with which browser.',
+  ],
 }
 
 export const ALL_PAGES = [...MENU.flatMap((group) => group.pages), PROFILE_PAGE]
