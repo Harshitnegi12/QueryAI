@@ -21,7 +21,7 @@ export default function BarList({ rows, format, nameWidth = 140, stacked = false
           <li
             key={index}
             className="grid h-9 items-center gap-2.5"
-            style={{ gridTemplateColumns: `${nameWidth}px minmax(0, 1fr) 72px` }}
+            style={{ gridTemplateColumns: `${nameWidth}px minmax(0, 1fr) 88px` }}
           >
             {label}{bar}{amount}
           </li>

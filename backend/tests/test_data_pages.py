@@ -3,9 +3,9 @@ def test_dashboard_totals_match_the_breakdowns(client, login):
     data = client.get("/api/dashboard").json()
     revenue = data["totals"]["revenue"]
     assert revenue == 2328.6
-    assert len(data["top_artists"]) == 5
-    assert len(data["countries"]) == 24
-    for part in ("trend", "countries"):
+    assert len(data["top_lists"][0]["rows"]) == 5
+    assert len(data["places"]) == 24
+    for part in ("trend", "places"):
         assert round(sum(row["revenue"] for row in data[part]), 2) == revenue
 
 

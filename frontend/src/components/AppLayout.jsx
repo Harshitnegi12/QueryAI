@@ -3,6 +3,7 @@ import { Navigate, Outlet, useLocation } from 'react-router'
 import { useUser } from '../api/auth.js'
 import { ALL_PAGES } from '../data/pages.js'
 import { useActivityTracking } from '../hooks/useActivityTracking.js'
+import { useDataset } from '../stores/datasetStore.js'
 import ErrorCard from './ErrorCard.jsx'
 import Icon from './Icon.jsx'
 import ModeButton from './ModeButton.jsx'
@@ -24,12 +25,14 @@ export default function AppLayout() {
 function Shell({ user }) {
   useActivityTracking()
   const { pathname } = useLocation()
+  const dataset = useDataset()
   const page = ALL_PAGES.find((item) => item.path === pathname)
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[228px_minmax(0,1fr)]">
       <SideMenu user={user} />
-      <main key={pathname} className="flex min-w-0 animate-page flex-col gap-[18px] px-4 pt-[18px] pb-10 lg:px-7 lg:pt-6">
+      {/* The key starts the page afresh when the page or the database changes. */}
+      <main key={`${pathname} ${dataset.key}`} className="flex min-w-0 animate-page flex-col gap-[18px] px-4 pt-[18px] pb-10 lg:px-7 lg:pt-6">
         <PageHeader page={page} />
         <Outlet context={{ user }} />
       </main>

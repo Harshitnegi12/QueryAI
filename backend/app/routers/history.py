@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Query
 
-from app.db import chinook
+from app.datasets import DATASETS
 from app.deps import CurrentUser, Database, User
 from app.results import describe
 
@@ -31,7 +31,7 @@ def list_history(
     if everyone and not user.is_admin:
         raise HTTPException(403, "Only an admin can see everyone's history.")
     rows = db.execute(
-        "SELECT h.id, e.name AS employee_name, h.question, h.title, h.sql, h.status, h.error, "
+        "SELECT h.id, e.name AS employee_name, h.dataset, h.question, h.title, h.sql, h.status, h.error, "
         "h.corrections, h.row_count, h.duration_ms, h.created_at "
         "FROM query_history h JOIN employees e ON e.id = h.employee_id "
         f"WHERE {FILTERS[result]} AND (? OR h.employee_id = ?) "
@@ -62,11 +62,12 @@ def get_answer(history_id: int, db: Database, user: User) -> dict:
 
 def load_answer(db: sqlite3.Connection, user: CurrentUser, history_id: int) -> dict:
     row = db.execute(
-        "SELECT id, question, title, sql FROM query_history "
+        "SELECT id, dataset, question, title, sql FROM query_history "
         "WHERE id = ? AND status = 'success' AND (employee_id = ? OR ?)",
         (history_id, user.id, user.is_admin),
     ).fetchone()
     if row is None:
         raise HTTPException(404, "This answer was not found.")
-    result = chinook.run_query(row["sql"])
-    return {**dict(row), **result, **describe(result)}
+    data = DATASETS[row["dataset"]]
+    result = data.db.run_query(row["sql"])
+    return {**dict(row), **result, **describe(result, data.currency)}

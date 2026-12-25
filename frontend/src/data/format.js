@@ -1,8 +1,28 @@
-const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
-const count = new Intl.NumberFormat('en-US')
+// Rupees are grouped as lakh and crore, and whole rupees have no decimals.
+const CURRENCIES = {
+  INR: { locale: 'en-IN', whole: { trailingZeroDisplay: 'stripIfInteger' } },
+  USD: { locale: 'en-US', whole: {} },
+}
+const moneyFormats = Object.fromEntries(
+  Object.entries(CURRENCIES).map(([currency, { locale, whole }]) => {
+    const style = { style: 'currency', currency }
+    return [currency, {
+      full: new Intl.NumberFormat(locale, { ...style, ...whole }),
+      short: new Intl.NumberFormat(locale, { ...style, notation: 'compact', maximumFractionDigits: 1 }),
+    }]
+  }),
+)
+const count = new Intl.NumberFormat('en-IN')
 
-export const formatMoney = (value) => usd.format(value ?? 0)
+export const formatMoney = (value, currency) => moneyFormats[currency].full.format(value ?? 0)
+export const formatRupees = (value) => formatMoney(value, 'INR')
+const formatDollars = (value) => formatMoney(value, 'USD')
+export const MONEY = { INR: formatRupees, USD: formatDollars }
 export const formatCount = (value) => count.format(value ?? 0)
+
+/** Short numbers for chart axes: 1500000 rupees becomes ₹15L. */
+export const formatTick = (value, format) =>
+  format in CURRENCIES ? moneyFormats[format].short.format(value) : formatCount(value)
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
@@ -15,7 +35,7 @@ export function formatPeriod(period) {
 /** Shows one value the way the backend says its column should look. */
 export function formatValue(value, format) {
   if (value === null || value === undefined) return '-'
-  if (format === 'money') return formatMoney(value)
+  if (format in CURRENCIES) return formatMoney(value, format)
   if (format === 'number') return formatCount(value)
   return String(value)
 }

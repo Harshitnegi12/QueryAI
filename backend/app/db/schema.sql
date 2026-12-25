@@ -1,5 +1,5 @@
 -- App database: employees, logins, activity and query history.
--- Business data stays in chinook.sqlite. All times are UTC.
+-- Business data stays in shop.sqlite and chinook.sqlite. All times are UTC.
 
 CREATE TABLE IF NOT EXISTS employees (
     id            INTEGER PRIMARY KEY,
@@ -57,6 +57,7 @@ CREATE TABLE IF NOT EXISTS activities (
 CREATE TABLE IF NOT EXISTS query_history (
     id          INTEGER PRIMARY KEY,
     employee_id INTEGER NOT NULL REFERENCES employees (id),
+    dataset     TEXT NOT NULL DEFAULT 'chinook', -- which database was asked
     question    TEXT NOT NULL,
     title       TEXT NOT NULL DEFAULT '',
     sql         TEXT NOT NULL DEFAULT '',

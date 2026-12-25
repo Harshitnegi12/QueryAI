@@ -1,6 +1,13 @@
 import axios from 'axios'
+import { currentDatasetKey } from '../stores/datasetStore.js'
 
 export const api = axios.create({ baseURL: '/api' })
+
+// Every request says which database is chosen.
+api.interceptors.request.use((config) => {
+  config.headers.set('X-Dataset', currentDatasetKey())
+  return config
+})
 
 /** Turns any request error into one clear sentence. */
 export function errorMessage(error) {

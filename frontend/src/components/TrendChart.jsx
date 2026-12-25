@@ -1,12 +1,16 @@
 import { useState } from 'react'
+import { formatTick, formatValue } from '../data/format.js'
 import { useWidth } from '../hooks/useWidth.js'
 
 const HEIGHT = 280
 const SPACE = { top: 14, right: 18, bottom: 30, left: 52 }
 const LABEL_WIDTH = 56
 
-/** A line over time, drawn as plain SVG so pages open fast. Rows look like { name, value }. */
-export default function TrendChart({ rows, name, format, isMoney = false }) {
+/**
+ * A line over time, drawn as plain SVG so pages open fast.
+ * Rows look like { name, value }. `format` is INR, USD or number.
+ */
+export default function TrendChart({ rows, name, format }) {
   const [box, width] = useWidth()
   const [active, setActive] = useState(null)
 
@@ -35,7 +39,7 @@ export default function TrendChart({ rows, name, format, isMoney = false }) {
           height={HEIGHT}
           className="absolute"
           role="img"
-          aria-label={`${name}: ${rows.map((row) => `${row.name} ${format(row.value)}`).join(', ')}`}
+          aria-label={`${name}: ${rows.map((row) => `${row.name} ${formatValue(row.value, format)}`).join(', ')}`}
           onPointerMove={pointAt}
           onPointerLeave={() => setActive(null)}
         >
@@ -43,7 +47,7 @@ export default function TrendChart({ rows, name, format, isMoney = false }) {
             <g key={tick}>
               <line x1={SPACE.left} x2={width - SPACE.right} y1={y(tick)} y2={y(tick)} stroke="var(--line)" />
               <text x={SPACE.left - 10} y={y(tick) + 4} textAnchor="end" fontSize={13} fill="var(--ink2)">
-                {isMoney ? '$' : ''}{tick.toLocaleString('en-US')}
+                {formatTick(tick, format)}
               </text>
             </g>
           ))}
@@ -61,7 +65,7 @@ export default function TrendChart({ rows, name, format, isMoney = false }) {
           style={{ transform: `translate(${x(active)}px, ${y(point.value)}px) translate(${active > rows.length / 2 ? 'calc(-100% - 12px)' : '12px'}, -50%)` }}
         >
           <p className="text-quiet">{point.name}</p>
-          <p className="font-medium">{name}: {format(point.value)}</p>
+          <p className="font-medium">{name}: {formatValue(point.value, format)}</p>
         </div>
       )}
     </div>

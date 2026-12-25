@@ -280,3 +280,13 @@
     transition: none !important;
   }
 }
+
+/* The street map stays below the menu. At night its colours are turned around, but the circles are not. */
+.place-map {
+  isolation: isolate;
+  font: inherit;
+  background: var(--s2);
+}
+[data-mode='night'] .place-map .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.88);
+}

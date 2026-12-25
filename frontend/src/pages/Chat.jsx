@@ -1,13 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import AnswerCard from '../components/AnswerCard.jsx'
 import { useChat } from '../stores/chatStore.js'
-
-const EXAMPLES = [
-  { question: 'Top 5 artists by revenue in 2025', hint: 'See a bar chart' },
-  { question: 'Which countries brought the most revenue in 2024?', hint: 'See a bar chart' },
-  { question: 'Monthly sales in 2025', hint: 'See month by month' },
-  { question: 'How many tracks were never sold?', hint: 'See one number' },
-]
+import { useDataset } from '../stores/datasetStore.js'
 
 // On a touch screen, focusing the box would open the keyboard over the examples.
 const HAS_MOUSE = window.matchMedia('(pointer: fine)').matches
@@ -38,11 +32,12 @@ export default function Chat() {
 }
 
 function Examples({ onAsk }) {
+  const { ideas } = useDataset()
   return (
     <section>
       <h2 className="mb-3.5">Start with an example</h2>
       <div className="grid grid-cols-1 gap-[18px] md:grid-cols-2">
-        {EXAMPLES.map(({ question, hint }) => (
+        {ideas.map(({ question, hint }) => (
           <button
             key={question}
             type="button"
@@ -89,6 +84,7 @@ function Message({ message, isLast, isBusy, onAsk }) {
 }
 
 function AskBar({ onAsk, isBusy }) {
+  const { placeholder } = useDataset()
   const [question, setQuestion] = useState('')
   const text = question.trim()
 
@@ -107,7 +103,7 @@ function AskBar({ onAsk, isBusy }) {
       <input
         aria-label="Your question"
         className="min-w-0 flex-1 bg-transparent px-3 text-[17px] placeholder:text-quiet"
-        placeholder="Ask about sales, artists, customers or tracks"
+        placeholder={placeholder}
         autoComplete="off"
         autoFocus={HAS_MOUSE}
         minLength={3}

@@ -17,6 +17,11 @@ FONTS = BACKEND_DIR / "assets" / "fonts"
 GREEN, INK, GREY = (15, 143, 95), (20, 28, 24), (85, 97, 91)
 PALE, LINE = (246, 247, 247), (223, 227, 225)
 PDF_TABLE_ROWS = 100
+# Rupees are grouped as lakh and crore.
+EXCEL_MONEY = {
+    "USD": "$#,##0.00",
+    "INR": r'[>=10000000]"₹"##\,##\,##\,##0.00;[>=100000]"₹"##\,##\,##0.00;"₹"#,##0.00',
+}
 
 
 def safe_cell(value: object) -> object:
@@ -50,9 +55,9 @@ def make_excel(answer: dict, author: str) -> bytes:
         letter = get_column_letter(index)
         longest = max((len(str(cell.value or "")) for cell in sheet[letter]), default=10)
         sheet.column_dimensions[letter].width = min(max(longest + 3, 12), 60)
-        if kind == "money":
+        if kind in EXCEL_MONEY:
             for cell in sheet[letter][1:]:
-                cell.number_format = "$#,##0.00"
+                cell.number_format = EXCEL_MONEY[kind]
     _add_excel_chart(sheet, answer)
 
     about = book.create_sheet("About")

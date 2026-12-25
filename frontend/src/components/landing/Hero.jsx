@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { formatMoney } from '../../data/format.js'
+import { formatRupees } from '../../data/format.js'
 import { EXAMPLES } from '../../data/landing.js'
 import BarList from '../BarList.jsx'
 import Icon from '../Icon.jsx'
@@ -59,8 +59,8 @@ function FloatingCards() {
       </div>
       <div className="parallax absolute bottom-0 left-0 w-[310px] [--shift:-90px]">
         <div className="card animate-rise p-4 shadow-panel [animation-delay:480ms]">
-          <p className="mb-1 font-semibold">Revenue by country, 2024</p>
-          <BarList rows={example.rows.slice(0, 4).map(([name, value]) => ({ name, value }))} format={formatMoney} nameWidth={64} />
+          <p className="mb-1 font-semibold">Revenue by city, 2024</p>
+          <BarList rows={example.rows.slice(0, 4).map(([name, value]) => ({ name, value }))} format={formatRupees} nameWidth={82} />
         </div>
       </div>
       <div className="parallax absolute right-6 bottom-5 hidden xl:block [--shift:-200px]">

@@ -5,8 +5,8 @@ import { useChangePassword, useMySessions } from '../api/profile.js'
 import BarList from '../components/BarList.jsx'
 import ErrorCard from '../components/ErrorCard.jsx'
 import Skeleton from '../components/Skeleton.jsx'
-import { useTheme } from '../stores/themeStore.js'
 import { formatBrowser, formatDay, formatDuration, formatTime } from '../data/format.js'
+import { useTheme } from '../stores/themeStore.js'
 
 const DAYS_SHOWN = 7
 const LOGINS_SHOWN = 20

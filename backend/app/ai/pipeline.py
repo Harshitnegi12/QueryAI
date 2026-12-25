@@ -14,7 +14,8 @@ from app.ai.client import ask_ai
 from app.ai.models import Draft, Review
 from app.ai.prompts import checker_instructions, writer_instructions
 from app.config import settings
-from app.db import chinook
+from app.datasets.base import Dataset
+from app.db.business import QueryTimeout, UnsafeQuery
 
 
 class CannotAnswer(Exception):
@@ -34,21 +35,23 @@ class Answer:
     fixes: list[str] = field(default_factory=list)
 
 
-def answer_question(question: str, earlier: list[dict] | None = None) -> Answer:
+def answer_question(
+    data: Dataset, question: str, earlier: list[dict] | None = None
+) -> Answer:
     """`earlier` holds recent questions with their SQL, so follow-up questions work."""
     context = _describe_earlier(earlier or [])
     request = f"{context}Question: {question}"
     fixes: list[str] = []
 
     for _ in range(settings.max_sql_attempts):
-        draft = ask_ai(Draft, writer_instructions(), request)
+        draft = ask_ai(Draft, writer_instructions(data), request)
         if not draft.can_answer or not draft.sql.strip():
             raise CannotAnswer(
                 draft.reason or "This data cannot answer that question.", len(fixes)
             )
 
         sql = draft.sql.strip().rstrip(";").strip()
-        problem, result = _check_and_run(f"{context}Question: {question}", sql)
+        problem, result = _check_and_run(data, f"{context}Question: {question}", sql)
         if result is not None:
             return Answer(draft.title, sql, result, draft.follow_ups[:3], fixes)
 
@@ -64,20 +67,20 @@ def answer_question(question: str, earlier: list[dict] | None = None) -> Answer:
     )
 
 
-def _check_and_run(question: str, sql: str) -> tuple[str, dict | None]:
+def _check_and_run(data: Dataset, question: str, sql: str) -> tuple[str, dict | None]:
     """Return the problem found, or an empty text and the result."""
     try:
-        chinook.check_query(sql)
-    except chinook.UnsafeQuery as error:
+        data.db.check_query(sql)
+    except UnsafeQuery as error:
         return f"The database did not accept the query: {error}.", None
 
-    review = ask_ai(Review, checker_instructions(), f"{question}\n\nSQL:\n{sql}")
+    review = ask_ai(Review, checker_instructions(data), f"{question}\n\nSQL:\n{sql}")
     if not review.is_correct:
         return review.problem or "The query does not match the question.", None
 
     try:
-        return "", chinook.run_query(sql)
-    except chinook.QueryTimeout:
+        return "", data.db.run_query(sql)
+    except QueryTimeout:
         return "The query took too long. Make it simpler.", None
     except sqlite3.Error as error:
         return f"The query failed while running: {error}.", None

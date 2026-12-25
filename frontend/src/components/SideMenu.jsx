@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { NavLink, useNavigate } from 'react-router'
 import { useLogout } from '../api/auth.js'
 import { MENU, PROFILE_PAGE } from '../data/pages.js'
+import DatasetPicker from './DatasetPicker.jsx'
 import Icon from './Icon.jsx'
 import Logo from './Logo.jsx'
 
@@ -33,6 +34,7 @@ export default function SideMenu({ user }) {
       </div>
 
       <div className={`${isOpen ? 'flex' : 'hidden'} flex-1 flex-col gap-0.5 lg:flex`}>
+        <DatasetPicker />
         {groups.map((group) => (
           <div key={group.title}>
             <h2 className="px-3 pt-2.5 pb-1 text-[13px] tracking-normal text-quiet">{group.title}</h2>

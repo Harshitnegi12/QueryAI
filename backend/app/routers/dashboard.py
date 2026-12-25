@@ -1,99 +1,34 @@
-"""Numbers for the dashboard and the map. Every query is fixed, no AI is used."""
-from typing import Annotated
+"""Numbers for the Home page and the map. Every query is fixed, no AI is used."""
+from fastapi import APIRouter, HTTPException
 
-from fastapi import APIRouter, Query
-
-from app.db import chinook
+from app.datasets import ChosenData
+from app.datasets.base import Dataset
 from app.deps import User
 
 router = APIRouter(prefix="/api", tags=["dashboard"])
 
-FIRST_YEAR, LAST_YEAR = 2021, 2025
 
-# :year is NULL when the user picks "All years".
-IN_YEAR = "(:year IS NULL OR strftime('%Y', Invoice.InvoiceDate) = :year)"
-
-TOTALS_SQL = f"""
-SELECT ROUND(SUM(Total), 2)       AS revenue,
-       COUNT(*)                   AS invoices,
-       COUNT(DISTINCT CustomerId) AS customers,
-       (SELECT SUM(Quantity)
-        FROM InvoiceLine
-        JOIN Invoice ON Invoice.InvoiceId = InvoiceLine.InvoiceId
-        WHERE {IN_YEAR})          AS tracks_sold
-FROM Invoice
-WHERE {IN_YEAR}
-"""
-
-# Months of one year, or years when no year is picked.
-TREND_SQL = f"""
-SELECT strftime(CASE WHEN :year IS NULL THEN '%Y' ELSE '%Y-%m' END, InvoiceDate) AS period,
-       ROUND(SUM(Total), 2) AS revenue
-FROM Invoice
-WHERE {IN_YEAR}
-GROUP BY period
-ORDER BY period
-"""
-
-TOP_ARTISTS_SQL = f"""
-SELECT Artist.Name AS artist,
-       ROUND(SUM(InvoiceLine.UnitPrice * InvoiceLine.Quantity), 2) AS revenue
-FROM InvoiceLine
-JOIN Invoice ON Invoice.InvoiceId = InvoiceLine.InvoiceId
-JOIN Track   ON Track.TrackId = InvoiceLine.TrackId
-JOIN Album   ON Album.AlbumId = Track.AlbumId
-JOIN Artist  ON Artist.ArtistId = Album.ArtistId
-WHERE {IN_YEAR}
-GROUP BY Artist.ArtistId
-ORDER BY revenue DESC, artist
-LIMIT 5
-"""
-
-TOP_GENRES_SQL = f"""
-SELECT Genre.Name AS genre,
-       ROUND(SUM(InvoiceLine.UnitPrice * InvoiceLine.Quantity), 2) AS revenue
-FROM InvoiceLine
-JOIN Invoice ON Invoice.InvoiceId = InvoiceLine.InvoiceId
-JOIN Track   ON Track.TrackId = InvoiceLine.TrackId
-JOIN Genre   ON Genre.GenreId = Track.GenreId
-WHERE {IN_YEAR}
-GROUP BY Genre.GenreId
-ORDER BY revenue DESC, genre
-LIMIT 6
-"""
-
-COUNTRIES_SQL = f"""
-SELECT BillingCountry AS country,
-       ROUND(SUM(Total), 2) AS revenue,
-       COUNT(*) AS invoices,
-       COUNT(DISTINCT CustomerId) AS customers
-FROM Invoice
-WHERE {IN_YEAR}
-GROUP BY BillingCountry
-ORDER BY revenue DESC, country
-"""
-
-
-def _run(sql: str, year: int | None) -> list[dict]:
-    return chinook.fetch_all(sql, {"year": str(year) if year else None})
+def _run(data: Dataset, sql: str, year: int | None) -> list[dict]:
+    return data.db.fetch_all(sql, {"year": str(year) if year else None})
 
 
 @router.get("/dashboard")
-def get_dashboard(
-    user: User, year: Annotated[int | None, Query(ge=FIRST_YEAR, le=LAST_YEAR)] = None
-) -> dict:
-    has_previous = year is not None and year > FIRST_YEAR
+def get_dashboard(data: ChosenData, user: User, year: int | None = None) -> dict:
+    if year is not None and not data.first_year <= year <= data.last_year:
+        raise HTTPException(422, f"Pick a year from {data.first_year} to {data.last_year}.")
+    has_previous = year is not None and year > data.first_year
     return {
         "year": year,
-        "totals": _run(TOTALS_SQL, year)[0],
-        "previous_totals": _run(TOTALS_SQL, year - 1)[0] if has_previous else None,
-        "trend": _run(TREND_SQL, year),
-        "top_artists": _run(TOP_ARTISTS_SQL, year),
-        "genres": _run(TOP_GENRES_SQL, year),
-        "countries": _run(COUNTRIES_SQL, year),
+        "totals": _run(data, data.totals_sql, year)[0],
+        "previous_totals": _run(data, data.totals_sql, year - 1)[0] if has_previous else None,
+        "trend": _run(data, data.trend_sql, year),
+        "top_lists": [
+            {"title": top.title, "rows": _run(data, top.sql, year)} for top in data.top_lists
+        ],
+        "places": _run(data, data.places_sql, year),
     }
 
 
-@router.get("/maps/countries")
-def get_countries(user: User) -> list[dict]:
-    return _run(COUNTRIES_SQL, None)
+@router.get("/maps/places")
+def get_places(data: ChosenData, user: User) -> list[dict]:
+    return _run(data, data.places_sql, None)

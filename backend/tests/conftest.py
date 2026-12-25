@@ -13,7 +13,8 @@ PASSWORD = "test-password-1"
 def client(tmp_path, monkeypatch):
     """A client with its own empty app database, so real data is never touched."""
     monkeypatch.setattr(settings, "app_db_path", tmp_path / "app.sqlite")
-    with TestClient(app) as test_client:
+    # Most tests use Chinook, because its numbers are well known. test_shop.py uses the shop.
+    with TestClient(app, headers={"X-Dataset": "chinook"}) as test_client:
         with open_db() as db:
             for role in ("admin", "employee"):
                 create_employee(

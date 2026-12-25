@@ -1,13 +1,20 @@
 import { useQuery } from '@tanstack/react-query'
+import { useDataset } from '../stores/datasetStore.js'
 import { api } from './client.js'
 
-/** The Chinook data never changes, so each part is loaded once. */
-const useChinook = (path) =>
-  useQuery({ queryKey: ['chinook', path], queryFn: async () => (await api.get(path)).data, staleTime: Infinity })
+/** The sample data never changes, so each part is loaded once for each database. */
+function useSampleData(path) {
+  const { key } = useDataset()
+  return useQuery({
+    queryKey: ['sample-data', key, path],
+    queryFn: async () => (await api.get(path)).data,
+    staleTime: Infinity,
+  })
+}
 
-export const useCountries = () => useChinook('/maps/countries')
-export const useTables = () => useChinook('/explorer/tables')
-export const useTable = (name) => useChinook(`/explorer/tables/${name}`)
+export const usePlaces = () => useSampleData('/maps/places')
+export const useTables = () => useSampleData('/explorer/tables')
+export const useTable = (name) => useSampleData(`/explorer/tables/${name}`)
 
-/** Ready-made sales data: group is country, artist, genre or year. */
-export const useSales = (group) => useChinook(`/studio/sales/${group}`)
+/** Ready-made sales data. The groups are listed in data/datasets.js. */
+export const useSales = (group) => useSampleData(`/studio/sales/${group}`)

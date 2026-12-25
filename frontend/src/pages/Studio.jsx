@@ -7,10 +7,10 @@ import Segments from '../components/Segments.jsx'
 import Skeleton from '../components/Skeleton.jsx'
 import StudioChart from '../components/StudioChart.jsx'
 import { saveChartAsPng } from '../data/download.js'
+import { formatColumn } from '../data/format.js'
+import { useDataset } from '../stores/datasetStore.js'
 import { useTheme } from '../stores/themeStore.js'
-import { formatColumn, formatValue } from '../data/format.js'
 
-const GROUPS = ['country', 'artist', 'genre', 'year'].map((value) => ({ value, name: formatColumn(value) }))
 const TYPES = [
   { value: 'bar', name: 'Bar' },
   { value: 'line', name: 'Line' },
@@ -35,7 +35,8 @@ export default function Studio() {
 }
 
 function SalesStudio() {
-  const [group, setGroup] = useState('country')
+  const { chartGroups } = useDataset()
+  const [group, setGroup] = useState(chartGroups[0])
   const query = useSales(group)
   return (
     <Editor
@@ -43,7 +44,7 @@ function SalesStudio() {
       query={query}
       source={
         <Setting name="Compare">
-          <Segments label="Compare" options={GROUPS} value={group} onChange={setGroup} />
+          <Segments label="Compare" options={chartGroups.map((value) => ({ value, name: formatColumn(value) }))} value={group} onChange={setGroup} />
         </Setting>
       }
     />
@@ -140,7 +141,7 @@ function Editor({ query, source }) {
         <h2 className="text-xl">{title}</h2>
         <p className="mt-1 mb-4 text-quiet">{describeRows(type, rows.length, allRows.length)}</p>
         <div ref={chartBox}>
-          <StudioChart type={type} rows={rows} measure={measure} format={(value) => formatValue(value, data.formats[y])} color={color} />
+          <StudioChart type={type} rows={rows} measure={measure} format={data.formats[y]} color={color} />
         </div>
       </section>
     </div>

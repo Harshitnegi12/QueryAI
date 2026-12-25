@@ -5,18 +5,23 @@ from accuracy import run
 from accuracy.compare import same_answer
 from app.ai import pipeline
 from app.ai.models import Draft, Review
-from app.db import chinook
+from app.datasets import DATASETS
 
 
-def test_fifty_different_questions():
-    assert len({item["question"] for item in run.QUESTIONS}) == 50
-    assert len({item["id"] for item in run.QUESTIONS}) == 50
+ITEMS = [(data, item) for data in DATASETS.values() for item in run.load_questions(data)]
 
 
-@pytest.mark.parametrize("item", run.QUESTIONS, ids=lambda item: item["question"][:40])
-def test_correct_sql_runs(item):
-    chinook.check_query(item["sql"])
-    rows = chinook.run_query(item["sql"])["rows"]
+def test_fifty_different_questions_for_each_database():
+    for data in DATASETS.values():
+        questions = run.load_questions(data)
+        assert len({item["question"] for item in questions}) == 50
+        assert len({item["id"] for item in questions}) == 50
+
+
+@pytest.mark.parametrize(("data", "item"), ITEMS, ids=lambda value: getattr(value, "key", ""))
+def test_correct_sql_runs(data, item):
+    data.db.check_query(item["sql"])
+    rows = data.db.run_query(item["sql"])["rows"]
     assert rows and rows[0][0] is not None
 
 
@@ -39,7 +44,8 @@ def test_same_answer(expected, actual, ordered, same):
 
 
 def test_verifier_gets_the_credit(monkeypatch):
-    item = next(i for i in run.QUESTIONS if i["question"] == "How many tracks were never sold?")
+    data = DATASETS["chinook"]
+    item = next(i for i in run.load_questions(data) if i["question"] == "How many tracks were never sold?")
     wrong = "SELECT COUNT(*) FROM InvoiceLine"
     draft = {"can_answer": True, "reason": "", "title": "", "follow_ups": []}
     answers = [
@@ -50,6 +56,6 @@ def test_verifier_gets_the_credit(monkeypatch):
         Review(is_correct=True, problem=""),
     ]
     monkeypatch.setattr(pipeline, "ask_ai", lambda *_: answers.pop(0))
-    row = run.ask(item)
+    row = run.ask(data, item)
     assert (row["without_verifier"], row["with_verifier"], row["calls"]) == (False, True, 5)
     assert row["first_sql"] == wrong

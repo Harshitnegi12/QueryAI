@@ -1,13 +1,6 @@
 """The instructions for both agents."""
-from app.db import chinook
-
-RULES = """\
-The database is Chinook, a digital music store, in SQLite.
-- Revenue and sales are money: SUM(Invoice.Total), or SUM(InvoiceLine.UnitPrice * \
-InvoiceLine.Quantity) when split by track, album, artist or genre.
-- The country of a sale is Invoice.BillingCountry. The USA is stored as 'USA'.
-- Dates are text like '2024-03-15 00:00:00'. Invoices run from 2021-01-01 to 2025-12-22.
-- The Employee table holds the store's sample staff."""
+from app.datasets.base import Dataset
+from app.db.business import BusinessDb
 
 WRITER = """\
 You write SQLite queries for people who do not know SQL.
@@ -38,10 +31,10 @@ the sorting and the limit. Do not reject a query for its style or column names.
 If something is wrong, describe the problem in one simple sentence a non-expert understands."""
 
 
-def describe_schema() -> str:
+def describe_schema(db: BusinessDb) -> str:
     """One line per table, for example: Album(AlbumId, Title, ArtistId -> Artist.ArtistId)."""
     lines = []
-    for table in map(chinook.describe_table, chinook.list_tables()):
+    for table in map(db.describe_table, db.list_tables()):
         links = {
             key["column"]: f" -> {key['references_table']}.{key['references_column']}"
             for key in table["foreign_keys"]
@@ -53,9 +46,9 @@ def describe_schema() -> str:
     return "\n".join(lines)
 
 
-def writer_instructions() -> str:
-    return WRITER.format(rules=RULES, schema=describe_schema())
+def writer_instructions(data: Dataset) -> str:
+    return WRITER.format(rules=data.rules, schema=describe_schema(data.db))
 
 
-def checker_instructions() -> str:
-    return CHECKER.format(rules=RULES, schema=describe_schema())
+def checker_instructions(data: Dataset) -> str:
+    return CHECKER.format(rules=data.rules, schema=describe_schema(data.db))

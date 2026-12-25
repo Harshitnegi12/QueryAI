@@ -1,6 +1,9 @@
 import pytest
 
-from app.db import chinook
+from app.datasets import DATASETS
+from app.db.business import UnsafeQuery
+
+chinook = DATASETS["chinook"].db
 
 
 @pytest.mark.parametrize(
@@ -38,5 +41,5 @@ def test_normal_queries_are_allowed(sql):
     ],
 )
 def test_everything_else_is_blocked(sql):
-    with pytest.raises(chinook.UnsafeQuery):
+    with pytest.raises(UnsafeQuery):
         chinook.check_query(sql)

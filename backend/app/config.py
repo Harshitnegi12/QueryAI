@@ -9,6 +9,7 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", extra="ignore")
 
+    shop_path: Path = BACKEND_DIR / "data" / "shop.sqlite"
     chinook_path: Path = BACKEND_DIR / "data" / "chinook.sqlite"
     app_db_path: Path = BACKEND_DIR / "data" / "app.sqlite"
 

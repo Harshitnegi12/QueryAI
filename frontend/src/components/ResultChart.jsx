@@ -9,7 +9,7 @@ export default function ResultChart({ chart }) {
     return <p className="text-[clamp(44px,8vw,72px)] leading-none font-semibold tracking-tight text-accent">{format(chart.rows[0].value)}</p>
   }
   if (chart.type === 'line') {
-    return <TrendChart rows={chart.rows} name={chart.measure} format={format} isMoney={chart.format === 'money'} />
+    return <TrendChart rows={chart.rows} name={chart.measure} format={chart.format} />
   }
   return <BarList rows={chart.rows} format={format} />
 }

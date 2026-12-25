@@ -30,3 +30,7 @@ def open_db() -> Iterator[sqlite3.Connection]:
 def create_tables() -> None:
     with open_db() as db:
         db.executescript(SCHEMA.read_text(encoding="utf-8"))
+        # Databases made before the shop data existed do not have this column yet.
+        columns = [row["name"] for row in db.execute("PRAGMA table_info(query_history)")]
+        if "dataset" not in columns:
+            db.execute("ALTER TABLE query_history ADD COLUMN dataset TEXT NOT NULL DEFAULT 'chinook'")

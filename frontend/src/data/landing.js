@@ -1,58 +1,64 @@
 /**
- * Worked examples for the landing page. The figures are real Chinook values.
+ * Worked examples for the landing page. The figures are real values from the shop's sample data.
  * In `words` and `sql`, the number links a word to its SQL lines:
  * 0 plain, 1 grouping, 2 measure, 3 filter, 4 limit or order.
  */
 export const EXAMPLES = [
   {
-    name: 'Top artists',
-    answer: 'Iron Maiden earned the most in 2025, with $35.64.',
+    name: 'Top products',
+    answer: 'Thandak AC 1.5 Ton earned the most in 2025, with ₹5,43,885.',
     words: [
-      [0, 'Show the '], [4, 'top 5'], [0, ' '], [1, 'artists'], [0, ' by '], [2, 'revenue'], [0, ' in '], [3, '2025'],
+      [0, 'Show the '], [4, 'top 5'], [0, ' '], [1, 'products'], [0, ' by '], [2, 'revenue'], [0, ' in '], [3, '2025'],
     ],
     sql: [
-      [1, 'SELECT ar.Name AS artist,'],
-      [2, '       SUM(il.UnitPrice * il.Quantity) AS revenue'],
-      [0, 'FROM InvoiceLine il'],
-      [0, 'JOIN Invoice i USING (InvoiceId)'],
-      [0, 'JOIN Track t USING (TrackId)'],
-      [0, 'JOIN Album al USING (AlbumId)'],
-      [0, 'JOIN Artist ar USING (ArtistId)'],
-      [3, "WHERE strftime('%Y', i.InvoiceDate) = '2025'"],
-      [1, 'GROUP BY ar.ArtistId'],
+      [1, 'SELECT p.name AS product,'],
+      [2, '       SUM(i.unit_price * i.quantity) AS revenue'],
+      [0, 'FROM order_items i'],
+      [0, 'JOIN orders o USING (order_id)'],
+      [0, 'JOIN products p USING (product_id)'],
+      [0, "WHERE o.status <> 'Cancelled'"],
+      [3, "  AND strftime('%Y', o.order_date) = '2025'"],
+      [1, 'GROUP BY p.product_id'],
       [4, 'ORDER BY revenue DESC LIMIT 5;'],
     ],
-    rows: [['Iron Maiden', 35.64], ['U2', 24.75], ['Metallica', 16.83], ['Lost', 15.92], ['Led Zeppelin', 14.85]],
+    rows: [
+      ['Thandak AC 1.5 Ton', 543885], ['Zentel Pro 256 GB', 448786], ['Zentel Fold 512 GB', 341996],
+      ['Orbo Note 128 GB', 322981], ['Urbanaut Winter Jacket', 234819],
+    ],
   },
   {
-    name: 'Countries',
-    answer: 'The USA brought the most in 2024, with $127.98.',
+    name: 'Cities',
+    answer: 'Mumbai brought the most in 2024, with ₹5,76,244.',
     words: [
-      [0, 'Which '], [1, 'countries'], [0, ' brought '], [4, 'the most'], [0, ' '], [2, 'revenue'], [0, ' in '], [3, '2024'], [0, '?'],
+      [0, 'Which '], [1, 'cities'], [0, ' brought '], [4, 'the most'], [0, ' '], [2, 'revenue'], [0, ' in '], [3, '2024'], [0, '?'],
     ],
     sql: [
-      [1, 'SELECT BillingCountry AS country,'],
-      [2, '       SUM(Total) AS revenue'],
-      [0, 'FROM Invoice'],
-      [3, "WHERE strftime('%Y', InvoiceDate) = '2024'"],
-      [1, 'GROUP BY BillingCountry'],
+      [1, 'SELECT ci.name AS city,'],
+      [2, '       SUM(o.total) AS revenue'],
+      [0, 'FROM orders o'],
+      [0, 'JOIN customers cu USING (customer_id)'],
+      [0, 'JOIN cities ci USING (city_id)'],
+      [0, "WHERE o.status <> 'Cancelled'"],
+      [3, "  AND strftime('%Y', o.order_date) = '2024'"],
+      [1, 'GROUP BY ci.city_id'],
       [4, 'ORDER BY revenue DESC LIMIT 5;'],
     ],
-    rows: [['USA', 127.98], ['Brazil', 53.46], ['Canada', 42.57], ['France', 36.66], ['Portugal', 24.77]],
+    rows: [['Mumbai', 576244], ['Bengaluru', 518578], ['Hyderabad', 488439], ['Kolkata', 458837], ['Delhi', 450719]],
   },
   {
     name: 'Quarterly sales',
-    answer: 'October to December was the best quarter of 2025, with $125.86.',
+    answer: 'October to December was the best quarter of 2025, with ₹23,48,131.',
     words: [[0, 'Show '], [1, 'quarterly'], [0, ' '], [2, 'sales'], [0, ' in '], [3, '2025']],
     sql: [
-      [1, "SELECT (strftime('%m', InvoiceDate) + 2) / 3 AS quarter,"],
-      [2, '       SUM(Total) AS sales'],
-      [0, 'FROM Invoice'],
-      [3, "WHERE strftime('%Y', InvoiceDate) = '2025'"],
+      [1, "SELECT (strftime('%m', order_date) + 2) / 3 AS quarter,"],
+      [2, '       SUM(total) AS sales'],
+      [0, 'FROM orders'],
+      [0, "WHERE status <> 'Cancelled'"],
+      [3, "  AND strftime('%Y', order_date) = '2025'"],
       [1, 'GROUP BY quarter'],
       [4, 'ORDER BY quarter;'],
     ],
-    rows: [['Jan to Mar', 102.96], ['Apr to Jun', 108.9], ['Jul to Sep', 112.86], ['Oct to Dec', 125.86]],
+    rows: [['Jan to Mar', 1640546], ['Apr to Jun', 1530837], ['Jul to Sep', 1680460], ['Oct to Dec', 2348131]],
   },
 ]
 
@@ -62,8 +68,8 @@ export const CHECK_STEPS = [
     tag: 'Draft',
     role: 2,
     heading: 'Runs without an error, but counts the wrong thing',
-    sql: [[1, 'SELECT BillingCountry,'], [3, '       COUNT(*) AS revenue'], [0, 'FROM Invoice'], [1, 'GROUP BY BillingCountry;']],
-    text: 'Question: revenue by country. The database would accept this query without an error.',
+    sql: [[1, 'SELECT method,'], [3, '       COUNT(*) AS revenue'], [0, 'FROM payments'], [1, 'GROUP BY method;']],
+    text: 'Question: revenue by payment method. The database would accept this query without an error.',
   },
   {
     name: 'Safety check',
@@ -77,8 +83,8 @@ export const CHECK_STEPS = [
     name: 'Meaning check',
     tag: 'Problem found',
     role: 3,
-    heading: 'The draft counts invoices, not revenue',
-    sql: [[3, 'COUNT(*)      number of invoices'], [2, 'SUM(Total)    revenue']],
+    heading: 'The draft counts payments, not revenue',
+    sql: [[3, 'COUNT(*)       number of payments'], [2, 'SUM(amount)    revenue']],
     text: 'The verifier compares the SQL with the question: filters, joins, grouping and sorting.',
   },
   {
@@ -86,35 +92,38 @@ export const CHECK_STEPS = [
     tag: 'Correct',
     role: 4,
     heading: 'Rewritten, checked again, then run',
-    sql: [[1, 'SELECT BillingCountry,'], [2, '       SUM(Total) AS revenue'], [0, 'FROM Invoice'], [1, 'GROUP BY BillingCountry;']],
+    sql: [
+      [1, 'SELECT method,'], [2, '       SUM(amount) AS revenue'], [0, 'FROM payments JOIN orders USING (order_id)'],
+      [2, "WHERE orders.status <> 'Cancelled'"], [1, 'GROUP BY method;'],
+    ],
     text: 'It gets up to three tries. If it still is not right, QueryAI asks you to reword the question instead of guessing.',
   },
 ]
 
 export const FEATURES = [
   { icon: 'chart', title: 'Charts', text: 'Each result opens as a bar, line or pie chart. Change the axes, type and colour, then save it as PNG.' },
-  { icon: 'pin', title: 'World map', text: 'Revenue for all 24 billing countries, shaded by amount.' },
-  { icon: 'database', title: 'Database browser', text: 'All 11 tables with their columns, keys, links and sample rows.' },
+  { icon: 'pin', title: 'Sales map', text: 'Revenue of 28 Indian cities on a real map, from light yellow to red.' },
+  { icon: 'database', title: 'Database browser', text: 'Every table with their columns, keys, links and sample rows.' },
   { icon: 'report', title: 'Reports', text: 'Question, SQL, table and chart in one PDF, Excel or CSV file.' },
-  { icon: 'people', title: 'Managed accounts', text: 'Admins create every account and can switch one off at any time.' },
+  { icon: 'people', title: 'Managed accounts', text: 'Admins approve every new account and can switch one off at any time.' },
   { icon: 'activity', title: 'Activity log', text: 'Logins, questions and exports, recorded with time and employee.' },
 ]
 
-/** Sizes of the Chinook sample database. */
+/** Sizes of the shop's sample data. */
 export const STATS = [
-  { value: 3503, name: 'tracks to ask about' },
-  { value: 412, name: 'invoices, 2021 to 2025' },
-  { value: 24, name: 'countries on the map' },
-  { value: 11, name: 'connected tables' },
+  { value: 5449, name: 'orders, 2023 to 2025' },
+  { value: 98, name: 'products in 10 categories' },
+  { value: 28, name: 'Indian cities on the map' },
+  { value: 10, name: 'connected tables' },
 ]
 
 export const SAMPLE_QUESTIONS = [
-  'Top 5 artists by revenue in 2025',
-  'Which countries brought the most revenue in 2024?',
+  'Top 5 products by revenue in 2025',
+  'Which cities brought the most revenue in 2024?',
   'Monthly sales in 2025',
-  'How many tracks were never sold?',
-  'Which genre has the longest tracks?',
+  'How many products were never sold?',
+  'Which category has the most returns?',
   'Top customers by total spend',
-  'Which employee supports the most customers?',
-  'Albums with more than 20 tracks',
+  'How many orders were paid by UPI?',
+  'Products with a rating below 4',
 ]

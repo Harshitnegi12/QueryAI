@@ -6,10 +6,12 @@ import Segments from '../components/Segments.jsx'
 import Skeleton from '../components/Skeleton.jsx'
 import { formatCount } from '../data/format.js'
 import { TABLES } from '../data/tables.js'
+import { useDataset } from '../stores/datasetStore.js'
 
 export default function Explorer() {
   const { data: tables, error, isPending, refetch } = useTables()
-  const [selected, setSelected] = useState('Track')
+  const { firstTable } = useDataset()
+  const [selected, setSelected] = useState(firstTable)
 
   if (isPending) return <Skeleton className="h-[480px]" />
   if (error) return <ErrorCard error={error} onRetry={refetch} />

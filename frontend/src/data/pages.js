@@ -54,13 +54,13 @@ export const MENU = [
       },
       {
         path: '/maps',
-        name: 'World map',
-        about: 'All-time revenue by billing country',
+        name: 'Sales map',
+        about: 'All-time revenue by place',
         icon: 'pin',
         help: [
-          'Stronger colour means more revenue.',
-          'Point at a country, or tap a name in the list.',
-          'The total for that country shows above the map.',
+          'Light yellow means low revenue, red means high revenue.',
+          'Tap a circle on the map, or a name in the list.',
+          'Use + and - to zoom, and drag to move the map.',
         ],
       },
     ],

@@ -5,20 +5,20 @@ Everything here is worked out from the rows, never by the AI, so it cannot be in
 import re
 
 TIME_NAME = re.compile(r"year|month|quarter|week|day|date|period", re.IGNORECASE)
-MONEY_NAME = re.compile(r"revenue|sales|price|spent|spend|amount|(^|invoice_?)total$", re.IGNORECASE)
+MONEY_NAME = re.compile(r"revenue|sales|price|spent|spend|amount|refund|order_?value|(^|invoice_?)total$", re.IGNORECASE)
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 MAX_BARS = 20
 
 
-def describe(result: dict) -> dict:
+def describe(result: dict, currency: str) -> dict:
     """What the page needs to show a result."""
-    formats = _find_formats(result)
+    formats = _find_formats(result, currency)
     chart = _make_chart(result, formats)
     return {"formats": formats, "chart": chart, "summary": _summarize(result, formats, chart)}
 
 
-def _find_formats(result: dict) -> list[str]:
-    """'money', 'number' or 'text' for each column. Years and ids count as text."""
+def _find_formats(result: dict, currency: str) -> list[str]:
+    """The currency for money, 'number' or 'text' for each column. Years and ids count as text."""
     formats = []
     for index, name in enumerate(result["columns"]):
         values = [row[index] for row in result["rows"] if row[index] is not None]
@@ -26,7 +26,7 @@ def _find_formats(result: dict) -> list[str]:
         if not is_number or TIME_NAME.fullmatch(name) or re.search(r"(Id|_id)$|^id$", name):
             formats.append("text")
         elif MONEY_NAME.search(name) and any(isinstance(value, float) for value in values):
-            formats.append("money")
+            formats.append(currency)
         else:
             formats.append("number")
     return formats
@@ -129,8 +129,19 @@ def _label_value(column: str, value: object) -> str:
 def format_value(value: object, kind: str) -> str:
     if value is None:
         return "nothing"
-    if kind == "money":
+    if kind == "USD":
         return f"${value:,.2f}"
+    if kind == "INR":
+        return format_rupees(value)
     if kind == "number":
         return f"{value:,}"
     return str(value)
+
+
+def format_rupees(value: float) -> str:
+    """1234567.5 becomes ₹12,34,567.50, grouped the Indian way. Whole rupees have no decimals."""
+    rupees, paise = f"{abs(value):.2f}".split(".")
+    head, tail = rupees[:-3], rupees[-3:]
+    groups = [head[max(end - 2, 0) : end] for end in range(len(head), 0, -2)][::-1]
+    text = ",".join([*groups, tail])
+    return f"{'-' if value < 0 else ''}₹{text}{'' if paise == '00' else f'.{paise}'}"

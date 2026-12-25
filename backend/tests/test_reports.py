@@ -54,4 +54,4 @@ def test_studio_sales(client, login, group):
     login("employee")
     data = client.get(f"/api/studio/sales/{group}").json()
     assert data["columns"][0] == group
-    assert data["formats"][:2] == ["text", "money"]
+    assert data["formats"][:2] == ["text", "USD"]

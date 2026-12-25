@@ -4,7 +4,10 @@ from contextlib import closing
 import pytest
 
 from app.config import settings
-from app.db import chinook
+from app.datasets import DATASETS
+from app.db.business import QueryTimeout
+
+chinook = DATASETS["chinook"].db
 
 
 def test_chinook_has_all_tables_and_expected_years():
@@ -38,7 +41,7 @@ def test_row_limit_is_applied():
 
 def test_slow_query_is_stopped(monkeypatch):
     monkeypatch.setattr(settings, "query_timeout_seconds", 0.1)
-    with pytest.raises(chinook.QueryTimeout):
+    with pytest.raises(QueryTimeout):
         chinook.run_query("SELECT COUNT(*) FROM Track a, Track b, Track c")
 
 
