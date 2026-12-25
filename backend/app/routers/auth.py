@@ -40,13 +40,19 @@ def login(form: LoginForm, request: Request, response: Response) -> dict:
         employee = db.execute(
             "SELECT id, password_hash, is_active FROM employees WHERE email = ?", (email,)
         ).fetchone()
+        waiting = db.execute(
+            "SELECT password_hash FROM access_requests WHERE email = ?", (email,)
+        ).fetchone()
 
     if failures >= settings.max_failed_logins:
         raise HTTPException(
             429, f"Too many wrong attempts. Try again in {settings.lockout_minutes} minutes."
         )
 
-    password_ok = verify_password(form.password, employee["password_hash"] if employee else None)
+    known = employee or waiting
+    password_ok = verify_password(form.password, known["password_hash"] if known else None)
+    if password_ok and not employee:
+        raise HTTPException(403, "Your request is waiting for your admin to approve it.")
     if not password_ok or not employee["is_active"]:
         with open_db() as db:
             db.execute(

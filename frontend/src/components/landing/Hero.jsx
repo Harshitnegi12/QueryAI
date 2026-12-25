@@ -27,7 +27,7 @@ export default function Hero() {
             </p>
             <div className="flex flex-wrap gap-3">
               <Link to="/login" className="btn btn-primary btn-shine min-h-12 px-[22px]">Log in</Link>
-              <a href="#how" className="btn btn-quiet min-h-12">See how it works</a>
+              <Link to="/request-access" className="btn btn-quiet min-h-12">Request access</Link>
             </div>
           </div>
         </div>

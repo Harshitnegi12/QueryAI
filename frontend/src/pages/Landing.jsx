@@ -24,10 +24,13 @@ export default function Landing() {
       <section className={`${WIDTH} py-[72px]`}>
         <div className="reveal flex flex-wrap items-center justify-between gap-4 border-t border-line pt-10">
           <div>
-            <h2 className="text-2xl">Have an account?</h2>
-            <p className="mt-1.5 text-quiet">Log in with your work email. New employees get an account from their admin.</p>
+            <h2 className="text-2xl">Want to use QueryAI?</h2>
+            <p className="mt-1.5 text-quiet">Log in with your work email, or request access and your admin will approve it.</p>
           </div>
-          <Link to="/login" className="btn btn-primary btn-shine min-h-12 px-[22px]">Log in</Link>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/login" className="btn btn-primary btn-shine min-h-12 px-[22px]">Log in</Link>
+            <Link to="/request-access" className="btn btn-quiet min-h-12">Request access</Link>
+          </div>
         </div>
       </section>
       <footer className="border-t border-line">
@@ -39,7 +42,7 @@ export default function Landing() {
   )
 }
 
-/** Stays on top. The purple line shows how far the page is read. */
+/** Stays on top. The thin line shows how far the page is read. */
 function Header() {
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-card">

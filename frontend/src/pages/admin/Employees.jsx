@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useEmployees, useSaveEmployee } from '../../api/admin.js'
 import { errorMessage } from '../../api/client.js'
+import AccessRequests from '../../components/AccessRequests.jsx'
 import EmployeeForm from '../../components/EmployeeForm.jsx'
 import ErrorCard from '../../components/ErrorCard.jsx'
 import Skeleton from '../../components/Skeleton.jsx'
@@ -23,6 +24,7 @@ export default function Employees() {
 
   return (
     <>
+      <AccessRequests />
       <div className="flex flex-wrap gap-3">
         <input
           type="search"

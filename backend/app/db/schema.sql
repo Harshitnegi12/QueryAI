@@ -15,6 +15,16 @@ CREATE TABLE IF NOT EXISTS employees (
     created_at    TEXT NOT NULL
 );
 
+-- People who asked for an account. A row is removed when the admin approves or rejects it.
+CREATE TABLE IF NOT EXISTS access_requests (
+    id            INTEGER PRIMARY KEY,
+    name          TEXT NOT NULL,
+    email         TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    password_hash TEXT NOT NULL,
+    ip            TEXT NOT NULL DEFAULT '',
+    created_at    TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS sessions (
     id             INTEGER PRIMARY KEY,
     employee_id    INTEGER NOT NULL REFERENCES employees (id),

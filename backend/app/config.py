@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     idle_minutes: int = 15
     max_failed_logins: int = 5
     lockout_minutes: int = 15
+    max_waiting_requests: int = 30  # People waiting for approval at the same time.
+    max_requests_per_ip: int = 3
     cookie_secure: bool = False  # Set to true when the app runs on HTTPS.
 
     query_timeout_seconds: float = 5

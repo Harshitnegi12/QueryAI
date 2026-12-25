@@ -14,8 +14,8 @@ from app.config import BACKEND_DIR
 from app.results import format_value, label_column
 
 FONTS = BACKEND_DIR / "assets" / "fonts"
-PURPLE, INK, GREY = (109, 75, 255), (23, 24, 58), (83, 87, 122)
-PALE, LINE = (246, 247, 252), (220, 223, 238)
+GREEN, INK, GREY = (15, 143, 95), (20, 28, 24), (85, 97, 91)
+PALE, LINE = (246, 247, 247), (223, 227, 225)
 PDF_TABLE_ROWS = 100
 
 
@@ -134,7 +134,7 @@ def _draw_chart(pdf: FPDF, chart: dict) -> None:
     """Horizontal bars. They print well and fit names of any length."""
     if chart["type"] == "number":
         value = format_value(chart["rows"][0]["value"], chart["format"])
-        _write(pdf, value, size=36, bold=True, color=PURPLE)
+        _write(pdf, value, size=36, bold=True, color=GREEN)
         pdf.ln(4)
         return
 
@@ -142,7 +142,7 @@ def _draw_chart(pdf: FPDF, chart: dict) -> None:
     bar_space = pdf.epw - name_width - value_width
     highest = max((row["value"] for row in chart["rows"]), default=0) or 1
     pdf.set_font("Geist", size=9)
-    pdf.set_fill_color(*PURPLE)
+    pdf.set_fill_color(*GREEN)
     for row in chart["rows"]:
         if pdf.will_page_break(row_height):
             pdf.add_page()

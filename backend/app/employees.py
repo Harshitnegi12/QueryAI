@@ -46,11 +46,12 @@ def get_employee(db: sqlite3.Connection, employee_id: int) -> dict | None:
 
 def create_employee(db: sqlite3.Connection, employee: NewEmployee) -> int:
     """Raises sqlite3.IntegrityError when the email or employee code is taken."""
+    return save_employee(db, employee, hash_password(employee.password))
+
+
+def save_employee(db: sqlite3.Connection, employee: EmployeeDetails, password_hash: str) -> int:
     values = employee.model_dump(mode="json", exclude={"password"})
-    values |= {
-        "password_hash": hash_password(employee.password),
-        "created_at": now().isoformat(),
-    }
+    values |= {"password_hash": password_hash, "created_at": now().isoformat()}
     cursor = db.execute(
         "INSERT INTO employees (employee_code, name, email, phone, department, role, "
         "joining_date, password_hash, created_at) VALUES (:employee_code, :name, :email, "
@@ -58,3 +59,12 @@ def create_employee(db: sqlite3.Connection, employee: NewEmployee) -> int:
         values,
     )
     return cursor.lastrowid
+
+
+def next_employee_code(db: sqlite3.Connection) -> str:
+    """The next free ID, such as EMP004."""
+    codes = {row[0] for row in db.execute("SELECT employee_code FROM employees")}
+    number = len(codes) + 1
+    while f"EMP{number:03}" in codes:
+        number += 1
+    return f"EMP{number:03}"

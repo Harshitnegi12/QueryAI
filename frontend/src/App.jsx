@@ -7,6 +7,7 @@ import NotFound from './pages/NotFound.jsx'
 
 const Landing = lazy(() => import('./pages/Landing.jsx'))
 const Login = lazy(() => import('./pages/Login.jsx'))
+const RequestAccess = lazy(() => import('./pages/RequestAccess.jsx'))
 
 const PAGE_FILES = {
   '/dashboard': () => import('./pages/Home.jsx'),
@@ -52,6 +53,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/request-access" element={<RequestAccess />} />
         <Route element={<AppLayout />}>
           {ALL_PAGES.map(({ path }) => (
             <Route key={path} path={path} element={<AppPage path={path} />} />

@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { api } from './client.js'
 
 const EMPLOYEES_KEY = ['employees']
+const REQUESTS_KEY = ['access-requests']
 
 export function useEmployees() {
   return useQuery({
@@ -18,6 +19,27 @@ export function useSaveEmployee() {
     mutationFn: ({ id, ...details }) =>
       id ? api.put(`/admin/employees/${id}`, details) : api.post('/admin/employees', details),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: EMPLOYEES_KEY }),
+  })
+}
+
+/** People waiting for an account. */
+export function useAccessRequests() {
+  return useQuery({
+    queryKey: REQUESTS_KEY,
+    queryFn: async () => (await api.get('/admin/access-requests')).data,
+    staleTime: 0,
+  })
+}
+
+/** `decision` is "approve" or "reject". */
+export function useDecideRequest() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, decision }) => api.post(`/admin/access-requests/${id}/${decision}`),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: REQUESTS_KEY })
+      queryClient.invalidateQueries({ queryKey: EMPLOYEES_KEY })
+    },
   })
 }
 

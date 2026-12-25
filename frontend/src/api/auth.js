@@ -41,3 +41,8 @@ export function useLogout() {
     onSuccess: () => changeUser(queryClient, null),
   })
 }
+
+/** Asks the admin for an account. */
+export function useRequestAccess() {
+  return useMutation({ mutationFn: (form) => api.post('/access-requests', form) })
+}

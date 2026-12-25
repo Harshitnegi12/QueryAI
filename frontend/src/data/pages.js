@@ -102,7 +102,8 @@ export const MENU = [
         about: 'Create accounts and switch them on or off',
         icon: 'people',
         help: [
-          'Add an employee to create their account.',
+          'Approve or reject people who asked for access.',
+          'Add an employee to create their account yourself.',
           'Tap Active to switch an account off.',
           'Use Edit to change details or reset a password.',
         ],

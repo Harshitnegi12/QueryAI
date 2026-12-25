@@ -7,6 +7,7 @@ import Segments from '../components/Segments.jsx'
 import Skeleton from '../components/Skeleton.jsx'
 import StudioChart from '../components/StudioChart.jsx'
 import { saveChartAsPng } from '../data/download.js'
+import { useTheme } from '../stores/themeStore.js'
 import { formatColumn, formatValue } from '../data/format.js'
 
 const GROUPS = ['country', 'artist', 'genre', 'year'].map((value) => ({ value, name: formatColumn(value) }))
@@ -15,12 +16,11 @@ const TYPES = [
   { value: 'line', name: 'Line' },
   { value: 'pie', name: 'Pie' },
 ]
-const COLOURS = [
-  { value: 'var(--c1)', name: 'Purple' },
-  { value: 'var(--c2)', name: 'Blue' },
-  { value: 'var(--c3)', name: 'Pink' },
-  { value: 'var(--c4)', name: 'Amber' },
-]
+const COLOURS = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)']
+const COLOUR_NAMES = {
+  green: ['Green', 'Blue', 'Amber', 'Violet'],
+  purple: ['Purple', 'Blue', 'Amber', 'Green'],
+}
 const MAX_POINTS = 12
 
 /** Draws the sales data, or the answer named in the address (?answer=12). */
@@ -78,7 +78,8 @@ function Editor({ query, source }) {
   const { data, error, isPending, refetch } = query
   const chartBox = useRef(null)
   const [choice, setChoice] = useState({})
-  const [color, setColor] = useState(COLOURS[0].value)
+  const [color, setColor] = useState(COLOURS[0])
+  const palette = useTheme((state) => state.palette)
   const update = (changes) => setChoice({ ...choice, ...changes })
 
   if (isPending) return <Skeleton className="h-[480px]" />
@@ -119,11 +120,11 @@ function Editor({ query, source }) {
         {type !== 'pie' && (
           <Setting name="Colour">
             <div className="flex gap-2.5">
-              {COLOURS.map(({ value, name }) => (
+              {COLOURS.map((value, index) => (
                 <button
-                  key={name}
+                  key={value}
                   type="button"
-                  aria-label={name}
+                  aria-label={COLOUR_NAMES[palette][index]}
                   aria-pressed={value === color}
                   className="size-11 rounded-lg border-4 border-card aria-pressed:outline-2 aria-pressed:outline-ink"
                   style={{ background: value }}

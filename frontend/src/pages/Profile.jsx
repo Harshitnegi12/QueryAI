@@ -5,6 +5,7 @@ import { useChangePassword, useMySessions } from '../api/profile.js'
 import BarList from '../components/BarList.jsx'
 import ErrorCard from '../components/ErrorCard.jsx'
 import Skeleton from '../components/Skeleton.jsx'
+import { useTheme } from '../stores/themeStore.js'
 import { formatBrowser, formatDay, formatDuration, formatTime } from '../data/format.js'
 
 const DAYS_SHOWN = 7
@@ -23,6 +24,7 @@ export default function Profile() {
         {sessions && <ActiveHours sessions={sessions} />}
       </div>
       {sessions && <Logins sessions={sessions.slice(0, LOGINS_SHOWN)} />}
+      <AppColour />
       <ChangePassword />
     </>
   )
@@ -95,6 +97,26 @@ function Logins({ sessions }) {
           ))}
         </tbody>
       </table>
+    </section>
+  )
+}
+
+const PALETTES = [
+  { value: 'green', name: 'Green' },
+  { value: 'purple', name: 'Blue and purple' },
+]
+
+function AppColour() {
+  const { palette, setPalette } = useTheme()
+  return (
+    <section className="card">
+      <h2>App colour</h2>
+      <p className="mt-1 mb-3.5 text-quiet">Changes only this browser.</p>
+      <div className="flex flex-wrap gap-2">
+        {PALETTES.map(({ value, name }) => (
+          <button key={value} type="button" className="chip" aria-pressed={palette === value} onClick={() => setPalette(value)}>{name}</button>
+        ))}
+      </div>
     </section>
   )
 }
