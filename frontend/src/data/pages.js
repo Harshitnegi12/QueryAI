@@ -135,9 +135,10 @@ export const MENU = [
 export const PROFILE_PAGE = {
   path: '/profile',
   name: 'Profile',
-  about: 'Your details and your own work record',
+  about: 'Your details, your ID card and your work record',
   help: [
     'Edit your photo, name, department and phone. Your admin manages the rest.',
+    'Make your ID card after all your details are filled in.',
     'Active time leaves out breaks over 15 minutes.',
     'Logins show when you signed in and with which browser.',
   ],

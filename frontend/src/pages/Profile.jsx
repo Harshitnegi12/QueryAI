@@ -5,6 +5,7 @@ import { useChangePassword, useMySessions } from '../api/profile.js'
 import Avatar from '../components/Avatar.jsx'
 import BarList from '../components/BarList.jsx'
 import ErrorCard from '../components/ErrorCard.jsx'
+import IdCard from '../components/IdCard.jsx'
 import ProfileDialog from '../components/ProfileDialog.jsx'
 import Skeleton from '../components/Skeleton.jsx'
 import ThemeChoices from '../components/ThemeChoices.jsx'
@@ -28,6 +29,7 @@ export default function Profile() {
         {error && <ErrorCard error={error} onRetry={refetch} />}
         {sessions && <ActiveHours sessions={sessions} />}
       </div>
+      <IdCard user={user} />
       {sessions && <Logins sessions={sessions.slice(0, LOGINS_SHOWN)} />}
       <Appearance />
       <ChangePassword />
