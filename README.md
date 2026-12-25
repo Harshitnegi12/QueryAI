@@ -3,6 +3,18 @@
 Ask a database questions in plain English. QueryAI writes the SQL, checks it, runs it on a
 read-only music store database, and shows the result.
 
+Live site: https://queryai-ten.vercel.app
+
+## What it does
+
+- **Ask:** answers as a table or chart, with the SQL and the result of the checks. Also a chart maker, sales map, table browser, history and reports.
+- **Employees:** people sign up and an admin approves them. The joining date is the day of approval. Only admins can add, switch off or remove employees, and see the activity log.
+- **Profile:** name, department, phone and photo. Employees see only their own photo, and admins see all.
+- **ID card:** appears on the Profile page when all details are filled in, and downloads as a PDF or picture.
+- **QR code on the card:** opens a public page that checks the account at that moment. It shows only name, department, employee ID and joining date.
+
+Make ID cards on the live site. The QR code always points there (`LIVE_SITE` in `frontend/src/data/idCard.js`), so change that line if the address changes.
+
 ## Folders
 
 - `backend`: Python and FastAPI. Login, employee activity, AI chat with its verifier, charts data, reports and database explorer.
@@ -90,7 +102,7 @@ old, 50 middle and 50 new Indian singers, and world stars. The songs are in
     .venv\Scripts\python -m scripts.make_music
     .venv\Scripts\python -m scripts.make_demo
 
-The songs, singers and albums are real. The sales, and the lengths of the added songs, are sample
+The song list was written by hand and not checked against a source, so a detail can be wrong. The sales, and the lengths of the added songs, are sample
 values. The original `chinook.sqlite` never changes. To use it again, set
 `CHINOOK_PATH=data/chinook.sqlite` in `.env`.
 
