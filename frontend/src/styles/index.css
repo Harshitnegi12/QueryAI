@@ -125,6 +125,10 @@
   .btn-shine:hover::after {
     animation: shine 0.8s ease-out;
   }
+  /* Links in the text of a header, with room for a finger. */
+  .top-link {
+    @apply hidden min-h-11 items-center text-quiet hover:text-ink md:flex;
+  }
   .btn-link {
     @apply min-h-11 text-left font-medium text-accent hover:underline;
   }
@@ -175,7 +179,7 @@
     @apply inline-flex items-center rounded-md bg-tint px-2 py-0.5 text-[13px] font-medium whitespace-nowrap text-role;
   }
   .field {
-    @apply min-h-11 w-full rounded-lg border border-line bg-card px-3 placeholder:text-quiet;
+    @apply min-h-11 w-full rounded-lg border border-line bg-card px-3 placeholder:text-quiet max-lg:text-base;
   }
   .label {
     @apply mb-1.5 block text-[13px] font-semibold text-quiet;
@@ -195,6 +199,26 @@
   }
   .table tbody tr:hover td {
     @apply bg-ground;
+  }
+
+  /* On a phone each row becomes a small list, so no column hides off the side. */
+  @media (width < 40rem) {
+    .table-stack thead {
+      @apply sr-only;
+    }
+    .table-stack tr {
+      @apply block border-b border-line py-2.5 last:border-b-0;
+    }
+    .table-stack td {
+      @apply flex min-w-0 items-center justify-between gap-4 border-b-0 py-1 whitespace-normal;
+    }
+    .table-stack td:not([data-label]) {
+      @apply block;
+    }
+    .table-stack td[data-label]::before {
+      content: attr(data-label);
+      @apply shrink-0 text-[13px] text-quiet;
+    }
   }
 
   .nav-item {

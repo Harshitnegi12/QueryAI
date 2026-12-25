@@ -72,7 +72,7 @@ function Log({ filters }) {
 
   return (
     <div className="card relative overflow-x-auto px-3 py-2">
-      <table className="table">
+      <table className="table table-stack">
         <thead>
           <tr>
             {['Time', 'Employee', 'Activity', 'Details'].map((title) => <th key={title} scope="col">{title}</th>)}
@@ -81,10 +81,10 @@ function Log({ filters }) {
         <tbody>
           {rows.map((row) => (
             <tr key={`${row.type}-${row.id}`}>
-              <td className="whitespace-nowrap text-quiet tabular-nums">{formatDateTime(row.created_at)}</td>
-              <td className="font-medium">{row.employee_name}</td>
-              <td><span className={`tag ${TYPES[row.type].role}`}>{TYPES[row.type].name}</span></td>
-              <td className="min-w-56">{describe(row)}</td>
+              <td data-label="Time" className="whitespace-nowrap text-quiet tabular-nums">{formatDateTime(row.created_at)}</td>
+              <td data-label="Employee" className="font-medium">{row.employee_name}</td>
+              <td data-label="Activity"><span className={`tag ${TYPES[row.type].role}`}>{TYPES[row.type].name}</span></td>
+              <td data-label="Details" className="min-w-56">{describe(row)}</td>
             </tr>
           ))}
         </tbody>

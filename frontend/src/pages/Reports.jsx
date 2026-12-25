@@ -44,7 +44,7 @@ export default function Reports() {
 
   const id = Number(params.get('answer')) || answers[0].id
   return (
-    <div className="grid items-start grid-cols-1 gap-[18px] lg:grid-cols-[340px_minmax(0,1fr)]">
+    <div className="grid items-start grid-cols-1 gap-[18px] xl:grid-cols-[340px_minmax(0,1fr)]">
       <section className="card flex flex-col gap-[18px]">
         <div>
           <h2 className="label tracking-normal">1. Pick an answer</h2>

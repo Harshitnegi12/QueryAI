@@ -119,7 +119,7 @@ function Questions({ search, result }) {
 
   return (
     <div className="card relative overflow-x-auto px-3 py-2">
-      <table className="table">
+      <table className="table table-stack">
         <thead>
           <tr>
             {['Question', 'Result', 'Rows', 'When'].map((title) => <th key={title} scope="col">{title}</th>)}
@@ -131,13 +131,13 @@ function Questions({ search, result }) {
             return (
               <tr key={row.id}>
                 <td className="min-w-56">
-                  <button type="button" className="text-left font-medium hover:text-accent" title="Ask this again" onClick={() => askAgain(row.question)}>
+                  <button type="button" className="min-h-11 text-left font-medium hover:text-accent pointer-fine:min-h-0" title="Ask this again" onClick={() => askAgain(row.question)}>
                     {row.question}
                   </button>
                 </td>
-                <td><span className={`tag ${role}`}>{name}</span></td>
-                <td className="tabular-nums">{formatCount(row.row_count)}</td>
-                <td className="whitespace-nowrap text-quiet">{formatDateTime(row.created_at)}</td>
+                <td data-label="Result"><span className={`tag ${role}`}>{name}</span></td>
+                <td data-label="Rows" className="tabular-nums">{formatCount(row.row_count)}</td>
+                <td data-label="When" className="whitespace-nowrap text-quiet">{formatDateTime(row.created_at)}</td>
               </tr>
             )
           })}

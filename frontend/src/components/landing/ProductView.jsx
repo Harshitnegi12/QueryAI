@@ -73,6 +73,7 @@ export default function ProductView() {
                       key={index}
                       type="button"
                       onMouseEnter={() => pointAt(part)}
+                      onClick={() => pointAt(part)}
                       onFocus={() => pointAt(part)}
                       onBlur={() => setIsPaused(false)}
                       className={`rounded border-b-2 px-[.18em] transition-colors ${
@@ -102,7 +103,7 @@ export default function ProductView() {
             </div>
           </div>
         </div>
-        <p className="mt-4 text-center text-[13px] text-quiet">Point at an underlined word to see the SQL it becomes.</p>
+        <p className="mt-4 text-center text-[13px] text-quiet">Tap or point at an underlined word to see the SQL it becomes.</p>
       </div>
     </section>
   )

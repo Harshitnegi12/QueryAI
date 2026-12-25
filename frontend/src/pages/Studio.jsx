@@ -108,7 +108,7 @@ function Editor({ query, source }) {
     saveChartAsPng(chartBox.current.querySelector('svg'), title, `${title.toLowerCase().replaceAll(' ', '-')}.png`)
 
   return (
-    <div className="grid items-start grid-cols-1 gap-[18px] lg:grid-cols-[370px_minmax(0,1fr)]">
+    <div className="grid items-start grid-cols-1 gap-[18px] xl:grid-cols-[370px_minmax(0,1fr)]">
       <section className="card flex flex-col gap-[18px]">
         {source}
         {labels.length > 1 && (

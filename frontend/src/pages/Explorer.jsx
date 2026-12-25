@@ -45,6 +45,7 @@ function TableMap({ tables, links, selected, neighbours, onSelect }) {
 
   return (
     <section className="card p-3" aria-label="Table map">
+      <p className="px-1 pb-2 text-[13px] text-quiet xl:hidden">Swipe sideways to see every table.</p>
       <div className="overflow-x-auto">
         <div className="relative h-[470px] min-w-[860px]">
           <svg viewBox="0 0 1000 470" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden="true">

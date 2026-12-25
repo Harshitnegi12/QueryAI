@@ -43,11 +43,11 @@ export default function Landing() {
 function Header() {
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-card">
-      <div className={`${WIDTH} flex items-center justify-between gap-3 py-2.5`}>
+      <div className={`${WIDTH} flex items-center justify-between gap-2 py-2.5 max-sm:px-3`}>
         <Logo />
-        <div className="flex items-center gap-3 md:gap-5">
-          <a href="#how" className="hidden text-quiet hover:text-ink md:block">How it works</a>
-          <a href="#features" className="hidden text-quiet hover:text-ink md:block">Features</a>
+        <div className="flex items-center gap-2 md:gap-5">
+          <a href="#how" className="top-link">How it works</a>
+          <a href="#features" className="top-link">Features</a>
           <ModeButton />
           <Link to="/login" className="btn btn-primary">Log in</Link>
         </div>

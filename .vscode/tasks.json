@@ -12,7 +12,7 @@
       "label": "Backend",
       "type": "process",
       "command": "${workspaceFolder}/backend/.venv/Scripts/python.exe",
-      "args": ["-m", "uvicorn", "app.main:app", "--reload", "--reload-dir", "app"],
+      "args": ["-m", "uvicorn", "app.main:app"],
       "options": { "cwd": "${workspaceFolder}/backend" },
       "isBackground": true,
       "presentation": { "panel": "dedicated", "group": "queryai" },

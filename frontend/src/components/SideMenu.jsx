@@ -18,7 +18,7 @@ export default function SideMenu({ user }) {
   return (
     <nav
       aria-label="Main"
-      className="flex flex-col gap-0.5 border-b border-line bg-side px-3.5 py-2.5 text-side-ink lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-r lg:border-b-0 lg:p-3"
+      className="sticky top-0 z-20 flex max-h-dvh flex-col gap-0.5 overflow-y-auto border-b border-line bg-side px-3.5 py-2.5 text-side-ink lg:h-screen lg:border-r lg:border-b-0 lg:p-3"
     >
       <div className="flex items-center justify-between">
         <div className="px-2.5"><Logo to="/dashboard" onClick={close} /></div>

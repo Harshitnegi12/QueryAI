@@ -63,7 +63,7 @@ function FloatingCards() {
           <BarList rows={example.rows.slice(0, 4).map(([name, value]) => ({ name, value }))} format={formatMoney} nameWidth={64} />
         </div>
       </div>
-      <div className="parallax absolute right-6 bottom-5 [--shift:-200px]">
+      <div className="parallax absolute right-6 bottom-5 hidden xl:block [--shift:-200px]">
         <div className="card flex animate-rise items-center gap-2 px-4 py-3 font-medium shadow-panel [animation-delay:660ms]">
           <span className="text-accent"><Icon name="check" size={16} strokeWidth={3} /></span>
           Query checked

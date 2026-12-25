@@ -51,7 +51,7 @@ function EmployeeTable({ employees, onEdit }) {
   return (
     <div className="card relative overflow-x-auto px-3 py-2">
       {save.isError && <p className="role-3 px-3 py-2 font-medium text-role" role="alert">{errorMessage(save.error)}</p>}
-      <table className="table">
+      <table className="table table-stack">
         <thead>
           <tr>
             {['Employee', 'Department', 'Role', 'Last active', 'Last 7 days', 'Account'].map((title) => (
@@ -67,11 +67,11 @@ function EmployeeTable({ employees, onEdit }) {
                 <strong className="font-medium">{employee.name}</strong>
                 <span className="block text-[13px] text-quiet">{employee.employee_code}, {employee.email}</span>
               </td>
-              <td>{employee.department || '-'}</td>
-              <td>{employee.role === 'admin' ? 'Admin' : 'Employee'}</td>
-              <td className="whitespace-nowrap">{formatDateTime(employee.last_active_at)}</td>
-              <td className="whitespace-nowrap tabular-nums">{formatDuration(employee.week_seconds)}</td>
-              <td>
+              <td data-label="Department">{employee.department || '-'}</td>
+              <td data-label="Role">{employee.role === 'admin' ? 'Admin' : 'Employee'}</td>
+              <td data-label="Last active" className="whitespace-nowrap">{formatDateTime(employee.last_active_at)}</td>
+              <td data-label="Last 7 days" className="whitespace-nowrap tabular-nums">{formatDuration(employee.week_seconds)}</td>
+              <td data-label="Account">
                 <button
                   type="button"
                   className="chip"

@@ -9,6 +9,9 @@ const EXAMPLES = [
   { question: 'How many tracks were never sold?', hint: 'See one number' },
 ]
 
+// On a touch screen, focusing the box would open the keyboard over the examples.
+const HAS_MOUSE = window.matchMedia('(pointer: fine)').matches
+
 export default function Chat() {
   const { messages, ask, clear } = useChat()
   const isBusy = messages.some((message) => message.isLoading)
@@ -64,7 +67,7 @@ function Message({ message, isLast, isBusy, onAsk }) {
   }, [isLast, isLoading])
 
   return (
-    <section ref={element} className="flex scroll-mt-4 flex-col gap-3" aria-live="polite">
+    <section ref={element} className="flex scroll-mt-20 flex-col lg:scroll-mt-4 gap-3" aria-live="polite">
       <p className="max-w-[760px] self-end rounded-[10px] border border-line bg-card px-[18px] py-3 text-[17px] font-medium break-words">
         {question}
       </p>
@@ -106,7 +109,7 @@ function AskBar({ onAsk, isBusy }) {
         className="min-w-0 flex-1 bg-transparent px-3 text-[17px] placeholder:text-quiet"
         placeholder="Ask about sales, artists, customers or tracks"
         autoComplete="off"
-        autoFocus
+        autoFocus={HAS_MOUSE}
         minLength={3}
         maxLength={500}
         value={question}

@@ -77,7 +77,7 @@ function Logins({ sessions }) {
   return (
     <section className="card overflow-x-auto">
       <h2 className="mb-2">Your logins</h2>
-      <table className="table">
+      <table className="table table-stack">
         <thead>
           <tr>
             {['Date', 'Login', 'Logout', 'Active time', 'Browser'].map((title) => <th key={title} scope="col">{title}</th>)}
@@ -86,11 +86,11 @@ function Logins({ sessions }) {
         <tbody>
           {sessions.map((session) => (
             <tr key={session.id}>
-              <td className="whitespace-nowrap">{formatDay(session.login_at)}</td>
-              <td>{formatTime(session.login_at)}</td>
-              <td>{session.logout_at ? formatTime(session.logout_at) : 'Not logged out'}</td>
-              <td>{formatDuration(session.active_seconds)}</td>
-              <td className="whitespace-nowrap">{formatBrowser(session.browser)}</td>
+              <td data-label="Date" className="whitespace-nowrap">{formatDay(session.login_at)}</td>
+              <td data-label="Login">{formatTime(session.login_at)}</td>
+              <td data-label="Logout">{session.logout_at ? formatTime(session.logout_at) : 'Not logged out'}</td>
+              <td data-label="Active time">{formatDuration(session.active_seconds)}</td>
+              <td data-label="Browser" className="whitespace-nowrap">{formatBrowser(session.browser)}</td>
             </tr>
           ))}
         </tbody>
