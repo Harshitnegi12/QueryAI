@@ -8,7 +8,9 @@ class Draft(BaseModel):
     can_answer: bool = Field(description="False if the database cannot answer the question")
     reason: str = Field(description="If can_answer is false, one short sentence saying why")
     title: str = Field(description="A short title for the result, at most 8 words")
-    sql: str = Field(description="One SQLite SELECT statement, or empty text")
+    sql: str = Field(
+        description="One SQLite SELECT statement with a line break before each clause, or empty text"
+    )
     follow_ups: list[str] = Field(description="Three short questions the user could ask next")
 
 

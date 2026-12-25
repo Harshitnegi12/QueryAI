@@ -23,8 +23,10 @@ class Settings(BaseSettings):
 
     # The AI models. Change them here to try another one.
     gemini_model: str = "gemini-3.8-flash"
+    gemini_backup_model: str = "gemini-3.5-flash-lite"
     groq_model: str = "openai/gpt-oss-120b"
-    ai_timeout_seconds: float = 30
+    ai_timeout_seconds: float = 20
+    ai_rest_minutes: float = 5  # A model that failed is skipped for this long.
     max_sql_attempts: int = 3
 
     gemini_api_key: str = ""

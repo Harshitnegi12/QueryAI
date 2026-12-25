@@ -107,7 +107,8 @@ def main() -> None:
     parser.add_argument("--report", action="store_true", help="only show the score so far")
     options = parser.parse_args()
 
-    settings.groq_api_key = ""  # One model for the whole test keeps the comparison fair.
+    # One model for the whole test keeps the comparison fair.
+    settings.gemini_backup_model = settings.groq_api_key = ""
     results = load_results()
     done = {row["id"] for row in results}
     waiting = [item for item in QUESTIONS if item["id"] not in done]

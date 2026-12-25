@@ -1,6 +1,8 @@
-"""Talks to the AI. Gemini answers first, Groq is the free backup."""
+"""Talks to the AI. Gemini answers first, then a lighter Gemini, then Groq."""
 import logging
+import time
 from collections.abc import Callable, Iterator
+from functools import partial
 
 from langchain_core.language_models import BaseChatModel
 from langchain_google_genai import ChatGoogleGenerativeAI
@@ -16,21 +18,20 @@ class AiUnavailable(Exception):
     """No AI model could answer. The message is safe to show to the user."""
 
 
+# When a model fails, it rests until this time, so the next question does not wait for it again.
+_resting_until: dict[str, float] = {}
+
+
 def _models() -> Iterator[tuple[str, Callable[[], BaseChatModel]]]:
+    limits = {"timeout": settings.ai_timeout_seconds, "max_retries": 1}
     if settings.gemini_api_key:
-        yield "Gemini", lambda: ChatGoogleGenerativeAI(
-            model=settings.gemini_model,
-            api_key=settings.gemini_api_key,
-            timeout=settings.ai_timeout_seconds,
-            max_retries=1,
-        )
+        for name in filter(None, (settings.gemini_model, settings.gemini_backup_model)):
+            yield name, partial(
+                ChatGoogleGenerativeAI, model=name, api_key=settings.gemini_api_key, **limits
+            )
     if settings.groq_api_key:
-        yield "Groq", lambda: ChatGroq(
-            model=settings.groq_model,
-            api_key=settings.groq_api_key,
-            timeout=settings.ai_timeout_seconds,
-            max_retries=1,
-        )
+        name = settings.groq_model
+        yield name, partial(ChatGroq, model=name, api_key=settings.groq_api_key, **limits)
 
 
 def ask_ai[Answer: BaseModel](answer_type: type[Answer], instructions: str, message: str) -> Answer:
@@ -39,7 +40,8 @@ def ask_ai[Answer: BaseModel](answer_type: type[Answer], instructions: str, mess
     if not models:
         raise AiUnavailable("The AI is not set up yet. Add GEMINI_API_KEY to backend/.env.")
 
-    for name, create_model in models:
+    ready = [model for model in models if _resting_until.get(model[0], 0) <= time.monotonic()]
+    for name, create_model in ready or models:
         try:
             model = create_model().with_structured_output(answer_type, method="json_schema")
             answer = model.invoke([("system", instructions), ("human", message)])
@@ -48,5 +50,6 @@ def ask_ai[Answer: BaseModel](answer_type: type[Answer], instructions: str, mess
             logger.warning("%s returned an empty answer", name)
         except Exception as error:  # Any provider problem means: try the next one.
             logger.warning("%s failed: %s", name, type(error).__name__)
+            _resting_until[name] = time.monotonic() + settings.ai_rest_minutes * 60
 
     raise AiUnavailable("The AI is busy or its free limit is used up. Please try again later.")
