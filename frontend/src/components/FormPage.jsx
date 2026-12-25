@@ -1,4 +1,4 @@
-import { formatRupees } from '../data/format.js'
+import { formatDollars } from '../data/format.js'
 import { EXAMPLES } from '../data/landing.js'
 import BarList from './BarList.jsx'
 import Logo from './Logo.jsx'
@@ -21,7 +21,7 @@ export default function FormPage({ children }) {
         <div className="card w-full max-w-[520px] p-6 shadow-panel">
           <p className="text-[13px] text-quiet">{example.words.map(([, text]) => text).join('')}</p>
           <p className="mt-1.5 mb-4 text-[19px] font-semibold">{example.answer}</p>
-          <BarList rows={example.rows.map(([name, value]) => ({ name, value }))} format={formatRupees} nameWidth="104px" />
+          <BarList rows={example.rows.map(([name, value]) => ({ name, value }))} format={formatDollars} nameWidth="104px" />
         </div>
         <p className="w-full max-w-[520px] text-quiet">
           Ask in plain English. Every answer comes with its chart, table and the SQL behind it.

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { formatRupees } from '../../data/format.js'
+import { formatDollars } from '../../data/format.js'
 import { EXAMPLES } from '../../data/landing.js'
 import BarList from '../BarList.jsx'
 import Segments from '../Segments.jsx'
@@ -91,7 +91,7 @@ export default function ProductView() {
             <div className="grid gap-4 md:grid-cols-2">
               <div className="card">
                 <h2 className="mb-2.5 min-h-[50px] text-[17px] leading-normal">{example.answer}</h2>
-                <BarList rows={example.rows.map(([name, value]) => ({ name, value }))} format={formatRupees} nameWidth="150px" />
+                <BarList rows={example.rows.map(([name, value]) => ({ name, value }))} format={formatDollars} nameWidth="150px" />
               </div>
               <div className="card px-3.5">
                 <div className="flex items-center justify-between px-1.5 pb-2.5">

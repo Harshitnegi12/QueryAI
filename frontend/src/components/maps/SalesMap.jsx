@@ -1,3 +1,4 @@
+import { lazy } from 'react'
 import { usePlaces } from '../../api/data.js'
 import { formatShort } from '../../data/format.js'
 import { HEAT, heatStart } from '../../data/heat.js'
@@ -5,11 +6,13 @@ import { measureFormat, measureName } from '../../data/sales.js'
 import { useDataset } from '../../stores/datasetStore.js'
 import ErrorCard from '../ErrorCard.jsx'
 import Skeleton from '../Skeleton.jsx'
-import IndiaMap from './IndiaMap.jsx'
 import WorldMap from './WorldMap.jsx'
 
+// Loaded only when the shopping store is shown.
+const IndiaMap = lazy(() => import('./IndiaMap.jsx'))
+
 /**
- * Sales by place, from light yellow to red. The shop has a map of India, Chinook one of the world.
+ * Sales by place, from light yellow to red. Chinook has a map of the world, the shop one of India.
  * `highest` keeps the colours the same while months change. It is the largest row when left out.
  */
 export default function SalesMap({ rows, measure, highest, picked, onPick, isSmall = false }) {

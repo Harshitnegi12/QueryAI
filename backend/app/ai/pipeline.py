@@ -6,8 +6,10 @@
 4. The query runs on the read-only database.
 
 If step 2, 3 or 4 finds a problem, the writer tries again with that problem in mind.
+Each finished step is reported at once, so the page can show the work as it happens.
 """
 import sqlite3
+from collections.abc import Generator
 from dataclasses import dataclass, field
 
 from app.ai.client import ask_ai
@@ -38,7 +40,23 @@ class Answer:
 def answer_question(
     data: Dataset, question: str, earlier: list[dict] | None = None
 ) -> Answer:
-    """`earlier` holds recent questions with their SQL, so follow-up questions work."""
+    """Do all steps and return only the answer."""
+    steps = work_on(data, question, earlier)
+    while True:
+        try:
+            next(steps)
+        except StopIteration as done:
+            return done.value
+
+
+def work_on(
+    data: Dataset, question: str, earlier: list[dict] | None = None
+) -> Generator[dict, None, Answer]:
+    """Yield each step when it is done, and return the answer.
+
+    `earlier` holds recent questions with their SQL, so follow-up questions work.
+    Steps are: written (title, sql), safe, matches, and problem (text).
+    """
     context = _describe_earlier(earlier or [])
     request = f"{context}Question: {question}"
     fixes: list[str] = []
@@ -51,10 +69,12 @@ def answer_question(
             )
 
         sql = draft.sql.strip().rstrip(";").strip()
-        problem, result = _check_and_run(data, f"{context}Question: {question}", sql)
+        yield {"step": "written", "title": draft.title, "sql": sql}
+        problem, result = yield from _check_and_run(data, f"{context}Question: {question}", sql)
         if result is not None:
             return Answer(draft.title, sql, result, draft.follow_ups[:3], fixes)
 
+        yield {"step": "problem", "text": problem}
         fixes.append(problem)
         request = (
             f"{context}Question: {question}\n\nYour last SQL was:\n{sql}\n\n"
@@ -67,16 +87,20 @@ def answer_question(
     )
 
 
-def _check_and_run(data: Dataset, question: str, sql: str) -> tuple[str, dict | None]:
+def _check_and_run(
+    data: Dataset, question: str, sql: str
+) -> Generator[dict, None, tuple[str, dict | None]]:
     """Return the problem found, or an empty text and the result."""
     try:
         data.db.check_query(sql)
     except UnsafeQuery as error:
         return f"The database did not accept the query: {error}.", None
+    yield {"step": "safe"}
 
     review = ask_ai(Review, checker_instructions(data), f"{question}\n\nSQL:\n{sql}")
     if not review.is_correct:
         return review.problem or "The query does not match the question.", None
+    yield {"step": "matches"}
 
     try:
         return "", data.db.run_query(sql)

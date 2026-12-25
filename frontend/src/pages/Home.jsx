@@ -2,11 +2,13 @@ import { lazy, Suspense, useState } from 'react'
 import { Link, useNavigate, useOutletContext } from 'react-router'
 import { useDashboard, useProgress } from '../api/dashboard.js'
 import BarList from '../components/BarList.jsx'
+import QuestionBox from '../components/chat/QuestionBox.jsx'
 import BusyDays from '../components/home/BusyDays.jsx'
 import FilterBar from '../components/home/FilterBar.jsx'
 import Highlights from '../components/home/Highlights.jsx'
 import LatestOrders from '../components/home/LatestOrders.jsx'
 import NumberCards from '../components/home/NumberCards.jsx'
+import PinnedAnswers from '../components/home/PinnedAnswers.jsx'
 import TimeCard from '../components/home/TimeCard.jsx'
 import TopProducts from '../components/home/TopProducts.jsx'
 import ErrorCard from '../components/ErrorCard.jsx'
@@ -31,46 +33,28 @@ export default function Home() {
       <AskBox />
       <GetStarted />
       <SalesOverview />
+      <PinnedAnswers />
     </>
   )
 }
 
 function AskBox() {
   const { user } = useOutletContext()
-  const [question, setQuestion] = useState('')
-  const { ideas, placeholder } = useDataset()
+  const { ideas } = useDataset()
   const navigate = useNavigate()
   const askInChat = useChat((state) => state.ask)
   const ask = (text) => {
     askInChat(text)
     navigate('/chat')
   }
-
-  const submit = (event) => {
-    event.preventDefault()
-    if (question.trim().length >= 3) ask(question.trim())
-  }
-
   return (
     <section className="card pb-2.5">
       <h2 className="mb-3 text-[17px]">{greeting()}, {user.name.split(' ')[0]}. What would you like to know?</h2>
-      <form onSubmit={submit} className="flex gap-2.5">
-        <input
-          aria-label="Your question"
-          className="field min-h-12 min-w-0 flex-1 text-base"
-          placeholder={placeholder}
-          autoComplete="off"
-          minLength={3}
-          maxLength={500}
-          value={question}
-          onChange={(event) => setQuestion(event.target.value)}
-        />
-        <button type="submit" className="btn btn-primary min-h-12 px-6">Ask</button>
-      </form>
+      <QuestionBox onAsk={ask} />
       <div className="mt-2 flex flex-wrap items-center gap-x-[22px]">
         <span className="text-quiet">Try</span>
-        {ideas.slice(0, IDEAS_SHOWN).map(({ question: idea }) => (
-          <button key={idea} type="button" className="btn-link" onClick={() => ask(idea)}>{idea}</button>
+        {ideas.slice(0, IDEAS_SHOWN).map(({ question }) => (
+          <button key={question} type="button" className="btn-link" onClick={() => ask(question)}>{question}</button>
         ))}
       </div>
     </section>

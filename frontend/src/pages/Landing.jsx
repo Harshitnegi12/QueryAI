@@ -35,7 +35,7 @@ export default function Landing() {
       </section>
       <footer className="border-t border-line">
         <p className={`${WIDTH} py-[22px] text-[13px] text-quiet`}>
-          QueryAI is a final-year project at KCC ITM. QueryKart is a made-up shop, and its figures are sample data.
+          QueryAI is a final-year project at KCC ITM. The data is Chinook, a sample database of a music store.
         </p>
       </footer>
     </>

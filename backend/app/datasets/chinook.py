@@ -1,6 +1,6 @@
 """Chinook: a well-known sample database of a digital music store."""
 from app.config import settings
-from app.datasets.base import Dataset
+from app.datasets.base import Dataset, PlanSql
 
 RULES = """\
 The database is Chinook, a digital music store, in SQLite.
@@ -89,4 +89,38 @@ SELECT Genre.Name AS genre, {LINE_REVENUE} AS revenue, SUM(InvoiceLine.Quantity)
 SELECT strftime('%Y', InvoiceDate) AS year, ROUND(SUM(Total), 2) AS revenue, COUNT(*) AS invoices
 FROM Invoice GROUP BY year ORDER BY year""",
     },
+    words={
+        "product": ("artist", "artists"),
+        "category": ("genre", "genres"),
+        "place": ("country", "countries"),
+        "orders": ("invoice", "invoices"),
+    },
+    units="tracks sold",
+    plan=PlanSql(
+        source=("FROM Invoice i", "JOIN InvoiceLine il USING (InvoiceId)"),
+        joins={
+            "product": (
+                "JOIN Track t USING (TrackId)",
+                "JOIN Album al USING (AlbumId)",
+                "JOIN Artist ar USING (ArtistId)",
+            ),
+            "category": (
+                "JOIN Track t USING (TrackId)",
+                "JOIN Genre g ON g.GenreId = t.GenreId",
+            ),
+            "place": (),
+        },
+        groups={
+            "product": "ar.Name",
+            "category": "g.Name",
+            "place": "i.BillingCountry",
+            "month": "strftime('%m', i.InvoiceDate)",
+        },
+        measures={
+            "revenue": "ROUND(SUM(il.UnitPrice * il.Quantity), 2)",
+            "orders": "COUNT(DISTINCT i.InvoiceId)",
+            "units": "SUM(il.Quantity)",
+        },
+        year="strftime('%Y', i.InvoiceDate)",
+    ),
 )

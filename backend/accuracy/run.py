@@ -3,7 +3,7 @@
     .venv\\Scripts\\python -m accuracy.run            next 10 questions
     .venv\\Scripts\\python -m accuracy.run --count 50 up to 50 questions
     .venv\\Scripts\\python -m accuracy.run --report   only show the score so far
-    .venv\\Scripts\\python -m accuracy.run --data chinook   the music store instead of the shop
+    .venv\\Scripts\\python -m accuracy.run --data shop      the online shopping store instead of Chinook
 
 Each question is asked once. "Without" is the first draft that passes the safety check.
 "With" is the final answer after the verifier. Both start from the same draft, so the
@@ -109,7 +109,7 @@ def _percent(rows: Iterable[dict], key: str) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Accuracy test")
     parser.add_argument("--count", type=int, default=10, help="how many questions to ask now")
-    parser.add_argument("--data", choices=DATASETS, default="shop", help="which database")
+    parser.add_argument("--data", choices=DATASETS, default="chinook", help="which database")
     parser.add_argument("--report", action="store_true", help="only show the score so far")
     options = parser.parse_args()
 

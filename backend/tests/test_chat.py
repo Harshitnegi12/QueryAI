@@ -1,4 +1,6 @@
 """The AI is replaced by prepared answers, so these tests need no key and no internet."""
+import json
+
 import pytest
 
 from app.ai import pipeline
@@ -41,14 +43,21 @@ def fake_ai(monkeypatch):
     return _prepare
 
 
-def ask(client, question="Top countries by revenue", **extra):
-    return client.post("/api/chat", json={"question": question, **extra})
+def ask_all(client, question="Top countries by revenue", **extra):
+    """Every step that the page receives, in order."""
+    response = client.post("/api/chat", json={"question": question, **extra})
+    return [json.loads(line) for line in response.text.splitlines()]
+
+
+def ask(client, *question, **extra):
+    """Only the answer or the error."""
+    return ask_all(client, *question, **extra)[-1]
 
 
 def test_good_answer(client, login, fake_ai):
     login("employee")
     fake_ai(draft(GOOD_SQL + ";"), OK)
-    answer = ask(client).json()
+    answer = ask(client)
     assert answer["rows"][0] == ["USA", 523.06]
     assert answer["summary"] == "USA has the highest revenue: $523.06."
     assert answer["chart"]["type"] == "bar"
@@ -62,24 +71,31 @@ def test_verifier_problem_is_fixed(client, login, fake_ai):
     messages = fake_ai(
         draft(WRONG_SQL), Review(is_correct=False, problem=problem), draft(GOOD_SQL), OK
     )
-    assert ask(client).json()["fixes"] == [problem]
+    assert ask(client)["fixes"] == [problem]
     assert problem in messages[2]
     assert client.get("/api/history/stats").json()["corrected"] == 1
+
+
+def test_steps_arrive_in_order(client, login, fake_ai):
+    login("employee")
+    fake_ai(draft(WRONG_SQL), Review(is_correct=False, problem="Wrong."), draft(GOOD_SQL), OK)
+    steps = ask_all(client)
+    assert [step["step"] for step in steps] == [
+        "written", "safe", "problem", "written", "safe", "matches", "answer",
+    ]
 
 
 def test_unsafe_sql_never_reaches_the_verifier(client, login, fake_ai):
     login("employee")
     messages = fake_ai(draft("DROP TABLE Artist"), draft(GOOD_SQL), OK)
-    assert ask(client).status_code == 200
+    assert ask(client)["step"] == "answer"
     assert len(messages) == 3
 
 
 def test_gives_up_after_three_tries(client, login, fake_ai):
     login("employee")
     fake_ai(*[draft("SELECT Missing FROM Artist")] * 3)
-    response = ask(client)
-    assert response.status_code == 422
-    assert "another way" in response.json()["detail"]
+    assert "another way" in ask(client)["detail"]
     row = client.get("/api/history", params={"result": "not_answered"}).json()[0]
     assert (row["status"], row["corrections"]) == ("failed", 3)
 
@@ -87,22 +103,22 @@ def test_gives_up_after_three_tries(client, login, fake_ai):
 def test_question_outside_the_data(client, login, fake_ai):
     login("employee")
     fake_ai(draft("", can_answer=False))
-    response = ask(client, "Will it rain?")
-    assert response.status_code == 422
-    assert response.json()["detail"] == "The data has no weather."
+    error = ask(client, "Will it rain?")
+    assert error["reason"] == "cannot_answer"
+    assert error["detail"] == "The data has no weather."
 
 
 def test_ai_not_available(client, login, fake_ai):
     login("employee")
     fake_ai(AiUnavailable("Please try again later."))
-    assert ask(client).status_code == 503
+    assert ask(client)["reason"] == "ai_unavailable"
 
 
 def test_same_question_needs_no_new_ai_call(client, login, fake_ai):
     login("employee")
     messages = fake_ai(draft(GOOD_SQL), OK)
-    first = ask(client).json()
-    second = ask(client, "top countries BY revenue").json()
+    first = ask(client)
+    second = ask(client, "top countries BY revenue")
     assert second["rows"] == first["rows"]
     assert len(messages) == 2
 
@@ -110,7 +126,7 @@ def test_same_question_needs_no_new_ai_call(client, login, fake_ai):
 def test_follow_up_knows_the_earlier_question(client, login, fake_ai):
     login("employee")
     messages = fake_ai(draft(GOOD_SQL), OK, draft(GOOD_SQL), OK, draft(GOOD_SQL), OK)
-    first = ask(client).json()
+    first = ask(client)
     ask(client, "and in 2024?", earlier_ids=[first["id"]])
     assert "Top countries by revenue" in messages[2]
 
@@ -122,7 +138,7 @@ def test_follow_up_knows_the_earlier_question(client, login, fake_ai):
 def test_history_is_private(client, login, fake_ai):
     login("employee")
     fake_ai(draft(GOOD_SQL), OK)
-    answer = ask(client).json()
+    answer = ask(client)
     assert client.get(f"/api/history/{answer['id']}").json()["rows"] == answer["rows"]
     assert client.get("/api/history/999").status_code == 404
     assert len(client.get("/api/history", params={"search": "COUNTRIES"}).json()) == 1

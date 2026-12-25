@@ -1,43 +1,25 @@
+/** Set this to true to show the online shopping store as a second database in the menu. */
+const SHOW_SHOP = false
+
 /**
- * The databases an employee can choose from. The keys match backend/app/datasets.
+ * The databases the app can use. The keys match backend/app/datasets.
  * `words` are the names used on the pages, as one and many.
  */
-export const DATASETS = {
-  shop: {
-    name: 'QueryKart shop',
-    shortName: 'QueryKart',
-    about: 'Online shop, sample data',
-    currency: 'INR',
-    years: [2023, 2024, 2025],
-    placeholder: 'Ask about sales, products, cities or customers',
-    ideas: [
-      { question: 'Top 5 products by revenue in 2025', hint: 'See a bar chart' },
-      { question: 'Which cities brought the most revenue in 2024?', hint: 'See a bar chart' },
-      { question: 'Monthly sales in 2025', hint: 'See month by month' },
-      { question: 'How many products were never sold?', hint: 'See one number' },
-    ],
-    chartGroups: ['category', 'brand', 'city', 'year'],
-    firstTable: 'orders',
-    words: {
-      order: ['order', 'orders'],
-      product: ['product', 'products'],
-      category: ['category', 'categories'],
-      place: ['city', 'cities'],
-      units: 'units sold',
-    },
-  },
+const ALL = {
   chinook: {
     name: 'Chinook music store',
     shortName: 'Chinook',
-    about: 'Music store, sample data',
+    about: 'Sample data',
     currency: 'USD',
     years: [2021, 2022, 2023, 2024, 2025],
     placeholder: 'Ask about sales, artists, customers or tracks',
     ideas: [
-      { question: 'Top 5 artists by revenue in 2025', hint: 'See a bar chart' },
-      { question: 'Which countries brought the most revenue in 2024?', hint: 'See a bar chart' },
-      { question: 'Monthly sales in 2025', hint: 'See month by month' },
-      { question: 'How many tracks were never sold?', hint: 'See one number' },
+      { question: 'Top 5 artists by revenue in 2025', hint: 'Bar chart', icon: 'music' },
+      { question: 'Which countries brought the most revenue in 2024?', hint: 'Bar chart', icon: 'pin' },
+      { question: 'Monthly sales in 2025', hint: 'Month by month', icon: 'history' },
+      { question: 'How many tracks were never sold?', hint: 'One number', icon: 'activity' },
+      { question: 'Top 5 genres by tracks sold', hint: 'Bar chart', icon: 'chart' },
+      { question: 'Which customers spent the most?', hint: 'Bar chart', icon: 'people' },
     ],
     chartGroups: ['country', 'artist', 'genre', 'year'],
     firstTable: 'Track',
@@ -49,4 +31,32 @@ export const DATASETS = {
       units: 'tracks sold',
     },
   },
+  shop: {
+    name: 'Online Shopping Store',
+    shortName: 'Shopping',
+    about: 'Sample data',
+    currency: 'INR',
+    years: [2023, 2024, 2025],
+    placeholder: 'Ask about sales, products, cities or customers',
+    ideas: [
+      { question: 'Top 5 products by revenue in 2025', hint: 'Bar chart', icon: 'chart' },
+      { question: 'Which cities brought the most revenue in 2024?', hint: 'Bar chart', icon: 'pin' },
+      { question: 'Monthly sales in 2025', hint: 'Month by month', icon: 'history' },
+      { question: 'How many orders were paid by UPI?', hint: 'One number', icon: 'activity' },
+      { question: 'Which category has the most returns?', hint: 'Bar chart', icon: 'chart' },
+      { question: 'Top 5 products by units sold in Mumbai', hint: 'Bar chart', icon: 'basket' },
+    ],
+    chartGroups: ['category', 'city', 'payment', 'year'],
+    firstTable: 'orders',
+    words: {
+      order: ['order', 'orders'],
+      product: ['product', 'products'],
+      category: ['category', 'categories'],
+      place: ['city', 'cities'],
+      units: 'units sold',
+    },
+  },
 }
+
+export const DATASETS = SHOW_SHOP ? ALL : { chinook: ALL.chinook }
+export const FIRST_DATASET = Object.keys(DATASETS)[0]

@@ -1,4 +1,5 @@
 """The made-up shop: its numbers must add up, and pages must follow the chosen database."""
+import json
 import sqlite3
 from contextlib import closing
 
@@ -75,8 +76,9 @@ def test_an_answer_stays_with_its_database(client, login, monkeypatch):
 
     monkeypatch.setattr(pipeline, "ask_ai", ask_ai)
     login("employee")
-    answer = client.post("/api/chat", json={"question": "Total revenue"}, headers=SHOP).json()
-    assert "QueryKart" in seen[0] and "Chinook" not in seen[0]
+    response = client.post("/api/chat", json={"question": "Total revenue"}, headers=SHOP)
+    answer = json.loads(response.text.splitlines()[-1])
+    assert "shopping store" in seen[0] and "Chinook" not in seen[0]
     assert answer["formats"] == ["INR"]
     assert client.get(f"/api/history/{answer['id']}").json()["rows"] == answer["rows"]
     assert client.get(f"/api/reports/{answer['id']}").content.startswith(b"%PDF")

@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Query
 
-from app.datasets import DATASETS
+from app.datasets import DATASETS, ChosenData
 from app.deps import CurrentUser, Database, User
 from app.results import describe
 
@@ -22,6 +22,7 @@ FILTERS = {
 def list_history(
     db: Database,
     user: User,
+    data: ChosenData,
     search: Annotated[str, Query(max_length=100)] = "",
     result: Literal["all", "right_first_time", "corrected", "not_answered"] = "all",
     everyone: bool = False,
@@ -34,22 +35,22 @@ def list_history(
         "SELECT h.id, e.name AS employee_name, h.dataset, h.question, h.title, h.sql, h.status, h.error, "
         "h.corrections, h.row_count, h.duration_ms, h.created_at "
         "FROM query_history h JOIN employees e ON e.id = h.employee_id "
-        f"WHERE {FILTERS[result]} AND (? OR h.employee_id = ?) "
+        f"WHERE {FILTERS[result]} AND h.dataset = ? AND (? OR h.employee_id = ?) "
         "AND INSTR(LOWER(h.question), LOWER(?)) > 0 ORDER BY h.id DESC LIMIT ? OFFSET ?",
-        (everyone, user.id, search, limit, offset),
+        (data.key, everyone, user.id, search, limit, offset),
     )
     return [dict(row) for row in rows]
 
 
 @router.get("/stats")
-def my_stats(db: Database, user: User) -> dict:
+def my_stats(db: Database, user: User, data: ChosenData) -> dict:
     """How the employee's questions went, for the donut chart."""
     row = db.execute(
         "SELECT COALESCE(SUM(status = 'success' AND corrections = 0), 0) AS right_first_time, "
         "COALESCE(SUM(status = 'success' AND corrections > 0), 0) AS corrected, "
         "COALESCE(SUM(status = 'failed'), 0) AS not_answered "
-        "FROM query_history WHERE employee_id = ?",
-        (user.id,),
+        "FROM query_history WHERE employee_id = ? AND dataset = ?",
+        (user.id, data.key),
     ).fetchone()
     return dict(row)
 

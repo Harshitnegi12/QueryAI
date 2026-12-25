@@ -1,4 +1,4 @@
-"""Makes data/shop.sqlite: three years of sample orders for QueryKart, a made-up Indian shop.
+"""Makes data/shop.sqlite: three years of sample orders for an Indian online store.
 
 Run from the backend folder: python -m scripts.make_shop
 The random numbers start from a fixed seed, so every run gives the same data.
@@ -22,7 +22,6 @@ CREATE TABLE categories (
 CREATE TABLE products (
     product_id  INTEGER PRIMARY KEY,
     name        TEXT NOT NULL,
-    brand       TEXT NOT NULL,
     category_id INTEGER NOT NULL REFERENCES categories (category_id),
     price       REAL NOT NULL
 );
@@ -86,65 +85,68 @@ CREATE INDEX idx_items_order ON order_items (order_id);
 CREATE INDEX idx_items_product ON order_items (product_id);
 """
 
-# Category: how often it is bought, its made-up brands, and its products with prices in rupees.
+# Category: how often it is bought, and its products with prices in rupees.
 CATALOGUE = {
-    "Mobiles": (9, ["Zentel", "Orbo"], {
-        "Zentel A1 64 GB": 8999, "Zentel A5 128 GB": 13999, "Zentel Pro 256 GB": 32999,
-        "Zentel Fold 512 GB": 89999, "Orbo Lite 64 GB": 7499, "Orbo Note 128 GB": 16999,
-        "Orbo Max 256 GB": 24999, "Orbo Keypad Phone": 1499,
+    "Mobiles": (9, {
+        "Android Smartphone 4 GB RAM, 64 GB": 8999, "5G Smartphone 6 GB RAM, 128 GB": 13999,
+        "5G Smartphone 12 GB RAM, 256 GB": 32999, "Foldable Smartphone 512 GB": 89999,
+        "Android Smartphone 3 GB RAM, 64 GB": 7499, "5G Smartphone 8 GB RAM, 128 GB": 16999,
+        "5G Smartphone 8 GB RAM, 256 GB": 24999, "Keypad Mobile Phone, Dual SIM": 1499,
     }),
-    "Electronics": (12, ["Sonari", "Voltic"], {
-        "Sonari Wireless Earbuds": 1799, "Sonari Headphones": 2999, "Sonari Party Speaker": 5499,
-        "Sonari Soundbar": 7999, "Voltic Power Bank 20000 mAh": 1499, "Voltic Fast Charger": 699,
-        "Voltic USB-C Cable": 249, "Voltic Smart Watch": 2499, "Voltic Laptop 14 inch": 45999,
-        "Voltic Tablet 10 inch": 17999, "Sonari Smart TV 43 inch": 26999, "Voltic Webcam": 1899,
+    "Electronics": (12, {
+        "Wireless Bluetooth Earbuds": 1799, "Over-Ear Wireless Headphones": 2999,
+        "Bluetooth Party Speaker": 5499, "Soundbar with Subwoofer": 7999,
+        "Power Bank 20000 mAh": 1499, "Fast Charger 33 W": 699, "USB-C Charging Cable 1 m": 249,
+        "Smart Watch with Heart Rate Monitor": 2499, "Laptop 14 inch, 8 GB RAM": 45999,
+        "Tablet 10 inch, 64 GB": 17999, "Smart LED TV 43 inch": 26999, "Full HD Webcam": 1899,
     }),
-    "Fashion": (18, ["Rangrez", "Urbanaut"], {
-        "Rangrez Cotton Kurta": 899, "Rangrez Silk Saree": 3499, "Rangrez Kurta Set": 1899,
-        "Rangrez Nehru Jacket": 1699, "Rangrez Dupatta": 499, "Urbanaut T-Shirt": 499,
-        "Urbanaut Jeans": 1499, "Urbanaut Formal Shirt": 1199, "Urbanaut Hoodie": 1599,
-        "Urbanaut Winter Jacket": 2999, "Urbanaut Track Pants": 799, "Urbanaut Socks, 5 pairs": 349,
+    "Fashion": (18, {
+        "Men's Cotton Kurta": 899, "Women's Silk Saree": 3499, "Women's Kurta Set": 1899,
+        "Men's Nehru Jacket": 1699, "Women's Printed Dupatta": 499, "Men's Cotton T-Shirt": 499,
+        "Men's Slim Fit Jeans": 1499, "Men's Formal Shirt": 1199, "Unisex Hoodie": 1599,
+        "Men's Winter Jacket": 2999, "Women's Track Pants": 799, "Cotton Socks, Pack of 5": 349,
     }),
-    "Footwear": (9, ["Chaal", "Stridewell"], {
-        "Chaal Kolhapuri Sandals": 799, "Chaal Jutti": 999, "Chaal Flip Flops": 299,
-        "Chaal School Shoes": 899, "Stridewell Running Shoes": 2499, "Stridewell Sneakers": 1999,
-        "Stridewell Leather Shoes": 2999, "Stridewell Walking Shoes": 1699,
+    "Footwear": (9, {
+        "Women's Flat Sandals": 799, "Women's Embroidered Jutti": 999, "Flip Flops": 299,
+        "Kids' School Shoes": 899, "Men's Running Shoes": 2499, "Men's Casual Sneakers": 1999,
+        "Men's Leather Formal Shoes": 2999, "Women's Walking Shoes": 1699,
     }),
-    "Home and Kitchen": (14, ["Rasoi Co", "Gharelu"], {
-        "Rasoi Co Pressure Cooker 5 L": 1899, "Rasoi Co Mixer Grinder": 3299,
-        "Rasoi Co Non-stick Tawa": 749, "Rasoi Co Steel Dinner Set": 2199,
-        "Rasoi Co Water Bottle 1 L": 399, "Rasoi Co Lunch Box": 549,
-        "Gharelu Bedsheet, Double": 899, "Gharelu Pillow Pair": 699, "Gharelu Curtains": 1099,
-        "Gharelu LED Bulb, Pack of 4": 399, "Gharelu Wall Clock": 599, "Gharelu Doormat": 299,
+    "Home and Kitchen": (14, {
+        "Pressure Cooker 5 Litre": 1899, "Mixer Grinder 750 W, 3 Jars": 3299,
+        "Non-Stick Tawa 28 cm": 749, "Stainless Steel Dinner Set, 24 Pieces": 2199,
+        "Steel Water Bottle 1 Litre": 399, "Insulated Lunch Box": 549,
+        "Double Bedsheet with 2 Pillow Covers": 899, "Pillows, Pack of 2": 699,
+        "Door Curtains, Pack of 2": 1099, "LED Bulb 9 W, Pack of 4": 399, "Wall Clock": 599,
+        "Anti-Slip Doormat": 299,
     }),
-    "Appliances": (5, ["Thandak", "Gharelu"], {
-        "Thandak Air Cooler 40 L": 7499, "Thandak AC 1.5 Ton": 36999, "Thandak Ceiling Fan": 1799,
-        "Thandak Fridge 240 L": 23999, "Gharelu Washing Machine 7 kg": 16999,
-        "Gharelu Room Heater": 1999, "Gharelu Water Geyser 15 L": 6499, "Gharelu Steam Iron": 1299,
+    "Appliances": (5, {
+        "Air Cooler 40 Litre": 7499, "Split AC 1.5 Ton": 36999, "Ceiling Fan 1200 mm": 1799,
+        "Double Door Fridge 240 Litre": 23999, "Washing Machine 7 kg": 16999,
+        "Room Heater 2000 W": 1999, "Water Geyser 15 Litre": 6499, "Steam Iron 1600 W": 1299,
     }),
-    "Beauty": (10, ["Nikhar", "Kesha"], {
-        "Nikhar Face Wash": 249, "Nikhar Sunscreen SPF 50": 449, "Nikhar Moisturiser": 349,
-        "Nikhar Lipstick": 399, "Nikhar Kajal": 199, "Kesha Hair Oil": 299, "Kesha Shampoo": 379,
-        "Kesha Hair Dryer": 1199, "Kesha Beard Trimmer": 1399, "Kesha Perfume": 899,
+    "Beauty": (10, {
+        "Neem Face Wash 150 ml": 249, "Sunscreen SPF 50, 50 g": 449,
+        "Aloe Vera Moisturiser 200 ml": 349, "Matte Lipstick": 399, "Waterproof Kajal": 199,
+        "Coconut Hair Oil 500 ml": 299, "Anti-Dandruff Shampoo 650 ml": 379,
+        "Hair Dryer 1200 W": 1199, "Cordless Beard Trimmer": 1399, "Perfume for Men 100 ml": 899,
     }),
-    "Grocery": (13, ["Annapurna Mills", "Chaiwala"], {
-        "Annapurna Mills Basmati Rice 5 kg": 649, "Annapurna Mills Atta 10 kg": 479,
-        "Annapurna Mills Toor Dal 2 kg": 329, "Annapurna Mills Mustard Oil 1 L": 189,
-        "Annapurna Mills Dry Fruits 500 g": 799, "Annapurna Mills Masala Box": 449,
-        "Chaiwala Assam Tea 1 kg": 499, "Chaiwala Filter Coffee 500 g": 399,
-        "Chaiwala Green Tea": 299, "Chaiwala Biscuits Pack": 149,
+    "Grocery": (13, {
+        "Basmati Rice 5 kg": 649, "Whole Wheat Atta 10 kg": 479, "Toor Dal 2 kg": 329,
+        "Mustard Oil 1 Litre": 189, "Mixed Dry Fruits 500 g": 799, "Kitchen Masala Combo": 449,
+        "Assam Tea 1 kg": 499, "Filter Coffee Powder 500 g": 399, "Green Tea, 100 Bags": 299,
+        "Butter Cookies 400 g": 149,
     }),
-    "Books": (6, ["Panna Press"], {
-        "Panna Press Python for Beginners": 499, "Panna Press SQL in 30 Days": 449,
-        "Panna Press Hindi Short Stories": 249, "Panna Press Indian History": 599,
-        "Panna Press UPSC Guide": 899, "Panna Press Cook Book": 399,
-        "Panna Press Children's Tales": 299, "Panna Press Diary 2025": 349,
+    "Books": (6, {
+        "Python Programming for Beginners": 499, "Learn SQL Step by Step": 449,
+        "Hindi Short Stories Collection": 249, "History of Modern India": 599,
+        "UPSC General Studies Guide": 899, "Indian Home Cooking Recipes": 399,
+        "Bedtime Stories for Children": 299, "Daily Planner Diary 2025": 349,
     }),
-    "Sports and Toys": (7, ["Maidan", "Khilona"], {
-        "Maidan Cricket Bat": 1799, "Maidan Tennis Ball, Pack of 6": 349,
-        "Maidan Badminton Set": 999, "Maidan Football": 799, "Maidan Yoga Mat": 699,
-        "Maidan Dumbbells 10 kg": 1599, "Khilona Building Blocks": 899,
-        "Khilona Remote Car": 1299, "Khilona Ludo and Carrom": 1099, "Khilona Soft Teddy": 599,
+    "Sports and Toys": (7, {
+        "Cricket Bat, Full Size": 1799, "Tennis Balls, Pack of 6": 349,
+        "Badminton Racket Set": 999, "Football Size 5": 799, "Yoga Mat 6 mm": 699,
+        "Dumbbell Set 10 kg": 1599, "Building Blocks Set for Kids": 899,
+        "Remote Control Car": 1299, "Ludo and Carrom Board Set": 1099, "Soft Teddy Bear": 599,
     }),
 }
 
@@ -180,17 +182,29 @@ CITIES = [
 ]
 BIG_CITIES = 7  # The first cities in the list get their parcels sooner.
 
-FIRST_NAMES = (
-    "Aarav Aditi Akash Ananya Arjun Bhavna Chetan Deepa Dev Divya Esha Farhan Gaurav Gurpreet "
-    "Harini Imran Isha Jatin Kabir Kavya Kiran Lakshmi Manish Meera Mohit Nandini Neha Nikhil "
-    "Pooja Pranav Priya Rahul Ritu Rohan Sana Sandeep Simran Sneha Suresh Tanvi Tara Varun Vikram "
-    "Yash Zoya"
-).split()
-LAST_NAMES = (
-    "Agarwal Ahmed Banerjee Bhatt Chauhan Das Desai Fernandes Ghosh Gupta Iyer Jain Joshi Kapoor "
-    "Kaur Khan Kulkarni Kumar Mehta Menon Mishra Naidu Nair Patel Pillai Rao Reddy Saxena Sharma "
-    "Singh Thomas Verma Yadav"
-).split()
+# First and last names that go together. They are common names, not real customers.
+NAMES = [
+    ("Aarav Aditi Akash Aman Anjali Ankit Deepak Divya Gaurav Isha Karan Kavita Manish Megha Mohit "
+     "Neha Nikhil Nisha Pooja Priya Rahul Ravi Ritu Rohit Sakshi Sandeep Shreya Sneha Varun Vikas",
+     "Agarwal Bansal Chauhan Dubey Garg Goyal Gupta Jain Kumar Mathur Mishra Pandey Rathore Saxena "
+     "Sharma Singh Srivastava Tiwari Verma Yadav"),
+    ("Abhishek Ananya Arindam Debjani Moumita Payel Rituparna Sayan Soumya Subhajit Sourav Tanushree",
+     "Banerjee Bose Chatterjee Das Dutta Ghosh Mukherjee Roy Sen"),
+    ("Amandeep Arshdeep Gurpreet Harleen Harpreet Jaspreet Kirandeep Manpreet Navjot Rajveer Simran "
+     "Sukhpreet", "Bedi Dhillon Gill Grewal Kaur Sandhu Sidhu Sodhi"),
+    ("Bhavesh Chirag Darshan Dhruv Hetal Jignesh Krupa Mansi Nirali Parth Riddhi Urvashi",
+     "Desai Joshi Mehta Modi Patel Shah Thakkar Trivedi"),
+    ("Aditya Ajinkya Gauri Ketaki Mrunal Omkar Prajakta Pratik Rutuja Sachin Sayali Shubham Tejas "
+     "Vaishnavi", "Chavan Deshmukh Deshpande Jadhav Joshi Kulkarni Patil Pawar Shinde"),
+    ("Anusha Arun Bhavani Divya Ganesh Harini Karthik Keerthi Lakshmi Naveen Pavithra Praveen Ramya "
+     "Sandhya Srinivas Suresh",
+     "Gowda Hegde Iyer Krishnan Naidu Raghavan Raman Rao Reddy Shetty Subramanian Venkatesh"),
+    ("Aiswarya Ajith Anoop Arya Athira Gokul Jishnu Nimisha Sreejith Vineeth Vidya",
+     "Kurup Menon Nair Nambiar Panicker Pillai Warrier"),
+    ("Aisha Arif Ayesha Faizan Farhan Fatima Imran Irfan Nida Rehan Saba Salman Sana Zaid Zoya",
+     "Ahmed Ali Ansari Hussain Khan Malik Qureshi Shaikh Siddiqui Syed"),
+    ("Alan Anita Joel Maria Neil Rachel Sheryl Steve", "Fernandes George Mathew Pereira Thomas"),
+]
 
 PAYMENT_METHODS = {"UPI": 48, "Card": 22, "Cash on delivery": 23, "Net banking": 7}
 RETURN_REASONS = {"Wrong size": 34, "Damaged": 21, "Not as described": 20, "Changed my mind": 25}
@@ -203,10 +217,9 @@ def pick(rng: random.Random, weights: dict) -> str:
 
 def add_products(db: sqlite3.Connection) -> list[dict]:
     products = []
-    for category_id, (category, (weight, brands, items)) in enumerate(CATALOGUE.items(), start=1):
+    for category_id, (category, (weight, items)) in enumerate(CATALOGUE.items(), start=1):
         db.execute("INSERT INTO categories VALUES (?, ?)", (category_id, category))
         for name, price in items.items():
-            brand = next(brand for brand in brands if name.startswith(brand))
             product = {
                 "id": len(products) + 1,
                 "name": name,
@@ -217,8 +230,7 @@ def add_products(db: sqlite3.Connection) -> list[dict]:
             }
             products.append(product)
             db.execute(
-                "INSERT INTO products VALUES (?, ?, ?, ?, ?)",
-                (product["id"], name, brand, category_id, price),
+                "INSERT INTO products VALUES (?, ?, ?, ?)", (product["id"], name, category_id, price)
             )
     return products
 
@@ -228,7 +240,12 @@ def add_customers(db: sqlite3.Connection, rng: random.Random) -> list[dict]:
         "INSERT INTO cities VALUES (?, ?, ?, ?, ?)",
         [(number, *city[:4]) for number, city in enumerate(CITIES, start=1)],
     )
-    names = [f"{first} {last}" for first in FIRST_NAMES for last in LAST_NAMES]
+    names = [
+        f"{first} {last}"
+        for first_names, last_names in NAMES
+        for first in first_names.split()
+        for last in last_names.split()
+    ]
     shares = [city[4] for city in CITIES]
     days = (LAST_DAY - FIRST_DAY).days
     customers = []

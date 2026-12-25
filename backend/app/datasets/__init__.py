@@ -1,4 +1,7 @@
-"""The databases a person can choose from. Pages send their choice in the X-Dataset header."""
+"""The databases. Pages send the one they use in the X-Dataset header.
+
+The website shows only Chinook until SHOW_SHOP is set in frontend/src/data/datasets.js.
+"""
 from typing import Annotated, Literal
 
 from fastapi import Depends, Header
@@ -7,11 +10,11 @@ from app.datasets.base import Dataset
 from app.datasets.chinook import CHINOOK
 from app.datasets.shop import SHOP
 
-DATASETS = {dataset.key: dataset for dataset in (SHOP, CHINOOK)}
-DatasetKey = Literal["shop", "chinook"]
+DATASETS = {dataset.key: dataset for dataset in (CHINOOK, SHOP)}
+DatasetKey = Literal["chinook", "shop"]
 
 
-def get_dataset(x_dataset: Annotated[DatasetKey, Header()] = "shop") -> Dataset:
+def get_dataset(x_dataset: Annotated[DatasetKey, Header()] = "chinook") -> Dataset:
     return DATASETS[x_dataset]
 
 

@@ -36,9 +36,11 @@ You can also double-click `start.bat`. Both serve the finished, fast site. While
 ## Measure the AI
 
     cd backend
-    .venv\Scripts\python -m accuracy.run --data shop
-    .venv\Scripts\python -m accuracy.run --data chinook
+    .venv\Scripts\python -m accuracy.run
 
 Asks the next 10 of 50 questions and shows how often the AI is right with and without the verifier. It needs the Gemini key and saves its progress.
 
-Sample data: [Chinook database](https://github.com/lerocha/chinook-database) by Luis Rocha.
+A second database, an online shopping store with sample data, is switched off. To show it, set `SHOW_SHOP` in
+`frontend/src/data/datasets.js` to `true`. Its data is made by `backend/scripts/make_shop.py`.
+
+Credit: [Chinook database](https://github.com/lerocha/chinook-database) by Luis Rocha. World map shapes from Natural Earth.

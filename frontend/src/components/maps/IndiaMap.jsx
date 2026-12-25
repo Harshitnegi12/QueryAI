@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import { heatColour, strength } from '../../data/heat.js'
 import shapes from '../../data/indiaMap.json'
 import { useTheme } from '../../stores/themeStore.js'
+import { makeName, MAP_COLOURS, showFreeNames } from './mapNames.js'
 
 /** The corners of the area around India that has shapes. */
 const INDIA = L.latLngBounds([6.5, 67], [36.5, 96.5])
@@ -11,16 +12,8 @@ const EDGE = L.latLngBounds([-2, 55], [44, 110])
 const CITY_ZOOM = 6.5
 /** State names appear from this zoom on. Further out they would cover each other. */
 const STATE_NAMES_ZOOM = 5.5
-/** Used to see if two city names would overlap, in pixels. The bigger city keeps its name. */
-const LETTER_WIDTH = 7
-const LABEL_HEIGHT = 20
 /** Longer state names do not fit inside their small states. */
 const MAX_STATE_NAME = 18
-
-const COLOURS = {
-  day: { land: '#f7f4ec', neighbours: '#e9e8e3', road: '#ffffff', roadEdge: '#d3ccc0', river: '#a9d3de', border: '#a493ae' },
-  night: { land: '#2a302e', neighbours: '#1d2221', road: '#4a524f', roadEdge: '#1a1f1d', river: '#1b3a46', border: '#7d7289' },
-}
 
 const NAMES_AROUND = [
   ['Pakistan', 29.6, 69.6], ['China', 32.6, 88], ['Nepal', 28.3, 84], ['Bhutan', 27.4, 90.4],
@@ -29,9 +22,6 @@ const NAMES_AROUND = [
 const SEAS = [['Arabian Sea', 15.2, 69.6], ['Bay of Bengal', 14.8, 86.8], ['Indian Ocean', 6.9, 74]]
 
 const ofKind = (kind) => ({ type: 'FeatureCollection', features: shapes.features.filter((shape) => shape.properties.kind === kind) })
-
-const nameTag = (text, className) =>
-  L.divIcon({ html: `<span>${text}</span>`, className: `map-name ${className}`, iconSize: null })
 
 /**
  * A map of India with states, roads, rivers and place names. The shapes come with the app,
@@ -47,7 +37,7 @@ export default function IndiaMap({ places, values, highest, format, picked, onPi
   useEffect(() => { pick.current = onPick }, [onPick])
 
   useEffect(() => {
-    const colours = COLOURS[mode]
+    const colours = MAP_COLOURS[mode]
     const map = L.map(box.current, {
       preferCanvas: true, scrollWheelZoom: false, zoomControl: !isSmall, dragging: !isSmall, doubleClickZoom: !isSmall,
       zoomSnap: 0.1, minZoom: 3, maxZoom: 9, maxBounds: EDGE, attributionControl: false,
@@ -64,38 +54,24 @@ export default function IndiaMap({ places, values, highest, format, picked, onPi
     draw('road-major', { color: colours.road, weight: 1.7 })
     draw('india', { fill: false, color: colours.border, weight: 1.6 })
 
-    const addName = (text, latitude, longitude, className) =>
-      L.marker([latitude, longitude], { icon: nameTag(text, className), interactive: false, keyboard: false })
-    NAMES_AROUND.forEach(([text, ...at]) => addName(text, ...at, 'map-name-country').addTo(map))
-    SEAS.forEach(([text, ...at]) => addName(text, ...at, 'map-name-sea').addTo(map))
+    NAMES_AROUND.forEach(([text, ...at]) => makeName(text, at, 'map-name-country').addTo(map))
+    SEAS.forEach(([text, ...at]) => makeName(text, at, 'map-name-sea').addTo(map))
     const stateNames = L.layerGroup()
     states.eachLayer((state) => {
       const { name } = state.feature.properties
       if (name.length > MAX_STATE_NAME) return
-      const { lat, lng } = state.getBounds().getCenter()
-      addName(name, lat, lng, 'map-name-state').addTo(stateNames)
+      makeName(name, state.getBounds().getCenter(), 'map-name-state').addTo(stateNames)
     })
 
     // Places arrive with the biggest first, so a small circle stays on top of a big one.
     const cities = places.map(({ name, area, latitude, longitude }) => {
       const circle = L.circleMarker([latitude, longitude], { radius: 0 }).addTo(map).bindTooltip('')
       circle.on('click', () => pick.current(name))
-      return { name, area, circle, label: addName(name, latitude, longitude, 'map-name-city') }
+      return { name, area, circle, label: makeName(name, [latitude, longitude], 'map-name-city') }
     })
 
     const showNames = () => {
-      const taken = []
-      cities.forEach(({ name, circle, label }) => {
-        const { x, y } = map.latLngToLayerPoint(circle.getLatLng())
-        const half = (name.length * LETTER_WIDTH) / 2
-        const isFree = taken.every((at) => Math.abs(at.x - x) > at.half + half || Math.abs(at.y - y) > LABEL_HEIGHT)
-        if (isFree) {
-          taken.push({ x, y, half })
-          label.addTo(map)
-        } else {
-          label.remove()
-        }
-      })
+      showFreeNames(map, cities)
       if (map.getZoom() >= STATE_NAMES_ZOOM) stateNames.addTo(map)
       else stateNames.remove()
     }
@@ -138,7 +114,7 @@ export default function IndiaMap({ places, values, highest, format, picked, onPi
       ref={box}
       role="region"
       aria-label="Map of India with sales by city"
-      className={`india-map mx-auto aspect-square w-full rounded-lg ${isSmall ? '' : 'max-w-[max(400px,82vh)]'}`}
+      className={`sales-map mx-auto aspect-square w-full rounded-lg ${isSmall ? '' : 'max-w-[max(400px,82vh)]'}`}
     />
   )
 }

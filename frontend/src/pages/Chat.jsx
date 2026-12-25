@@ -1,10 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
-import AnswerCard from '../components/AnswerCard.jsx'
+import { useEffect, useRef } from 'react'
+import AnswerCard from '../components/chat/AnswerCard.jsx'
+import QuestionBox from '../components/chat/QuestionBox.jsx'
+import WorkingCard from '../components/chat/WorkingCard.jsx'
+import Icon from '../components/Icon.jsx'
 import { useChat } from '../stores/chatStore.js'
 import { useDataset } from '../stores/datasetStore.js'
 
 // On a touch screen, focusing the box would open the keyboard over the examples.
 const HAS_MOUSE = window.matchMedia('(pointer: fine)').matches
+const HELP_QUESTIONS = 3
 
 export default function Chat() {
   const { messages, ask, clear } = useChat()
@@ -15,18 +19,14 @@ export default function Chat() {
       {messages.length === 0 ? (
         <Examples onAsk={ask} />
       ) : (
-        <button type="button" className="btn-link self-start" disabled={isBusy} onClick={clear}>Start a new chat</button>
+        <button type="button" className="btn-link self-start" onClick={clear}>Start a new chat</button>
       )}
       {messages.map((message, index) => (
-        <Message
-          key={message.id}
-          message={message}
-          isLast={index === messages.length - 1}
-          isBusy={isBusy}
-          onAsk={ask}
-        />
+        <Message key={message.id} message={message} isLast={index === messages.length - 1} isBusy={isBusy} />
       ))}
-      <AskBar onAsk={ask} isBusy={isBusy} />
+      <div className="sticky bottom-4 z-10 mt-auto rounded-[10px] border border-quiet bg-card p-2.5 shadow-lg">
+        <QuestionBox onAsk={ask} isBusy={isBusy} isAbove autoFocus={HAS_MOUSE} />
+      </div>
     </div>
   )
 }
@@ -35,16 +35,17 @@ function Examples({ onAsk }) {
   const { ideas } = useDataset()
   return (
     <section>
-      <h2 className="mb-3.5">Start with an example</h2>
-      <div className="grid grid-cols-1 gap-[18px] md:grid-cols-2">
-        {ideas.map(({ question, hint }) => (
+      <h2 className="mb-3.5 text-[17px]">Start with an example, or type your own</h2>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {ideas.map(({ question, hint, icon }) => (
           <button
             key={question}
             type="button"
-            className="card flex min-h-[104px] flex-col justify-between gap-3.5 text-left transition-colors hover:border-accent"
+            className="card flex min-h-[132px] flex-col justify-between gap-3 text-left transition hover:-translate-y-0.5 hover:border-accent"
             onClick={() => onAsk(question)}
           >
-            <span className="text-[17px] font-medium">{question}</span>
+            <span className="icon-box"><Icon name={icon} /></span>
+            <span className="text-base font-semibold text-balance">{question}</span>
             <span className="text-[13px] text-quiet">{hint}</span>
           </button>
         ))}
@@ -53,8 +54,10 @@ function Examples({ onAsk }) {
   )
 }
 
-function Message({ message, isLast, isBusy, onAsk }) {
-  const { question, answer, error, isLoading } = message
+function Message({ message, isLast, isBusy }) {
+  const { id, question, steps, answer, error, isLoading, isStopped, isMisunderstood, isChanging } = message
+  const { ask, stop, change } = useChat()
+  const { ideas } = useDataset()
   const element = useRef(null)
 
   useEffect(() => {
@@ -62,56 +65,42 @@ function Message({ message, isLast, isBusy, onAsk }) {
   }, [isLast, isLoading])
 
   return (
-    <section ref={element} className="flex scroll-mt-20 flex-col lg:scroll-mt-4 gap-3" aria-live="polite">
-      <p className="max-w-[760px] self-end rounded-[10px] border border-line bg-card px-[18px] py-3 text-[17px] font-medium break-words">
+    <section ref={element} className="flex scroll-mt-20 flex-col gap-3 lg:scroll-mt-4" aria-live="polite">
+      <p className="max-w-[760px] self-end rounded-xl rounded-br-[3px] bg-side-active px-[18px] py-[11px] text-base font-medium break-words">
         {question}
       </p>
-      {isLoading && (
-        <p className="card flex items-center gap-3 text-quiet">
-          <span className="size-2.5 animate-pulse rounded-full bg-accent" aria-hidden="true" />
-          Writing the query and checking it. This can take a few seconds.
-        </p>
+      {isLoading && <WorkingCard steps={steps} onStop={stop} />}
+      {isStopped && (
+        <Notice text="Stopped. Nothing was saved.">
+          <button type="button" className="btn btn-quiet" disabled={isBusy} onClick={() => ask(question)}>Ask it again</button>
+        </Notice>
       )}
-      {error && (
-        <div className="card flex flex-wrap items-center justify-between gap-3" role="alert">
-          <p>{error}</p>
-          <button type="button" className="btn btn-quiet" disabled={isBusy} onClick={() => onAsk(question)}>Try again</button>
+      {error && !isMisunderstood && (
+        <Notice text={error}>
+          <button type="button" className="btn btn-quiet" disabled={isBusy} onClick={() => ask(question)}>Try again</button>
+        </Notice>
+      )}
+      {error && isMisunderstood && (
+        <div className="card" role="alert">
+          <h3 className="text-lg">I could not match that to the data</h3>
+          <p className="mt-1.5 mb-3.5 text-quiet">{error} These questions work:</p>
+          <div className="flex flex-wrap gap-2">
+            {ideas.slice(0, HELP_QUESTIONS).map(({ question: idea }) => (
+              <button key={idea} type="button" className="chip" disabled={isBusy} onClick={() => ask(idea)}>{idea}</button>
+            ))}
+          </div>
         </div>
       )}
-      {answer && <AnswerCard answer={answer} onAsk={onAsk} isBusy={isBusy} />}
+      {answer && <AnswerCard answer={answer} steps={steps} onAsk={ask} onChange={(plan) => change(id, plan)} isBusy={isBusy || isChanging} />}
     </section>
   )
 }
 
-function AskBar({ onAsk, isBusy }) {
-  const { placeholder } = useDataset()
-  const [question, setQuestion] = useState('')
-  const text = question.trim()
-
-  const submit = (event) => {
-    event.preventDefault()
-    if (text.length < 3 || isBusy) return
-    onAsk(text)
-    setQuestion('')
-  }
-
+function Notice({ text, children }) {
   return (
-    <form
-      onSubmit={submit}
-      className="sticky bottom-4 z-10 mt-auto flex gap-2.5 rounded-[10px] border border-quiet bg-card p-2.5 shadow-lg"
-    >
-      <input
-        aria-label="Your question"
-        className="min-w-0 flex-1 bg-transparent px-3 text-[17px] placeholder:text-quiet"
-        placeholder={placeholder}
-        autoComplete="off"
-        autoFocus={HAS_MOUSE}
-        minLength={3}
-        maxLength={500}
-        value={question}
-        onChange={(event) => setQuestion(event.target.value)}
-      />
-      <button type="submit" className="btn btn-primary" disabled={isBusy}>Ask</button>
-    </form>
+    <div className="card flex flex-wrap items-center justify-between gap-3" role="alert">
+      <p>{text}</p>
+      {children}
+    </div>
   )
 }

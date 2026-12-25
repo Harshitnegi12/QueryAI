@@ -1,11 +1,11 @@
-"""QueryKart: a made-up Indian online shop. The data comes from scripts/make_shop.py."""
+"""An Indian online shopping store. The sample data comes from scripts/make_shop.py."""
 from app.config import settings
-from app.datasets.base import Dataset
+from app.datasets.base import Dataset, PlanSql
 
 RULES = """\
-The database is QueryKart, a made-up Indian online shop, in SQLite. Money is in rupees.
+The database is an Indian online shopping store, in SQLite. Money is in rupees.
 - Revenue and sales are money: SUM(orders.total), or SUM(order_items.unit_price * \
-order_items.quantity) when split by product, brand or category.
+order_items.quantity) when split by product or category.
 - Leave out cancelled orders (orders.status = 'Cancelled') from revenue, sales, units sold and \
 order counts, unless the question is about cancelled orders.
 - Returned items still count in revenue. Money given back is returns.refund_amount.
@@ -25,6 +25,7 @@ FROM orders
 JOIN customers USING (customer_id)
 JOIN cities    USING (city_id)
 """
+PAYMENTS = "FROM orders JOIN payments USING (order_id)"
 
 
 def _chart(label: str, name: str, source: str, revenue: str, units: str) -> str:
@@ -75,8 +76,42 @@ ORDER BY unit_price * quantity DESC, name
     places_sql="SELECT name AS place, state AS area, latitude, longitude FROM cities",
     chart_sql={
         "category": _chart("categories.name", "category", ITEMS, ITEM_REVENUE, UNITS),
-        "brand": _chart("products.brand", "brand", ITEMS, ITEM_REVENUE, UNITS),
         "city": _chart("cities.name", "city", CUSTOMER_CITY, "SUM(total)", ORDERS),
+        "payment": _chart("payments.method", "payment", PAYMENTS, "SUM(total)", ORDERS),
         "year": _chart("strftime('%Y', order_date)", "year", "FROM orders", "SUM(total)", ORDERS),
     },
+    words={
+        "product": ("product", "products"),
+        "category": ("category", "categories"),
+        "place": ("city", "cities"),
+        "orders": ("order", "orders"),
+    },
+    units="units sold",
+    plan=PlanSql(
+        source=("FROM orders o", "JOIN order_items oi USING (order_id)"),
+        joins={
+            "product": ("JOIN products p USING (product_id)",),
+            "category": (
+                "JOIN products p USING (product_id)",
+                "JOIN categories c USING (category_id)",
+            ),
+            "place": (
+                "JOIN customers cu USING (customer_id)",
+                "JOIN cities ci USING (city_id)",
+            ),
+        },
+        groups={
+            "product": "p.name",
+            "category": "c.name",
+            "place": "ci.name",
+            "month": "strftime('%m', o.order_date)",
+        },
+        measures={
+            "revenue": "SUM(oi.unit_price * oi.quantity)",
+            "orders": "COUNT(DISTINCT o.order_id)",
+            "units": "SUM(oi.quantity)",
+        },
+        year="strftime('%Y', o.order_date)",
+        always="o.status <> 'Cancelled'",
+    ),
 )

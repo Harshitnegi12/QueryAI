@@ -323,7 +323,7 @@
 }
 
 /* The map of India. Its names are drawn over the shapes. */
-.india-map.leaflet-container {
+.sales-map.leaflet-container {
   isolation: isolate;
   font: inherit;
   background: var(--sea);
@@ -333,7 +333,11 @@
   color: var(--map-text);
 }
 .map-name-city span {
-  @apply translate-y-2.5 text-[12.5px] font-semibold;
+  @apply translate-y-2.5;
+}
+.map-name-city span,
+.map-name-main span {
+  @apply text-[12.5px] font-semibold;
   text-shadow: 0 0 3px var(--halo), 0 0 3px var(--halo), 0 0 3px var(--halo), 0 0 3px var(--halo);
 }
 .map-name-state span {

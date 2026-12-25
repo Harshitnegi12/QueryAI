@@ -3,11 +3,18 @@ import { useChat } from '../stores/chatStore.js'
 import { useDataset, useDatasetStore } from '../stores/datasetStore.js'
 import { useHome } from '../stores/homeStore.js'
 
-/** Chooses the database that every page and question uses. */
+/** The name of the store. With more than one database, it also lets the employee choose. */
 export default function DatasetPicker() {
-  const { key, about } = useDataset()
-  const choose = (name) => {
-    useDatasetStore.getState().choose(name)
+  const { key, name, about } = useDataset()
+  if (Object.keys(DATASETS).length === 1) {
+    return (
+      <p className="my-1.5 px-3 py-1.5 leading-snug font-semibold">
+        {name} <span className="block text-[12.5px] font-normal text-quiet">{about}</span>
+      </p>
+    )
+  }
+  const choose = (value) => {
+    useDatasetStore.getState().choose(value)
     useHome.getState().reset()
     useChat.getState().clear()
   }

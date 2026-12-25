@@ -15,14 +15,15 @@ const moneyFormats = Object.fromEntries(
 const count = new Intl.NumberFormat('en-IN')
 
 export const formatMoney = (value, currency) => moneyFormats[currency].full.format(value ?? 0)
-export const formatRupees = (value) => formatMoney(value, 'INR')
+export const formatDollars = (value) => formatMoney(value, 'USD')
 export const formatCount = (value) => count.format(value ?? 0)
 
 const LAKH = 100_000
-/** Short numbers for cards and axes: 1550000 rupees becomes ₹15.5L. Below one lakh, rupees stay whole. */
+/** Short numbers for cards and axes: 1550000 rupees becomes ₹15.5L. Below one lakh, rupees stay whole. Small dollar amounts keep both cents. */
 export function formatShort(value, format) {
   if (!(format in CURRENCIES)) return formatCount(value)
   if (format === 'INR' && Math.abs(value) < LAKH) return formatMoney(Math.round(value), format)
+  if (format === 'USD' && Math.abs(value) < 1000 && !Number.isInteger(value)) return formatMoney(value, format)
   return moneyFormats[format].short.format(value)
 }
 

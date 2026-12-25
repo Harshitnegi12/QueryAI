@@ -1,20 +1,23 @@
-"""AI chat: takes a question, returns the checked SQL and its result."""
+"""AI chat: takes a question, sends each step as it is done, then the checked answer."""
 import json
 import sqlite3
 import time
+from collections.abc import Iterator
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, StringConstraints
 
 from app.activity import log_activity
 from app.ai.client import AiUnavailable
-from app.ai.pipeline import Answer, CannotAnswer, answer_question
+from app.ai.pipeline import Answer, CannotAnswer, work_on
 from app.datasets import ChosenData
 from app.datasets.base import Dataset
 from app.db.app_db import now, open_db
 from app.db.business import QueryTimeout
 from app.deps import CurrentUser, User
+from app.plans import Plan, describe_plan, find_plan, question_of, sql_text
 from app.results import describe
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
@@ -31,37 +34,75 @@ class Question(BaseModel):
 
 
 @router.post("")
-def ask(form: Question, data: ChosenData, user: User) -> dict:
+def ask(form: Question, data: ChosenData, user: User) -> StreamingResponse:
+    """One JSON object on each line. The last one holds the answer or the error."""
+    lines = (json.dumps(event) + "\n" for event in _work(form, data, user))
+    return StreamingResponse(lines, media_type="application/x-ndjson")
+
+
+@router.post("/plan")
+def ask_plan(plan: Plan, data: ChosenData, user: User) -> dict:
+    """A question whose words were changed. The SQL comes from a template, not from the AI."""
+    if plan.year is not None and plan.year not in data.years:
+        raise HTTPException(422, f"Pick a year from {data.first_year} to {data.last_year}.")
+    started = time.monotonic()
+    question, sql = question_of(data, plan), sql_text(data, plan)
+    answer = Answer(question, sql, data.db.run_query(sql))
+    return _finish(user, data, question, started, answer, plan)
+
+
+def _work(form: Question, data: Dataset, user: CurrentUser) -> Iterator[dict]:
     started = time.monotonic()
     with open_db() as db:
         earlier = _find_earlier(db, data.key, user.id, form.earlier_ids)
         saved = None if earlier else _find_saved_answer(db, data.key, form.question)
 
     try:
-        answer = _reuse(data, saved) or answer_question(data, form.question, earlier)
+        answer = _reuse(data, saved) or (yield from work_on(data, form.question, earlier))
     except CannotAnswer as error:
         _save(user, data.key, form.question, started, error=str(error), corrections=error.corrections)
-        raise HTTPException(422, str(error)) from error
+        yield {"step": "error", "detail": str(error), "reason": "cannot_answer"}
+        return
     except AiUnavailable as error:
         _save(user, data.key, form.question, started, error=str(error))
-        raise HTTPException(503, str(error)) from error
+        yield {"step": "error", "detail": str(error), "reason": "ai_unavailable"}
+        return
 
+    # "And in 2024?" means nothing without the question before it, so it has no plan.
+    plan = None if earlier else find_plan(data, form.question, answer.result)
+    yield {
+        "step": "answer",
+        **_finish(user, data, form.question, started, answer, plan, is_follow_up=bool(earlier)),
+    }
+
+
+def _finish(
+    user: CurrentUser,
+    data: Dataset,
+    question: str,
+    started: float,
+    answer: Answer,
+    plan: Plan | None,
+    is_follow_up: bool = False,
+) -> dict:
+    """Save the answer and describe it for the page."""
     history_id = _save(
         user,
         data.key,
-        form.question,
+        question,
         started,
         answer=answer,
         corrections=len(answer.fixes),
-        is_follow_up=bool(earlier),
+        is_follow_up=is_follow_up,
     )
     return {
         "id": history_id,
-        "question": form.question,
+        "question": question,
         "title": answer.title,
         "sql": answer.sql,
         "fixes": answer.fixes,
         "follow_ups": answer.follow_ups,
+        "editable": describe_plan(data, plan) if plan else None,
         **answer.result,
         **describe(answer.result, data.currency),
     }
