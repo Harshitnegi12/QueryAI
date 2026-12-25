@@ -1,13 +1,16 @@
 """Employee data rules, shared by the API and the create_admin script."""
+import logging
 import sqlite3
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from app.config import settings
 from app.db.app_db import now
 from app.security import hash_password
+
+logger = logging.getLogger(__name__)
 
 PUBLIC_COLUMNS = (
     "id, employee_code, name, email, phone, department, role, "
@@ -68,13 +71,18 @@ def create_first_admin(db: sqlite3.Connection) -> None:
         return
     if db.execute("SELECT 1 FROM employees WHERE role = 'admin' LIMIT 1").fetchone():
         return
-    admin = NewEmployee(
-        employee_code=next_employee_code(db),
-        name=settings.admin_name,
-        email=settings.admin_email,
-        password=settings.admin_password,
-        role="admin",
-    )
+    try:
+        admin = NewEmployee(
+            employee_code=next_employee_code(db),
+            name=settings.admin_name,
+            email=settings.admin_email.strip().lower(),
+            password=settings.admin_password,
+            role="admin",
+        )
+    except ValidationError:
+        # The error itself holds the password, so it must not reach the log.
+        logger.error("No admin made: ADMIN_EMAIL is wrong or ADMIN_PASSWORD has under 8 characters.")
+        return
     create_employee(db, admin)
 
 

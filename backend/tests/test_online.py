@@ -53,6 +53,15 @@ def test_first_admin_comes_from_the_settings(monkeypatch):
             assert len(client.get("/api/admin/employees").json()) == 1
 
 
+def test_a_short_admin_password_stays_out_of_the_log(monkeypatch, caplog):
+    monkeypatch.setattr(settings, "admin_email", "first@example.com")
+    monkeypatch.setattr(settings, "admin_password", "short")
+    with TestClient(app) as client:
+        assert client.get("/api/health").status_code == 200
+    assert "No admin made" in caplog.text
+    assert "'short'" not in caplog.text
+
+
 def test_website_files_and_headers(client, tmp_path, monkeypatch):
     folder = tmp_path / "dist"
     (folder / "assets").mkdir(parents=True)
