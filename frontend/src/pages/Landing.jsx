@@ -1,213 +1,211 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import BarList from '../components/BarList.jsx'
+import Icon from '../components/Icon.jsx'
 import Logo from '../components/Logo.jsx'
 import ModeButton from '../components/ModeButton.jsx'
+import Segments from '../components/Segments.jsx'
 import SqlLines from '../components/SqlLines.jsx'
 import { formatMoney } from '../data/format.js'
-import { CHECK_STEPS, EXAMPLES } from '../data/landing.js'
+import { CHECK_STEPS, EXAMPLES, FEATURES } from '../data/landing.js'
 
-const ROLE_SECONDS = 1.9
-const SECTION_HEADING = 'text-[clamp(32px,4vw,50px)]'
+const HIGHLIGHT_SECONDS = 2.6
+const WIDTH = 'mx-auto max-w-[1160px] px-6'
+const SECTION_TITLE = 'text-[clamp(26px,3vw,34px)]'
+const MENU_PREVIEW = ['Home', 'Ask a question', 'Make a chart', 'Browse data', 'World map', 'Reports', 'My history']
 
 export default function Landing() {
   return (
-    <div className="mx-auto max-w-[1240px] px-6 pt-5 pb-16">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <Logo />
-        <div className="flex gap-3">
-          <ModeButton />
-          <Link to="/login" className="btn btn-quiet">Log in</Link>
-        </div>
-      </header>
-      <main>
-        <section className="mt-14 flex flex-wrap items-end justify-between gap-7">
-          <h1 className="flex-[1_1_560px] text-[clamp(42px,6.4vw,82px)] leading-none tracking-[-.035em]">
-            Ask your database in plain English.
+    <>
+      <div className="bg-card">
+        <header className="border-b border-line">
+          <div className={`${WIDTH} flex flex-wrap items-center justify-between gap-3 py-3`}>
+            <Logo />
+            <div className="flex items-center gap-3 md:gap-5">
+              <a href="#how" className="hidden text-quiet hover:text-ink md:block">How it works</a>
+              <a href="#features" className="hidden text-quiet hover:text-ink md:block">Features</a>
+              <ModeButton />
+              <Link to="/login" className="btn btn-primary">Log in</Link>
+            </div>
+          </div>
+        </header>
+        <section className={`${WIDTH} pt-12 md:pt-[72px]`}>
+          <h1 className="max-w-[17ch] text-[clamp(34px,4.6vw,54px)] leading-[1.1] tracking-[-.03em]">
+            Answers from your database, in plain English
           </h1>
-          <div className="flex flex-[0_1_340px] flex-col items-start gap-[18px]">
-            <p className="text-lg text-quiet">
-              QueryAI writes the SQL, has a second agent check it, then shows you a table and a chart.
-            </p>
-            <Link to="/login" className="btn btn-primary min-h-[52px] text-[17px]">Log in and ask</Link>
+          <p className="mt-[18px] mb-7 max-w-[56ch] text-lg text-quiet">
+            Type a question. QueryAI writes the SQL, checks it, runs it with read-only access, and returns a chart and a table.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/login" className="btn btn-primary min-h-12 px-[22px]">Log in</Link>
+            <a href="#how" className="btn btn-quiet min-h-12">See how it works</a>
           </div>
         </section>
-        <LiveExample />
-        <CheckDemo />
-        <Features />
-        <section className="mt-24 flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-side px-10 py-12 text-side-ink">
-          <h2 className="flex-[1_1_420px] text-[clamp(32px,4.4vw,56px)]">What do you want to know?</h2>
-          <Link to="/login" className="btn min-h-[52px] bg-side-active text-[17px] text-side-active-ink">Log in and ask</Link>
-        </section>
-      </main>
-      <footer className="mt-7 text-[13px] text-quiet">
-        QueryAI is a final-year project at KCC ITM. Figures on this page come from the open Chinook sample database.
+      </div>
+      <ProductView />
+      <QueryCheck />
+      <Features />
+      <section className={`${WIDTH} py-[72px]`}>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-10">
+          <div>
+            <h2 className="text-2xl">Have an account?</h2>
+            <p className="mt-1.5 text-quiet">Log in with your work email. New employees get an account from their admin.</p>
+          </div>
+          <Link to="/login" className="btn btn-primary min-h-12 px-[22px]">Log in</Link>
+        </div>
+      </section>
+      <footer className="border-t border-line">
+        <p className={`${WIDTH} py-[22px] text-[13px] text-quiet`}>
+          QueryAI is a final-year project at KCC ITM. Figures on this page come from the open Chinook sample database.
+        </p>
       </footer>
-    </div>
+    </>
   )
 }
 
-/** A question whose coloured words light up the matching SQL lines. */
-function LiveExample() {
+/** A working preview of the app: the highlighted word and its SQL lines belong together. */
+function ProductView() {
   const [example, setExample] = useState(EXAMPLES[0])
-  const [activeRole, setActiveRole] = useState(1)
+  const [activePart, setActivePart] = useState(1)
   const [isPaused, setIsPaused] = useState(false)
 
   useEffect(() => {
     const wantsLessMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (isPaused || wantsLessMotion) return
-    const roles = [...new Set(example.words.map(([role]) => role).filter(Boolean))].sort()
+    const parts = [...new Set(example.words.map(([part]) => part).filter(Boolean))].sort()
     const timer = setInterval(
-      () => setActiveRole((role) => roles[(roles.indexOf(role) + 1) % roles.length]),
-      ROLE_SECONDS * 1000,
+      () => setActivePart((part) => parts[(parts.indexOf(part) + 1) % parts.length]),
+      HIGHLIGHT_SECONDS * 1000,
     )
     return () => clearInterval(timer)
   }, [example, isPaused])
 
   const choose = (next) => {
     setExample(next)
-    setActiveRole(1)
+    setActivePart(1)
   }
-  const pointAt = (role) => {
+  const pointAt = (part) => {
     setIsPaused(true)
-    setActiveRole(role)
+    setActivePart(part)
   }
 
   return (
-    <section className="card mt-11 overflow-hidden rounded-[20px] p-0" aria-label="Example question">
-      <div className="px-[30px] pt-7 pb-6">
-        <div className="mb-[22px] flex flex-wrap gap-2">
-          {EXAMPLES.map((item) => (
-            <button key={item.title} type="button" className="chip" aria-pressed={item === example} onClick={() => choose(item)}>
-              {item.question}
-            </button>
-          ))}
-        </div>
-        <p
-          className="font-display text-[clamp(26px,3.6vw,46px)] leading-[1.35] font-medium tracking-tight"
-          onMouseLeave={() => setIsPaused(false)}
-        >
-          {example.words.map(([role, text], index) =>
-            role ? (
-              <button
-                key={index}
-                type="button"
-                onMouseEnter={() => pointAt(role)}
-                onFocus={() => pointAt(role)}
-                onBlur={() => setIsPaused(false)}
-                className={`role-${role} inline-block rounded-[.28em] px-[.28em] transition-colors ${
-                  role === activeRole ? 'bg-role text-on-accent' : 'bg-tint text-role'
-                }`}
+    <section aria-label="Product preview" className="bg-[linear-gradient(var(--s1)_50%,var(--bg)_50%)]">
+      <div className={`${WIDTH} pt-12`}>
+        <div className="overflow-hidden rounded-xl border border-line bg-ground shadow-panel lg:grid lg:grid-cols-[190px_minmax(0,1fr)]">
+          <div className="hidden flex-col gap-0.5 border-r border-line bg-side px-3 py-[18px] text-side-ink lg:flex" aria-hidden="true">
+            <span className="px-3 pb-3 text-base font-semibold text-ink">QueryAI</span>
+            {MENU_PREVIEW.map((name) => (
+              <span
+                key={name}
+                className={`rounded-md px-3 py-2 ${name === 'Ask a question' ? 'bg-side-active font-semibold text-side-active-ink' : ''}`}
               >
-                {text}
-              </button>
-            ) : (
-              <span key={index}>{text}</span>
-            ),
-          )}
-        </p>
-        <p className="mt-3 text-quiet">Point at a coloured word to see the SQL it turns into.</p>
-      </div>
-      <div className="grid border-t border-line lg:grid-cols-2">
-        <div className="min-w-0 bg-ground px-[22px] py-6">
-          <SqlLines lines={example.sql} activeRole={activeRole} />
+                {name}
+              </span>
+            ))}
+          </div>
+          <div className="flex min-w-0 flex-col gap-4 p-4 md:p-[22px]">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <Segments
+                label="Example"
+                options={EXAMPLES.map((item) => ({ value: item, name: item.name }))}
+                value={example}
+                onChange={choose}
+              />
+              <span className="text-[13px] text-quiet">Sample data</span>
+            </div>
+            <div className="card py-4">
+              <p className="text-[13px] text-quiet">Question</p>
+              <p className="text-[21px] leading-[1.6] font-medium" onMouseLeave={() => setIsPaused(false)}>
+                {example.words.map(([part, text], index) =>
+                  part ? (
+                    <button
+                      key={index}
+                      type="button"
+                      onMouseEnter={() => pointAt(part)}
+                      onFocus={() => pointAt(part)}
+                      onBlur={() => setIsPaused(false)}
+                      className={`rounded border-b-2 px-[.18em] transition-colors ${
+                        part === activePart ? 'role-1 border-role bg-tint text-role' : 'border-line'
+                      }`}
+                    >
+                      {text}
+                    </button>
+                  ) : (
+                    <span key={index}>{text}</span>
+                  ),
+                )}
+              </p>
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="card">
+                <h2 className="mb-2.5 min-h-[50px] text-[17px] leading-normal">{example.answer}</h2>
+                <BarList rows={example.rows.map(([name, value]) => ({ name, value }))} format={formatMoney} nameWidth={104} />
+              </div>
+              <div className="card px-3.5">
+                <div className="flex items-center justify-between px-1.5 pb-2.5">
+                  <strong className="font-semibold">SQL</strong>
+                  <span className="tag role-1">Checked</span>
+                </div>
+                <SqlLines lines={example.sql} activePart={activePart} className="text-[12.5px]" />
+              </div>
+            </div>
+          </div>
         </div>
-        <div className="min-h-[260px] min-w-0 px-[30px] py-6">
-          <h2 className="mb-3.5 font-sans text-[15px] font-semibold tracking-normal">{example.title}</h2>
-          <BarList rows={example.rows.map(([name, value]) => ({ name, value }))} format={formatMoney} nameWidth={112} />
-        </div>
+        <p className="mt-4 text-center text-[13px] text-quiet">Point at an underlined word to see the SQL it becomes.</p>
       </div>
     </section>
   )
 }
 
 /** Four steps that show how the verifier catches a wrong query. */
-function CheckDemo() {
+function QueryCheck() {
   const [step, setStep] = useState(CHECK_STEPS[0])
   return (
-    <section className="mt-24 grid items-start gap-10 lg:grid-cols-2">
-      <div>
-        <h2 className={SECTION_HEADING}>A second agent reads every query before it runs.</h2>
-        <p className="mt-4 mb-[22px] max-w-[46ch] text-[17px] text-quiet">
-          AI can write SQL that runs fine and still answers the wrong question. Step through a real case.
-        </p>
-        <div className="flex flex-col gap-2">
+    <section id="how" className={`${WIDTH} pt-[88px]`}>
+      <h2 className={`${SECTION_TITLE} max-w-[24ch]`}>Every query is checked before it runs</h2>
+      <p className="mt-3 mb-7 max-w-[60ch] text-base text-quiet">
+        SQL can run without an error and still answer the wrong question. A second AI agent compares each query with what you
+        asked and corrects it.
+      </p>
+      <div className="card grid overflow-hidden p-0 md:grid-cols-2">
+        <div className="flex flex-col gap-1 p-3">
           {CHECK_STEPS.map((item, index) => (
             <button
               key={item.name}
               type="button"
-              className="chip flex min-h-[52px] items-center gap-3.5"
+              className={`nav-item lg:min-h-14 min-h-14 ${item === step ? 'active' : ''}`}
               aria-pressed={item === step}
               onClick={() => setStep(item)}
             >
-              <span className="font-mono font-semibold">{index + 1}</span>
+              <span className="grid size-[26px] shrink-0 place-items-center rounded-full border border-current text-[13px]">
+                {index + 1}
+              </span>
               {item.name}
             </button>
           ))}
         </div>
-      </div>
-      <div className={`role-${step.role} flex min-h-[390px] min-w-0 flex-col gap-[18px] rounded-2xl bg-tint p-7`} aria-live="polite">
-        <span className="self-start rounded-full bg-card px-2.5 py-0.5 text-[13px] font-semibold text-role">{step.tag}</span>
-        <h3 className="text-3xl">{step.heading}</h3>
-        <div className="rounded-[14px] bg-card p-4"><SqlLines lines={step.sql} /></div>
-        <p className="text-base">{step.text}</p>
+        <div className="flex min-h-[310px] min-w-0 flex-col gap-3.5 bg-ground p-[26px]" aria-live="polite">
+          <span className={`tag role-${step.role} self-start`}>{step.tag}</span>
+          <h3 className="text-xl">{step.heading}</h3>
+          <div className="card p-3"><SqlLines lines={step.sql} /></div>
+          <p className="text-quiet">{step.text}</p>
+        </div>
       </div>
     </section>
   )
 }
 
-const FEATURES = [
-  {
-    title: 'Charts pick themselves',
-    text: 'Bar, line or pie, chosen from the shape of the result. Fine-tune it in the studio.',
-    art: <path d="M15 46v40M49 26v60M83 8v78M117 34v52" stroke="var(--role)" strokeWidth="22" />,
-  },
-  {
-    title: 'Sales on a world map',
-    text: 'Revenue for all 24 billing countries in the Chinook data, one hover away.',
-    art: (
-      <g fill="var(--role)">
-        <circle cx="40" cy="48" r="30" />
-        <circle cx="104" cy="58" r="18" />
-        <circle cx="142" cy="34" r="10" />
-        <circle cx="166" cy="66" r="5" />
-      </g>
-    ),
-  },
-  {
-    title: 'See how tables connect',
-    text: 'Browse 11 tables, their columns and keys, on a map you can click.',
-    art: (
-      <g fill="var(--role)">
-        <path d="M50 26H110V64H150" stroke="var(--role)" strokeWidth="4" fill="none" />
-        <rect x="4" y="10" width="48" height="32" rx="7" />
-        <rect x="86" y="10" width="48" height="32" rx="7" />
-        <rect x="144" y="50" width="48" height="32" rx="7" />
-      </g>
-    ),
-  },
-  {
-    title: 'Reports ready to send',
-    text: 'Export the question, SQL, table and chart as PDF, Excel or CSV.',
-    art: (
-      <g>
-        <rect x="34" y="4" width="62" height="82" rx="8" fill="var(--role)" />
-        <path d="M46 24h38M46 38h38M46 52h22" stroke="var(--tint)" strokeWidth="5" strokeLinecap="round" />
-      </g>
-    ),
-  },
-]
-
 function Features() {
   return (
-    <section className="mt-24">
-      <h2 className={`${SECTION_HEADING} mb-[26px]`}>Everything after the answer, too.</h2>
-      <div className="grid gap-[18px] sm:grid-cols-2 lg:grid-cols-4">
-        {FEATURES.map(({ title, text, art }, index) => (
-          <article key={title} className={`role-${index + 1} rounded-2xl bg-tint p-7 transition-transform hover:-translate-y-1`}>
-            <svg viewBox="0 0 200 90" className="h-[100px] max-w-full" aria-hidden="true">{art}</svg>
-            <h3 className="mt-[18px] mb-2 text-2xl">{title}</h3>
-            <p>{text}</p>
+    <section id="features" className={`${WIDTH} pt-[88px]`}>
+      <h2 className={`${SECTION_TITLE} mb-7`}>What your team gets</h2>
+      <div className="cells sm:grid-cols-2 lg:grid-cols-3">
+        {FEATURES.map(({ icon, title, text }) => (
+          <article key={title} className="px-6 py-[26px]">
+            <span className="text-accent"><Icon name={icon} size={22} strokeWidth={1.8} /></span>
+            <h3 className="mt-4 mb-2 text-[17px]">{title}</h3>
+            <p className="text-quiet">{text}</p>
           </article>
         ))}
       </div>

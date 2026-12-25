@@ -1,22 +1,32 @@
-/** Horizontal bars with a name on the left and a value on the right. */
-export default function BarList({ rows, format, color = 'var(--c1)', nameWidth = 140 }) {
-  const highest = Math.max(...rows.map((row) => row.value), 1)
+/** Horizontal bars for rows like { name, value }. `stacked` puts the name above its bar. */
+export default function BarList({ rows, format, nameWidth = 140, stacked = false }) {
+  const highest = Math.max(...rows.map((row) => row.value), 0) || 1
   return (
-    <ul>
-      {rows.map(({ name, value }) => (
-        <li
-          key={name}
-          className="grid h-9 items-center gap-2.5"
-          style={{ gridTemplateColumns: `${nameWidth}px minmax(0, 1fr) 72px` }}
-        >
-          <span className="truncate" title={name}>{name}</span>
+    <ul className={stacked ? 'flex flex-col gap-[11px]' : ''}>
+      {rows.map(({ name, value }, index) => {
+        const label = <span className="truncate" title={name}>{name}</span>
+        const amount = <span className="text-right font-medium tabular-nums">{format(value)}</span>
+        const bar = (
           <span
-            className="h-[18px] rounded-r transition-[width] duration-500"
-            style={{ width: `${(value / highest) * 100}%`, background: color }}
+            className={`${stacked ? 'h-2.5' : 'h-3.5'} block rounded-r bg-bar transition-[width] duration-500`}
+            style={{ width: `${(Math.max(value, 0) / highest) * 100}%` }}
           />
-          <strong className="text-right font-semibold tabular-nums">{format(value)}</strong>
-        </li>
-      ))}
+        )
+        return stacked ? (
+          <li key={index}>
+            <div className="flex justify-between gap-3">{label}{amount}</div>
+            {bar}
+          </li>
+        ) : (
+          <li
+            key={index}
+            className="grid h-9 items-center gap-2.5"
+            style={{ gridTemplateColumns: `${nameWidth}px minmax(0, 1fr) 72px` }}
+          >
+            {label}{bar}{amount}
+          </li>
+        )
+      })}
     </ul>
   )
 }

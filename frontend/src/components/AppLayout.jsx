@@ -43,8 +43,8 @@ function PageHeader({ page }) {
     <>
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[34px]">{page.name}</h1>
-          <p className="mt-1.5 text-quiet">{page.about}</p>
+          <h1 className="text-[25px]">{page.name}</h1>
+          <p className="mt-0.5 text-quiet">{page.about}</p>
         </div>
         <div className="flex gap-3">
           {page.help.length > 0 && (
@@ -57,10 +57,10 @@ function PageHeader({ page }) {
         </div>
       </header>
       {helpOpen && (
-        <ol className="grid gap-3 md:grid-cols-3">
+        <ol className="cells md:grid-cols-3">
           {page.help.map((tip, index) => (
-            <li key={tip} className="role-2 flex gap-3.5 rounded-2xl bg-tint px-[18px] py-4">
-              <strong className="font-display text-[28px] leading-none text-role">{index + 1}</strong>
+            <li key={tip} className="flex gap-3.5">
+              <strong className="text-xl leading-tight font-semibold text-accent">{index + 1}</strong>
               {tip}
             </li>
           ))}

@@ -1,13 +1,14 @@
 import { useState } from 'react'
-import { Link, Navigate, useLocation } from 'react-router'
+import { Navigate, useLocation } from 'react-router'
 import { useLogin, useUser } from '../api/auth.js'
 import { errorMessage } from '../api/client.js'
+import BarList from '../components/BarList.jsx'
 import Logo from '../components/Logo.jsx'
 import ModeButton from '../components/ModeButton.jsx'
+import { formatMoney } from '../data/format.js'
+import { EXAMPLES } from '../data/landing.js'
 
-const Word = ({ role, children }) => (
-  <span className={`role-${role} inline-block rounded-[.28em] bg-role px-[.28em] text-on-accent`}>{children}</span>
-)
+const example = EXAMPLES[1]
 
 export default function Login() {
   const { data: user } = useUser()
@@ -15,18 +16,24 @@ export default function Login() {
   if (user) return <Navigate to={state?.from ?? '/dashboard'} replace />
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
-      <aside className="hidden flex-col justify-between gap-10 bg-side p-11 text-side-ink lg:flex">
-        <Logo />
-        <p className="font-display text-[clamp(30px,3.4vw,46px)] leading-[1.4] font-medium tracking-tight">
-          Which <Word role={1}>countries</Word> brought the most <Word role={2}>revenue</Word>{' '}
-          <span className="whitespace-nowrap">in <Word role={3}>2024</Word>?</span>
-        </p>
-        <p>One question like this, and the SQL, table and chart come back together.</p>
-      </aside>
-      <main className="flex items-center justify-center px-6 py-11">
+    <div className="grid min-h-screen bg-card lg:grid-cols-2">
+      <main className="flex flex-col gap-7 px-6 py-6 lg:px-7">
+        <header className="flex items-center justify-between gap-3">
+          <Logo />
+          <ModeButton />
+        </header>
         <LoginForm />
       </main>
+      <aside className="hidden flex-col items-center justify-center gap-6 border-l border-line bg-ground p-12 lg:flex">
+        <div className="card w-full max-w-[520px] p-6 shadow-panel">
+          <p className="text-[13px] text-quiet">{example.words.map(([, text]) => text).join('')}</p>
+          <p className="mt-1.5 mb-4 text-[19px] font-semibold">{example.answer}</p>
+          <BarList rows={example.rows.map(([name, value]) => ({ name, value }))} format={formatMoney} nameWidth={104} />
+        </div>
+        <p className="w-full max-w-[520px] text-quiet">
+          Ask in plain English. Every answer comes with its chart, table and the SQL behind it.
+        </p>
+      </aside>
     </div>
   )
 }
@@ -43,10 +50,10 @@ function LoginForm() {
   }
 
   return (
-    <form onSubmit={submit} className="flex w-full max-w-[400px] flex-col gap-[18px]">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[38px]">Welcome back</h1>
-        <ModeButton />
+    <form onSubmit={submit} className="m-auto flex w-full max-w-[380px] flex-col gap-[18px]">
+      <div>
+        <h1 className="text-[28px]">Log in to QueryAI</h1>
+        <p className="mt-1.5 text-quiet">Use the work email your admin registered.</p>
       </div>
       <div>
         <label className="label" htmlFor="email">Work email</label>
@@ -78,16 +85,15 @@ function LoginForm() {
         </div>
       </div>
       {login.error && (
-        <p role="alert" className="role-3 rounded-xl bg-tint px-4 py-3 font-medium text-role">{errorMessage(login.error)}</p>
+        <p role="alert" className="role-3 rounded-lg bg-tint px-4 py-3 font-medium text-role">{errorMessage(login.error)}</p>
       )}
-      <button type="submit" className="btn btn-primary min-h-[50px]" disabled={login.isPending}>
+      <button type="submit" className="btn btn-primary min-h-[46px]" disabled={login.isPending}>
         {login.isPending ? 'Logging in' : 'Log in'}
       </button>
       <p className="text-[13px] text-quiet">
-        Your login time and activity are recorded while you work. You can see your own record in Profile. No account? Ask your
-        admin to create one.
+        Login times and activity are recorded. You can see your own record in Profile. No account? Ask your admin to create
+        one.
       </p>
-      <Link to="/" className="btn btn-quiet">Back to home page</Link>
     </form>
   )
 }

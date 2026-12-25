@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router'
+import { NavLink, useNavigate } from 'react-router'
 import { useLogout } from '../api/auth.js'
 import { MENU, PROFILE_PAGE } from '../data/pages.js'
 import Icon from './Icon.jsx'
+import Logo from './Logo.jsx'
 
 const initials = (name) => name.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase()
 
@@ -17,12 +18,10 @@ export default function SideMenu({ user }) {
   return (
     <nav
       aria-label="Main"
-      className="flex flex-col gap-0.5 bg-side px-3.5 py-2.5 text-side-ink lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:p-3"
+      className="flex flex-col gap-0.5 border-b border-line bg-side px-3.5 py-2.5 text-side-ink lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-r lg:border-b-0 lg:p-3"
     >
       <div className="flex items-center justify-between">
-        <Link to="/dashboard" onClick={close} className="flex min-h-12 items-center px-3 font-display text-2xl font-bold">
-          QueryAI
-        </Link>
+        <div className="px-2.5"><Logo to="/dashboard" onClick={close} /></div>
         <button
           type="button"
           className="btn bg-side-active text-side-active-ink lg:hidden"
@@ -36,7 +35,7 @@ export default function SideMenu({ user }) {
       <div className={`${isOpen ? 'flex' : 'hidden'} flex-1 flex-col gap-0.5 lg:flex`}>
         {groups.map((group) => (
           <div key={group.title}>
-            <h2 className="px-3 pt-2 pb-0.5 font-sans text-[13px] font-semibold tracking-normal opacity-80">{group.title}</h2>
+            <h2 className="px-3 pt-2.5 pb-1 text-[13px] tracking-normal text-quiet">{group.title}</h2>
             {group.pages.map(({ path, name, icon }) => (
               <NavLink key={path} to={path} onClick={close} className="nav-item">
                 <Icon name={icon} />
@@ -48,7 +47,7 @@ export default function SideMenu({ user }) {
 
         <div className="mt-auto pt-2">
           <NavLink to={PROFILE_PAGE.path} onClick={close} className="nav-item">
-            <span className="grid size-[30px] shrink-0 place-items-center rounded-full bg-side-active text-xs font-bold text-side-active-ink">
+            <span className="grid size-[30px] shrink-0 place-items-center rounded-full bg-side-active text-xs font-semibold text-side-active-ink">
               {initials(user.name)}
             </span>
             <span className="truncate">{user.name}</span>

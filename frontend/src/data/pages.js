@@ -9,7 +9,7 @@ export const MENU = [
         about: 'Ask a question, or see how sales are going',
         icon: 'home',
         help: [
-          'Type a question in the green box, or tap one of the ideas.',
+          'Type a question in the box at the top, or tap one of the ideas.',
           'Tap a year to change every number on the page.',
           'Move over the line chart to read each month.',
         ],

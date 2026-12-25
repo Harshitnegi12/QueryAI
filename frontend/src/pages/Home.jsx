@@ -1,15 +1,19 @@
 import { useState } from 'react'
-import { Link, useNavigate, useOutletContext } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { useDashboard, useProgress } from '../api/dashboard.js'
 import BarList from '../components/BarList.jsx'
 import ErrorCard from '../components/ErrorCard.jsx'
 import Icon from '../components/Icon.jsx'
+import Segments from '../components/Segments.jsx'
 import Skeleton from '../components/Skeleton.jsx'
 import TrendChart from '../components/TrendChart.jsx'
 import WorldMap from '../components/WorldMap.jsx'
 import { formatCount, formatMoney, formatPeriod } from '../data/format.js'
 
-const YEARS = [2021, 2022, 2023, 2024, 2025]
+const YEARS = [
+  ...[2021, 2022, 2023, 2024, 2025].map((year) => ({ value: year, name: String(year) })),
+  { value: null, name: 'All years' },
+]
 const IDEAS = [
   'Top 5 artists by revenue in 2025',
   'Which countries brought the most revenue in 2024?',
@@ -18,26 +22,16 @@ const IDEAS = [
 const HIDE_KEY = 'queryai-hide-get-started'
 
 export default function Home() {
-  const { user } = useOutletContext()
-  const [isStartHidden, setIsStartHidden] = useState(() => localStorage.getItem(HIDE_KEY) === 'yes')
-
-  const hideStart = () => {
-    localStorage.setItem(HIDE_KEY, 'yes')
-    setIsStartHidden(true)
-  }
-
   return (
     <>
-      <div className="grid gap-[18px] lg:auto-cols-fr lg:grid-flow-col">
-        <AskBox firstName={user.name.split(' ')[0]} />
-        {!isStartHidden && <GetStarted onHide={hideStart} />}
-      </div>
+      <AskBox />
+      <GetStarted />
       <SalesOverview />
     </>
   )
 }
 
-function AskBox({ firstName }) {
+function AskBox() {
   const [question, setQuestion] = useState('')
   const navigate = useNavigate()
   const ask = (text) => navigate('/chat', { state: { question: text } })
@@ -48,61 +42,63 @@ function AskBox({ firstName }) {
   }
 
   return (
-    <section className="flex flex-col justify-center gap-[18px] rounded-[14px] border border-line bg-side p-7 text-side-ink">
-      <h2 className="text-3xl">What do you want to know, {firstName}?</h2>
-      <form onSubmit={submit} className="flex gap-2 rounded-2xl bg-card p-2 text-ink">
+    <section className="card pb-2.5">
+      <form onSubmit={submit} className="flex gap-2.5">
         <input
           aria-label="Your question"
-          className="min-w-0 flex-1 bg-transparent px-3.5 text-[17px] placeholder:text-quiet"
-          placeholder="Monthly sales in 2025"
+          className="field min-h-12 min-w-0 flex-1 text-base"
+          placeholder="Ask about sales, artists, customers or tracks"
           autoComplete="off"
+          maxLength={500}
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
         />
-        <button type="submit" className="btn btn-primary">Ask</button>
+        <button type="submit" className="btn btn-primary min-h-12 px-6">Ask</button>
       </form>
-      <div className="flex flex-wrap gap-2">
+      <div className="mt-2 flex flex-wrap items-center gap-x-[22px]">
+        <span className="text-quiet">Try</span>
         {IDEAS.map((idea) => (
-          <button key={idea} type="button" className="btn bg-side-hover text-left font-medium whitespace-normal" onClick={() => ask(idea)}>
-            {idea}
-          </button>
+          <button key={idea} type="button" className="btn-link" onClick={() => ask(idea)}>{idea}</button>
         ))}
       </div>
     </section>
   )
 }
 
-function GetStarted({ onHide }) {
+/** Three first steps. Hidden once they are done, or when the employee hides them. */
+function GetStarted() {
+  const [isHidden, setIsHidden] = useState(() => localStorage.getItem(HIDE_KEY) === 'yes')
   const { data: progress } = useProgress()
+  if (isHidden || !progress) return null
+
   const steps = [
-    { title: 'Ask your first question', text: 'Try one of the ideas', path: '/chat', done: progress?.asked_question },
-    { title: 'Make a chart', text: 'Choose bar, line or pie', path: '/studio', done: progress?.opened_chart },
-    { title: 'Share a report', text: 'Save an answer as PDF or Excel', path: '/reports', done: progress?.exported_report },
+    { name: 'Ask your first question', path: '/chat', done: progress.asked_question },
+    { name: 'Make a chart', path: '/studio', done: progress.opened_chart },
+    { name: 'Share a report', path: '/reports', done: progress.exported_report },
   ]
+  const doneCount = steps.filter((step) => step.done).length
+  if (doneCount === steps.length) return null
+
+  const hide = () => {
+    localStorage.setItem(HIDE_KEY, 'yes')
+    setIsHidden(true)
+  }
 
   return (
-    <section className="card">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h2 className="text-[22px]">Get started</h2>
-          <p className="text-quiet">{steps.filter((step) => step.done).length} of 3 done</p>
-        </div>
-        <button type="button" className="btn btn-quiet" onClick={onHide}>Hide</button>
-      </div>
-      <div className="-mx-2 mt-3 flex flex-col gap-1">
-        {steps.map(({ title, text, path, done }) => (
-          <Link key={path} to={path} className="flex min-h-[52px] items-center gap-3 rounded-[14px] px-3 py-2 transition-colors hover:bg-raised">
-            <span className={`${done ? 'role-1' : 'role-3'} grid size-8 place-items-center rounded-full bg-tint text-role`}>
-              <Icon name={done ? 'check' : 'next'} size={16} strokeWidth={3} />
-            </span>
-            <span className="flex-1">
-              <strong className="block">{title}</strong>
-              <span className="text-[13px] text-quiet">{text}</span>
-            </span>
-            {done && <span className="text-[13px] text-quiet">Done</span>}
-          </Link>
-        ))}
-      </div>
+    <section className="card flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
+      <h2 className="mr-2 text-[14.5px] tracking-normal">
+        Get started <span className="font-normal text-quiet">{doneCount} of 3</span>
+      </h2>
+      {steps.map(({ name, path, done }) => (
+        <Link key={path} to={path} className="btn px-2.5 hover:bg-raised">
+          <span className={`grid size-5 place-items-center rounded-full border-[1.5px] text-accent ${done ? 'border-accent' : 'border-quiet'}`}>
+            {done && <Icon name="check" size={12} strokeWidth={3} />}
+          </span>
+          {name}
+          {done && <span className="sr-only">(done)</span>}
+        </Link>
+      ))}
+      <button type="button" className="btn-link ml-auto" onClick={hide}>Hide</button>
     </section>
   )
 }
@@ -113,12 +109,9 @@ function SalesOverview() {
 
   return (
     <>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Year">
-        {[...YEARS, null].map((option) => (
-          <button key={option ?? 'all'} type="button" className="chip" aria-pressed={option === year} onClick={() => setYear(option)}>
-            {option ?? 'All years'}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-[17px]">Sales overview</h2>
+        <Segments label="Year" options={YEARS} value={year} onChange={setYear} />
       </div>
       {error && <ErrorCard error={error} onRetry={refetch} />}
       {isPending && <SalesSkeleton />}
@@ -130,9 +123,7 @@ function SalesOverview() {
 function SalesSkeleton() {
   return (
     <>
-      <div className="grid gap-[18px] sm:grid-cols-2 lg:grid-cols-4">
-        {['Revenue', 'Invoices', 'Customers', 'Tracks'].map((name) => <Skeleton key={name} className="h-32" />)}
-      </div>
+      <Skeleton className="h-32" />
       <Skeleton className="h-80" />
     </>
   )
@@ -161,14 +152,11 @@ function SalesCards({ data }) {
 
   return (
     <>
-      <div className="grid gap-[18px] sm:grid-cols-2 lg:grid-cols-4">
-        {TOTALS.map(({ key, name, format }, index) => (
-          <section key={key} className={`card role-${index + 1}`}>
-            <h2 className="flex items-center gap-2 font-sans text-[15px] font-semibold tracking-normal">
-              <span className="size-2.5 rounded-[3px] bg-role" aria-hidden="true" />
-              {name}
-            </h2>
-            <p className="mt-1.5 font-display text-[38px] leading-tight font-bold">{format(data.totals[key])}</p>
+      <div className="cells sm:grid-cols-2 lg:grid-cols-4">
+        {TOTALS.map(({ key, name, format }) => (
+          <section key={key}>
+            <h3 className="text-[14.5px] font-normal tracking-normal text-quiet">{name}</h3>
+            <p className="text-[28px] leading-[1.35] font-semibold tracking-tight">{format(data.totals[key])}</p>
             <p className="text-[13px] text-quiet">{compareWithLastYear(data, key, format)}</p>
           </section>
         ))}
@@ -176,26 +164,26 @@ function SalesCards({ data }) {
 
       <div className="grid gap-[18px] lg:grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)]">
         <section className="card">
-          <h2 className="text-xl">{data.year ? `Revenue by month, ${data.year}` : 'Revenue by year'}</h2>
+          <h2>{data.year ? `Revenue by month, ${data.year}` : 'Revenue by year'}</h2>
           <p className="mt-1 mb-3 text-quiet">
             Best {data.year ? 'month' : 'year'}: {best.name}, with {formatMoney(best.value)}
           </p>
           <TrendChart rows={trend} format={formatMoney} />
         </section>
         <section className="card">
-          <h2 className="mb-3.5 text-xl">Top artists</h2>
-          <BarList rows={artists} format={formatMoney} color="var(--c2)" nameWidth={110} />
+          <h2 className="mb-3.5">Top artists</h2>
+          <BarList rows={artists} format={formatMoney} stacked />
         </section>
       </div>
 
       <div className="grid gap-[18px] lg:grid-cols-2">
         <section className="card">
-          <h2 className="mb-3.5 text-xl">Revenue by genre</h2>
-          <BarList rows={genres} format={formatMoney} color="var(--c3)" />
+          <h2 className="mb-3.5">Revenue by genre</h2>
+          <BarList rows={genres} format={formatMoney} />
         </section>
         <section className="card">
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-xl">Where sales come from</h2>
+            <h2>Where sales come from</h2>
             <Link to="/maps" className="btn btn-quiet">See the full map</Link>
           </div>
           <WorldMap countries={data.countries} />

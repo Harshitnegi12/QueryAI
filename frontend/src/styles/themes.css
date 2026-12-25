@@ -1,112 +1,56 @@
-/* Every colour in the app. The theme store sets data-palette and data-mode on <html>. */
-[data-palette='violet'][data-mode='day'] {
+/* Every colour in the app. The theme store sets data-mode on <html>. */
+[data-mode='day'] {
   color-scheme: light;
-  --bg: #f3f4fd;
+  --bg: #f6f7f7;
   --s1: #ffffff;
-  --s2: #e6e8fa;
-  --line: #d5d8f0;
-  --ink: #17183a;
-  --ink2: #53577a;
+  --s2: #eceeed;
+  --line: #dfe3e1;
+  --ink: #141c18;
+  --ink2: #55615b;
   --on: #ffffff;
-  --a1: #5b3df5;
-  --a2: #08708c;
-  --a3: #bd2c66;
-  --a4: #855400;
-  --t1: #e7e2ff;
-  --t2: #d5f0f8;
-  --t3: #fde1ec;
-  --t4: #fcecc9;
-  --c1: #6d4bff;
-  --c2: #0891b2;
-  --c3: #d6457f;
-  --c4: #b7791f;
-  --side: #1c1a4a;
-  --sink: #dcdcff;
-  --sh: #2c2969;
-  --sa: #ffd27a;
-  --sat: #231a4d;
-}
-
-[data-palette='violet'][data-mode='night'] {
-  color-scheme: dark;
-  --bg: #0d0f24;
-  --s1: #161935;
-  --s2: #232751;
-  --line: #2e3364;
-  --ink: #eef0ff;
-  --ink2: #adb2da;
-  --on: #0f0c2c;
-  --a1: #a292ff;
-  --a2: #4cc9ea;
-  --a3: #ff86b5;
-  --a4: #f5c063;
-  --t1: #2c2663;
-  --t2: #113b52;
-  --t3: #4a2141;
-  --t4: #443413;
-  --c1: #8f7bff;
-  --c2: #1b9fc0;
-  --c3: #e0588f;
-  --c4: #b9841f;
-  --side: #13152f;
-  --sink: #cfd2f5;
-  --sh: #232751;
-  --sa: #a292ff;
-  --sat: #0f0c2c;
-}
-
-[data-palette='green'][data-mode='day'] {
-  color-scheme: light;
-  --bg: #f1f7f2;
-  --s1: #ffffff;
-  --s2: #e0ece2;
-  --line: #cfdfd3;
-  --ink: #10271c;
-  --ink2: #4a6256;
-  --on: #ffffff;
-  --a1: #0a7548;
-  --a2: #285fb8;
+  --a1: #0b6b43;
+  --a2: #2b5fae;
   --a3: #8a5200;
-  --a4: #6a48b5;
-  --t1: #d3f1df;
-  --t2: #dce8fc;
-  --t3: #fdeac5;
-  --t4: #e9e2fb;
+  --a4: #6447a8;
+  --t1: #e4f1ea;
+  --t2: #e7eef8;
+  --t3: #f9eedb;
+  --t4: #eeeaf7;
   --c1: #0f8f5f;
   --c2: #2f6fd0;
   --c3: #b7791f;
   --c4: #8a63d2;
-  --side: #0c3b29;
-  --sink: #d3ecdf;
-  --sh: #155039;
-  --sa: #ffd166;
-  --sat: #0c2b1e;
+  --side: #ffffff;
+  --sink: #3c4842;
+  --sh: #f0f2f1;
+  --sa: #e4f1ea;
+  --sat: #0b5f3b;
 }
 
-[data-palette='green'][data-mode='night'] {
+[data-mode='night'] {
   color-scheme: dark;
-  --bg: #08140f;
-  --s1: #10221a;
-  --s2: #1b3529;
-  --line: #284838;
-  --ink: #eaf7ef;
-  --ink2: #a3c1b1;
-  --on: #05190f;
-  --a1: #4cd898;
-  --a2: #86b6ff;
-  --a3: #f5bd55;
-  --a4: #bfaaff;
-  --t1: #12432e;
-  --t2: #1a3558;
-  --t3: #483713;
-  --t4: #322a56;
+  --bg: #0f1211;
+  --s1: #161a19;
+  --s2: #222826;
+  --line: #2d3432;
+  --ink: #eceeed;
+  --ink2: #a2ada8;
+  --on: #06180f;
+  --a1: #4cc38d;
+  --a2: #8ab4f0;
+  --a3: #e3b261;
+  --a4: #b9a6ee;
+  --t1: #173226;
+  --t2: #1c2a3d;
+  --t3: #352b18;
+  --t4: #2a2540;
   --c1: #22a873;
   --c2: #4f8be8;
   --c3: #c98a1f;
   --c4: #9a78e0;
-  --side: #0c1d15;
-  --sink: #c5dfd1;
-  --sh: #1b3529;
-  --sa: #4cd898;
-  --sat: #05190f;
+  --side: #131716;
+  --sink: #bcc6c1;
+  --sh: #1f2523;
+  --sa: #18342a;
+  --sat: #7fdcb0;
 }
