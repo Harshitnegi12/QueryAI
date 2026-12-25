@@ -3,7 +3,7 @@ import { api } from './client.js'
 
 const EMPLOYEES_KEY = ['employees']
 const REQUESTS_KEY = ['access-requests']
-const CHECK_EVERY = 60_000
+const CHECK_EVERY = 15_000
 
 export function useEmployees() {
   return useQuery({
@@ -31,6 +31,7 @@ export function useAccessRequests({ enabled = true } = {}) {
     queryFn: async () => (await api.get('/admin/access-requests')).data,
     staleTime: 0,
     refetchInterval: CHECK_EVERY,
+    refetchOnWindowFocus: true,
   })
 }
 

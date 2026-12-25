@@ -9,7 +9,7 @@ export default function RequestAccess() {
   const request = useRequestAccess()
   return (
     <FormPage>
-      {request.isSuccess ? <RequestSent /> : <RequestForm request={request} />}
+      {request.isSuccess ? <RequestSent {...request.variables} /> : <RequestForm request={request} />}
     </FormPage>
   )
 }
@@ -51,11 +51,11 @@ function RequestForm({ request }) {
   )
 }
 
-function RequestSent() {
+function RequestSent({ name, email }) {
   return (
     <div className="m-auto flex w-full max-w-[380px] flex-col gap-[18px]" role="status">
       <h1 className="text-[28px]">Request sent</h1>
-      <p className="text-quiet">Tell your admin that you have asked for access. After they approve it, log in with the email and password you chose.</p>
+      <p className="text-quiet">{name}, your admin can now see your request for <strong className="font-medium wrap-anywhere text-ink">{email}</strong>. After they approve it, log in with this email and the password you chose.</p>
       <Link to="/login" className="btn btn-primary min-h-[46px]">Go to login</Link>
     </div>
   )

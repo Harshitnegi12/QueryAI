@@ -61,13 +61,18 @@ def test_only_an_admin_decides(client, login, ask):
 
 def test_second_request_cannot_change_the_password(client, ask):
     ask()
-    assert ask(email="ASHA@example.com", password="other-password").status_code == 202
+    again = ask(email="ASHA@example.com", password="other-password")
+    assert again.status_code == 409
+    assert "already waiting" in again.json()["detail"]
     assert log_in(client, password="other-password").status_code == 401
     assert log_in(client).status_code == 403
 
 
-def test_existing_account_is_not_revealed_or_touched(client, login, ask):
-    assert ask(email="employee@example.com").json() == ask().json()
+def test_existing_account_is_not_touched(client, login, ask):
+    taken = ask(email="Employee@example.com")
+    assert taken.status_code == 409
+    assert "already has an account" in taken.json()["detail"]
+    ask()
     login("admin")
     assert [row["email"] for row in waiting(client)] == [FORM["email"]]
     assert login("employee").status_code == 200
@@ -80,3 +85,15 @@ def test_too_many_requests(ask, monkeypatch):
     monkeypatch.setattr(settings, "max_requests_per_ip", 100)
     monkeypatch.setattr(settings, "max_waiting_requests", 3)
     assert ask(email="more@example.com").status_code == 429
+
+
+def test_two_requests_from_one_network(client, login, ask):
+    """Friends on the same Wi-Fi. The second one asks after the first was approved."""
+    ask()
+    login("admin")
+    first = waiting(client)[0]["id"]
+    client.post(f"/api/admin/access-requests/{first}/approve")
+    assert ask(name="Ravi", email="ravi@example.com").status_code == 202
+    assert [row["name"] for row in waiting(client)] == ["Ravi"]
+    # An old page that still shows the first request cannot approve Ravi by mistake.
+    assert client.post(f"/api/admin/access-requests/{first}/approve").status_code == 404

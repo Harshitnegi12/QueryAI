@@ -1,5 +1,6 @@
 """Access requests: anyone can ask for an account, and only an admin can approve it."""
 import sqlite3
+from secrets import randbits
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
@@ -28,29 +29,40 @@ class AccessRequest(BaseModel):
 
 @router.post("/access-requests", status_code=202)
 def request_access(form: AccessRequest, ip: ClientIp) -> dict:
-    """The reply is always the same, so nobody can find out who has an account."""
+    """Saves the request, or says plainly why there is nothing new for the admin to approve."""
     with open_db() as db:
         waiting, from_ip = db.execute(
             "SELECT COUNT(*), COALESCE(SUM(ip = ?), 0) FROM access_requests", (ip,)
         ).fetchone()
+        has_account = db.execute(
+            "SELECT 1 FROM employees WHERE email = ?", (form.email,)
+        ).fetchone()
+        is_waiting = db.execute(
+            "SELECT 1 FROM access_requests WHERE email = ?", (form.email,)
+        ).fetchone()
+    if has_account:
+        raise HTTPException(409, "This email already has an account. Log in, or use another email.")
+    if is_waiting:
+        raise HTTPException(
+            409, "A request with this email is already waiting. Ask your admin to approve it."
+        )
     if waiting >= settings.max_waiting_requests or from_ip >= settings.max_requests_per_ip:
         raise HTTPException(429, "Too many requests are waiting. Please ask your admin directly.")
 
     password_hash = hash_password(form.password)
     with open_db() as db:
-        # A second request for the same email changes nothing.
+        # A random id is never used twice, so an old page cannot approve the wrong person.
         db.execute(
-            "INSERT INTO access_requests (name, email, password_hash, ip, created_at) "
-            "SELECT ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM employees WHERE email = ?) "
-            "ON CONFLICT (email) DO NOTHING",
-            (form.name, form.email, password_hash, ip, now().isoformat(), form.email),
+            "INSERT INTO access_requests (id, name, email, password_hash, ip, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (email) DO NOTHING",
+            (randbits(48), form.name, form.email, password_hash, ip, now().isoformat()),
         )
     return {"message": "Request sent. You can log in after your admin approves it."}
 
 
 @router.get("/admin/access-requests")
 def list_requests(db: Database, admin: Admin) -> list[dict]:
-    rows = db.execute("SELECT id, name, email, created_at FROM access_requests ORDER BY id")
+    rows = db.execute("SELECT id, name, email, created_at FROM access_requests ORDER BY created_at, id")
     return [dict(row) for row in rows]
 
 

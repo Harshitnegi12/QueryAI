@@ -4,12 +4,11 @@ import { errorMessage } from '../api/client.js'
 import { formatDateTime } from '../data/format.js'
 import { useToast } from '../stores/toastStore.js'
 
-/** People waiting for an account. Hidden when nobody is waiting. */
+/** People waiting for an account. The card stays when nobody waits, so the admin knows it was checked. */
 export default function AccessRequests() {
-  const { data: requests = [] } = useAccessRequests()
+  const { data: requests = [], error, isFetching, refetch } = useAccessRequests()
   const decide = useDecideRequest()
   const [rejecting, setRejecting] = useState(null)
-  if (!requests.length && !decide.isError) return null
 
   const send = (id, name, decision) => {
     const done = decision === 'approve' ? `${name} can log in now` : `${name}'s request is rejected`
@@ -17,9 +16,17 @@ export default function AccessRequests() {
   }
 
   return (
-    <section className="card border-accent">
-      <h2>Waiting for your approval</h2>
-      <p className="mt-1 text-[13px] text-quiet">Approve only people you know. They join as employees, never as admins.</p>
+    <section className={`card ${requests.length ? 'border-accent' : ''}`}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2>Waiting for your approval</h2>
+        <button type="button" className="btn btn-quiet" disabled={isFetching} onClick={() => refetch()}>{isFetching ? 'Checking' : 'Check again'}</button>
+      </div>
+      <p className="mt-1 text-[13px] text-quiet">
+        {requests.length
+          ? 'Approve only people you know. They join as employees, never as admins.'
+          : 'Nobody is waiting. New sign-ups appear here by themselves.'}
+      </p>
+      {error && <p className="role-3 mt-3 font-medium text-role" role="alert">{errorMessage(error)}</p>}
       {decide.isError && <p className="role-3 mt-3 font-medium text-role" role="alert">{errorMessage(decide.error)}</p>}
       <ul className="mt-2">
         {requests.map(({ id, name, email, created_at }) => (
