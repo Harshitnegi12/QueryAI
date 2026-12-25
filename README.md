@@ -58,6 +58,8 @@ Without a key, the AI reads the descriptions of all tables.
 
 4. Press **Deploy**. Colleagues use **Sign up**, and the admin approves them on the Employees page.
 
+**Forgot the admin password?** Change `ADMIN_PASSWORD` in Vercel to one that was never used there, then redeploy. Only the password of `ADMIN_EMAIL` changes.
+
 Every push to `main` puts the new version online. Each person can ask 30 questions a day and the whole team 120, see `backend/app/config.py`.
 
 `render.yaml` and `Dockerfile` are a second choice: the same app on render.com, with **New > Blueprint**.

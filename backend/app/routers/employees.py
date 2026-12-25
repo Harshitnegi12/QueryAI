@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 from app.activity import log_activity
 from app.db.app_db import now
 from app.deps import Admin, Database
-from app.employees import EmployeeUpdate, NewEmployee, create_employee, get_employee, to_dict
+from app.employees import EmployeeUpdate, NewEmployee, create_employee, end_sessions, get_employee, to_dict
 from app.security import hash_password
 
 router = APIRouter(prefix="/api/admin/employees", tags=["employees"])
@@ -62,7 +62,7 @@ def update_employee(employee_id: int, form: EmployeeUpdate, db: Database, admin:
         raise HTTPException(409, DUPLICATE_MESSAGE) from error
 
     if not form.is_active:
-        _end_sessions(db, employee_id)
+        end_sessions(db, employee_id)
     log_activity(db, admin.id, admin.session_id, "employee_change", f"Updated {form.name}")
     return get_employee(db, employee_id)
 
@@ -76,7 +76,7 @@ def reset_password(employee_id: int, form: PasswordReset, db: Database, admin: A
         "UPDATE employees SET password_hash = ? WHERE id = ?",
         (hash_password(form.password), employee_id),
     )
-    _end_sessions(db, employee_id)
+    end_sessions(db, employee_id)
     log_activity(
         db, admin.id, admin.session_id, "employee_change", f"Reset password of {employee['name']}"
     )
@@ -87,10 +87,3 @@ def _require_employee(db: sqlite3.Connection, employee_id: int) -> dict:
     if employee is None:
         raise HTTPException(404, "Employee not found.")
     return employee
-
-
-def _end_sessions(db: sqlite3.Connection, employee_id: int) -> None:
-    db.execute(
-        "UPDATE sessions SET logout_at = ? WHERE employee_id = ? AND logout_at IS NULL",
-        (now().isoformat(), employee_id),
-    )

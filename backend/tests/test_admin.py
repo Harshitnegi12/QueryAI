@@ -2,7 +2,7 @@ from datetime import timedelta
 
 import pytest
 
-from app.db.app_db import now, open_db
+from app.db.app_db import india_now, now, open_db
 
 NEW_EMPLOYEE = {
     "name": "New Person",
@@ -65,7 +65,7 @@ def test_activity_filters_and_own_record(client, login):
     assert [row["type"] for row in mine] == ["page_view", "login"]
 
     login("admin")
-    today = now().date()
+    today = india_now().date()
     query = {"employee_id": employee_id, "type": "page_view", "date_to": str(today)}
     rows = client.get("/api/admin/activity", params=query).json()
     assert [row["detail"] for row in rows] == ["/dashboard"]

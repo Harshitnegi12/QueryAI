@@ -1,10 +1,22 @@
 """All settings live here. Secrets are read from backend/.env."""
+import os
 from pathlib import Path
+from typing import Annotated
 
-from pydantic import AliasChoices, Field, model_validator
+from pydantic import AliasChoices, BeforeValidator, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
+
+
+def without_quotes(value: str) -> str:
+    """Values are often pasted with the spaces and quotes around them."""
+    value = value.strip()
+    is_quoted = len(value) > 1 and value[0] == value[-1] and value[0] in "\"'"
+    return value[1:-1] if is_quoted else value
+
+
+Pasted = Annotated[str, BeforeValidator(without_quotes)]
 
 
 class Settings(BaseSettings):
@@ -26,13 +38,13 @@ class Settings(BaseSettings):
 
     # Set by the host, see the README. On a laptop these stay as they are.
     vercel: bool = False  # Vercel sets this by itself.
-    online: bool = False  # Safer cookies, no API page, question limits. On by itself with Turso.
+    online: bool = False  # Safer cookies, no API page, question limits. On by itself at Vercel.
     website_path: Path = BACKEND_DIR.parent / "frontend" / "dist"
-    turso_url: str = Field("", validation_alias=AliasChoices("turso_url", "turso_database_url"))
-    turso_token: str = Field("", validation_alias=AliasChoices("turso_token", "turso_auth_token"))
-    admin_name: str = "Admin"  # The first admin. Made once, when there is no admin yet.
-    admin_email: str = ""
-    admin_password: str = ""
+    turso_url: Pasted = Field("", validation_alias=AliasChoices("turso_url", "turso_database_url"))
+    turso_token: Pasted = Field("", validation_alias=AliasChoices("turso_token", "turso_auth_token"))
+    admin_name: Pasted = "Admin"  # The owner's account, see app/owner.py.
+    admin_email: Pasted = ""
+    admin_password: Pasted = ""
     questions_per_day: int = 30  # For each person. Counted only online.
     questions_per_day_everyone: int = 120
 
@@ -47,14 +59,18 @@ class Settings(BaseSettings):
     ai_rest_minutes: float = 5  # A model that failed is skipped for this long.
     max_sql_attempts: int = 3
 
-    gemini_api_key: str = ""
-    groq_api_key: str = ""
-    pinecone_api_key: str = ""
+    gemini_api_key: Pasted = ""
+    groq_api_key: Pasted = ""
+    pinecone_api_key: Pasted = ""
     pinecone_timeout_seconds: float = 6
 
     @model_validator(mode="after")
     def check_online(self) -> "Settings":
-        self.online = self.online or self.vercel or bool(self.turso_url)
+        """A laptop never touches the online database, even when backend/.env holds its address."""
+        at_host = any(os.environ.get(name) for name in ("TURSO_URL", "TURSO_DATABASE_URL"))
+        self.online = self.online or self.vercel or at_host
+        if not self.online:
+            self.turso_url = self.turso_token = self.admin_email = self.admin_password = ""
         if self.online and not self.turso_url:
             raise ValueError("Add TURSO_URL and TURSO_TOKEN to the settings of the host.")
         return self

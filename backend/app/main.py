@@ -6,7 +6,8 @@ from fastapi import FastAPI
 
 from app.config import settings
 from app.db.app_db import create_tables, open_db
-from app.employees import create_first_admin
+from app.deps import Database
+from app.owner import apply_owner_settings
 from app.routers import (
     access,
     activity,
@@ -26,7 +27,7 @@ from app.website import add_website
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     create_tables()
     with open_db() as db:
-        create_first_admin(db)
+        apply_owner_settings(db)
     yield
 
 
@@ -39,8 +40,10 @@ for module in (auth, access, employees, activity, explorer, dashboard, chat, his
 
 
 @app.get("/api/health")
-def health() -> dict:
-    return {"status": "ok"}
+def health(db: Database) -> dict:
+    """Also shows whether the database answers and an admin can log in."""
+    admin = db.execute("SELECT 1 FROM employees WHERE role = 'admin' AND is_active = 1").fetchone()
+    return {"status": "ok", "has_admin": admin is not None}
 
 
 add_website(app)

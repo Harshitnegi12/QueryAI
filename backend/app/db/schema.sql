@@ -27,6 +27,13 @@ CREATE TABLE IF NOT EXISTS access_requests (
     created_at    TEXT NOT NULL
 );
 
+-- Values of ADMIN_PASSWORD that were already applied, see app/owner.py.
+CREATE TABLE IF NOT EXISTS owner_passwords (
+    id            INTEGER PRIMARY KEY,
+    password_hash TEXT NOT NULL,
+    used_at       TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS sessions (
     id             INTEGER PRIMARY KEY,
     employee_id    INTEGER NOT NULL REFERENCES employees (id),

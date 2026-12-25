@@ -1,16 +1,12 @@
 """Employee data rules, shared by the API and the create_admin script."""
-import logging
 import sqlite3
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field
 
-from app.config import settings
 from app.db.app_db import now
 from app.security import hash_password
-
-logger = logging.getLogger(__name__)
 
 PUBLIC_COLUMNS = (
     "id, employee_code, name, email, phone, department, role, "
@@ -65,27 +61,6 @@ def save_employee(db: sqlite3.Connection, employee: EmployeeDetails, password_ha
     return cursor.lastrowid
 
 
-def create_first_admin(db: sqlite3.Connection) -> None:
-    """Online there is no terminal, so the first admin comes from the host's secret settings."""
-    if not settings.admin_email or not settings.admin_password:
-        return
-    if db.execute("SELECT 1 FROM employees WHERE role = 'admin' LIMIT 1").fetchone():
-        return
-    try:
-        admin = NewEmployee(
-            employee_code=next_employee_code(db),
-            name=settings.admin_name,
-            email=settings.admin_email.strip().lower(),
-            password=settings.admin_password,
-            role="admin",
-        )
-    except ValidationError:
-        # The error itself holds the password, so it must not reach the log.
-        logger.error("No admin made: ADMIN_EMAIL is wrong or ADMIN_PASSWORD has under 8 characters.")
-        return
-    create_employee(db, admin)
-
-
 def next_employee_code(db: sqlite3.Connection) -> str:
     """The next free ID, such as EMP004."""
     codes = {row[0] for row in db.execute("SELECT employee_code FROM employees")}
@@ -93,3 +68,11 @@ def next_employee_code(db: sqlite3.Connection) -> str:
     while f"EMP{number:03}" in codes:
         number += 1
     return f"EMP{number:03}"
+
+
+def end_sessions(db: sqlite3.Connection, employee_id: int) -> None:
+    """Log the employee out on every device."""
+    db.execute(
+        "UPDATE sessions SET logout_at = ? WHERE employee_id = ? AND logout_at IS NULL",
+        (now().isoformat(), employee_id),
+    )

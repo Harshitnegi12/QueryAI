@@ -55,12 +55,57 @@ def test_first_admin_comes_from_the_settings(monkeypatch):
             assert len(client.get("/api/admin/employees").json()) == 1
 
 
+def test_a_new_password_at_the_host_resets_the_owner(monkeypatch):
+    def start(password):
+        """What a new start of the server with this ADMIN_PASSWORD does."""
+        monkeypatch.setattr(settings, "admin_password", password)
+        return TestClient(app)
+
+    def log_in(client, password, email="first@example.com"):
+        return client.post("/api/auth/login", json={"email": email, "password": password})
+
+    monkeypatch.setattr(settings, "admin_email", "First@example.com")
+    with start("first-password") as client:
+        assert log_in(client, "first-password").status_code == 200
+        other = {"employee_code": "E2", "name": "Asha", "email": "asha@example.com", "password": PASSWORD}
+        assert client.post("/api/admin/employees", json=other).status_code == 201
+        old_session = client.cookies
+
+    with start("second-password") as client:
+        client.cookies = old_session
+        for _ in range(settings.max_failed_logins):
+            log_in(client, "wrong-password")
+        assert client.get("/api/auth/me").status_code == 401
+
+    with start("third-password") as client:  # Also ends the lock after wrong attempts.
+        assert log_in(client, "third-password").json()["role"] == "admin"
+        assert len(client.get("/api/admin/employees").json()) == 2
+        assert log_in(client, PASSWORD, "asha@example.com").status_code == 200
+
+    with start("first-password") as client:  # An older version of the site starts again.
+        assert log_in(client, "first-password").status_code == 401
+        assert log_in(client, "third-password").status_code == 200
+
+
+def test_a_password_changed_in_the_app_survives_a_restart(monkeypatch):
+    monkeypatch.setattr(settings, "admin_email", "first@example.com")
+    monkeypatch.setattr(settings, "admin_password", PASSWORD)
+    form = {"email": "first@example.com", "password": PASSWORD}
+    with TestClient(app) as client:
+        client.post("/api/auth/login", json=form)
+        change = {"current_password": PASSWORD, "new_password": "changed-in-app"}
+        assert client.post("/api/auth/password", json=change).status_code == 204
+    with TestClient(app) as client:
+        form["password"] = "changed-in-app"
+        assert client.post("/api/auth/login", json=form).status_code == 200
+
+
 def test_a_short_admin_password_stays_out_of_the_log(monkeypatch, caplog):
     monkeypatch.setattr(settings, "admin_email", "first@example.com")
     monkeypatch.setattr(settings, "admin_password", "short")
     with TestClient(app) as client:
         assert client.get("/api/health").status_code == 200
-    assert "No admin made" in caplog.text
+    assert "Nothing done" in caplog.text
     assert "'short'" not in caplog.text
 
 
@@ -109,6 +154,31 @@ def test_vercel_turns_on_the_online_settings(monkeypatch):
         Settings(_env_file=None)
     monkeypatch.setenv("TURSO_DATABASE_URL", "libsql://test.turso.io")
     assert Settings(_env_file=None).online
+
+
+def test_a_laptop_never_uses_the_online_database(tmp_path, monkeypatch):
+    for name in ("VERCEL", "ONLINE", "TURSO_URL", "TURSO_DATABASE_URL"):
+        monkeypatch.delenv(name, raising=False)
+    file = tmp_path / ".env"
+    file.write_text("TURSO_URL=libsql://live.turso.io\nADMIN_EMAIL=a@example.com\nADMIN_PASSWORD=secret-one\n")
+    laptop = Settings(_env_file=file)
+    assert not (laptop.online or laptop.turso_url or laptop.admin_password)
+
+
+def test_pasted_quotes_are_not_part_of_a_value(monkeypatch):
+    monkeypatch.setenv("TURSO_URL", ' "libsql://test.turso.io" ')
+    monkeypatch.setenv("ADMIN_PASSWORD", '"my-password"')
+    online = Settings(_env_file=None)
+    assert (online.turso_url, online.admin_password) == ("libsql://test.turso.io", "my-password")
+
+
+def test_the_owner_gets_in_after_signing_up_as_an_employee(client, login, monkeypatch):
+    monkeypatch.setattr(settings, "admin_email", "Employee@Example.com")
+    monkeypatch.setattr(settings, "admin_password", "owner-password")
+    with TestClient(app) as again:
+        form = {"email": "employee@example.com", "password": "owner-password"}
+        assert again.post("/api/auth/login", json=form).json()["role"] == "admin"
+    assert login("admin").status_code == 200
 
 
 @pytest.mark.parametrize(

@@ -21,8 +21,8 @@ def app_database(tmp_path, monkeypatch):
     With TEST_TURSO=1 the same tests run on the online database code instead.
     """
     monkeypatch.setattr(settings, "app_db_path", tmp_path / "app.sqlite")
-    monkeypatch.setattr(settings, "turso_url", "")
-    monkeypatch.setattr(settings, "pinecone_api_key", "")
+    for secret in ("turso_url", "admin_email", "admin_password", "pinecone_api_key"):
+        monkeypatch.setattr(settings, secret, "")
     if os.environ.get("TEST_TURSO"):
         use_fake_turso(tmp_path / "app.sqlite", monkeypatch)
 
