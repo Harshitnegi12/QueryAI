@@ -1,0 +1,29 @@
+"""All settings live here. Secrets are read from backend/.env."""
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", extra="ignore")
+
+    chinook_path: Path = BACKEND_DIR / "data" / "chinook.sqlite"
+    app_db_path: Path = BACKEND_DIR / "data" / "app.sqlite"
+
+    session_hours: int = 12
+    idle_minutes: int = 15
+    max_failed_logins: int = 5
+    lockout_minutes: int = 15
+    cookie_secure: bool = False  # Set to true when the app runs on HTTPS.
+
+    query_timeout_seconds: float = 5
+    query_row_limit: int = 1000
+
+    gemini_api_key: str = ""
+    groq_api_key: str = ""
+    pinecone_api_key: str = ""
+
+
+settings = Settings()

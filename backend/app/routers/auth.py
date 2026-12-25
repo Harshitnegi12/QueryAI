@@ -1,0 +1,110 @@
+"""Login, logout and the employee's own profile."""
+from datetime import timedelta
+
+from fastapi import APIRouter, HTTPException, Request, Response
+from pydantic import BaseModel, Field
+
+from app.activity import log_activity
+from app.config import settings
+from app.db.app_db import now, open_db
+from app.deps import SESSION_COOKIE, Database, User
+from app.employees import get_employee
+from app.security import hash_password, hash_token, new_token, verify_password
+
+router = APIRouter(prefix="/api/auth", tags=["auth"])
+
+
+class LoginForm(BaseModel):
+    email: str = Field(max_length=200)
+    password: str = Field(max_length=128)
+
+
+class PasswordForm(BaseModel):
+    current_password: str = Field(max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+@router.post("/login")
+def login(form: LoginForm, request: Request, response: Response) -> dict:
+    email = form.email.strip()
+    ip = request.client.host if request.client else ""
+    browser = request.headers.get("user-agent", "")[:300]
+
+    # Separate connections, so a failed attempt is saved before the error is raised.
+    with open_db() as db:
+        window_start = (now() - timedelta(minutes=settings.lockout_minutes)).isoformat()
+        failures = db.execute(
+            "SELECT COUNT(*) FROM failed_logins WHERE email = ? AND attempted_at > ?",
+            (email, window_start),
+        ).fetchone()[0]
+        employee = db.execute(
+            "SELECT id, password_hash, is_active FROM employees WHERE email = ?", (email,)
+        ).fetchone()
+
+    if failures >= settings.max_failed_logins:
+        raise HTTPException(
+            429, f"Too many wrong attempts. Try again in {settings.lockout_minutes} minutes."
+        )
+
+    password_ok = verify_password(form.password, employee["password_hash"] if employee else None)
+    if not password_ok or not employee["is_active"]:
+        with open_db() as db:
+            db.execute(
+                "INSERT INTO failed_logins (email, attempted_at, ip, browser) VALUES (?, ?, ?, ?)",
+                (email, now().isoformat(), ip, browser),
+            )
+        raise HTTPException(401, "Wrong email or password.")
+
+    token = new_token()
+    with open_db() as db:
+        login_time = now().isoformat()
+        session_id = db.execute(
+            "INSERT INTO sessions (employee_id, token_hash, login_at, last_active_at, ip, browser) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (employee["id"], hash_token(token), login_time, login_time, ip, browser),
+        ).lastrowid
+        log_activity(db, employee["id"], session_id, "login")
+        profile = get_employee(db, employee["id"])
+
+    response.set_cookie(
+        SESSION_COOKIE,
+        token,
+        max_age=settings.session_hours * 3600,
+        httponly=True,
+        samesite="lax",
+        secure=settings.cookie_secure,
+    )
+    return profile
+
+
+@router.post("/logout", status_code=204)
+def logout(db: Database, user: User, response: Response) -> None:
+    log_activity(db, user.id, user.session_id, "logout")
+    db.execute(
+        "UPDATE sessions SET logout_at = ? WHERE id = ?", (now().isoformat(), user.session_id)
+    )
+    response.delete_cookie(SESSION_COOKIE)
+
+
+@router.get("/me")
+def my_profile(db: Database, user: User) -> dict:
+    return get_employee(db, user.id)
+
+
+@router.post("/password", status_code=204)
+def change_password(form: PasswordForm, db: Database, user: User) -> None:
+    row = db.execute("SELECT password_hash FROM employees WHERE id = ?", (user.id,)).fetchone()
+    if not verify_password(form.current_password, row["password_hash"]):
+        raise HTTPException(400, "Your current password is wrong.")
+
+    db.execute(
+        "UPDATE employees SET password_hash = ? WHERE id = ?",
+        (hash_password(form.new_password), user.id),
+    )
+    # Other devices have to log in again with the new password.
+    db.execute(
+        "UPDATE sessions SET logout_at = ? "
+        "WHERE employee_id = ? AND id != ? AND logout_at IS NULL",
+        (now().isoformat(), user.id, user.session_id),
+    )
+    log_activity(db, user.id, user.session_id, "password_change")

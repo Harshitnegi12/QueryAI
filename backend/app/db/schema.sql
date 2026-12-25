@@ -1,0 +1,64 @@
+-- App database: employees, logins, activity and query history.
+-- Business data stays in chinook.sqlite. All times are UTC.
+
+CREATE TABLE IF NOT EXISTS employees (
+    id            INTEGER PRIMARY KEY,
+    employee_code TEXT NOT NULL UNIQUE,
+    name          TEXT NOT NULL,
+    email         TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    phone         TEXT NOT NULL DEFAULT '',
+    department    TEXT NOT NULL DEFAULT '',
+    role          TEXT NOT NULL CHECK (role IN ('admin', 'employee')),
+    joining_date  TEXT,
+    is_active     INTEGER NOT NULL DEFAULT 1,
+    password_hash TEXT NOT NULL,
+    created_at    TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+    id             INTEGER PRIMARY KEY,
+    employee_id    INTEGER NOT NULL REFERENCES employees (id),
+    token_hash     TEXT NOT NULL UNIQUE,
+    login_at       TEXT NOT NULL,
+    last_active_at TEXT NOT NULL,
+    logout_at      TEXT,
+    active_seconds INTEGER NOT NULL DEFAULT 0,
+    ip             TEXT NOT NULL DEFAULT '',
+    browser        TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS failed_logins (
+    id           INTEGER PRIMARY KEY,
+    email        TEXT NOT NULL COLLATE NOCASE,
+    attempted_at TEXT NOT NULL,
+    ip           TEXT NOT NULL DEFAULT '',
+    browser      TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS activities (
+    id          INTEGER PRIMARY KEY,
+    employee_id INTEGER NOT NULL REFERENCES employees (id),
+    session_id  INTEGER REFERENCES sessions (id),
+    type        TEXT NOT NULL,
+    detail      TEXT NOT NULL DEFAULT '',
+    created_at  TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS query_history (
+    id          INTEGER PRIMARY KEY,
+    employee_id INTEGER NOT NULL REFERENCES employees (id),
+    question    TEXT NOT NULL,
+    sql         TEXT NOT NULL DEFAULT '',
+    status      TEXT NOT NULL CHECK (status IN ('success', 'failed')),
+    error       TEXT NOT NULL DEFAULT '',
+    corrections INTEGER NOT NULL DEFAULT 0,
+    row_count   INTEGER NOT NULL DEFAULT 0,
+    duration_ms INTEGER NOT NULL DEFAULT 0,
+    created_at  TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_sessions_employee ON sessions (employee_id, login_at);
+CREATE INDEX IF NOT EXISTS idx_failed_logins_email ON failed_logins (email, attempted_at);
+CREATE INDEX IF NOT EXISTS idx_activities_created ON activities (created_at);
+CREATE INDEX IF NOT EXISTS idx_activities_employee ON activities (employee_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_history_employee ON query_history (employee_id, created_at);

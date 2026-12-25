@@ -1,0 +1,88 @@
+from datetime import timedelta
+
+import pytest
+
+from app.db.app_db import now, open_db
+
+NEW_EMPLOYEE = {
+    "name": "New Person",
+    "email": "new@example.com",
+    "employee_code": "NEW1",
+    "password": "test-password-1",
+}
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/api/admin/employees",
+        "/api/admin/activity",
+        "/api/admin/activity/sessions",
+        "/api/admin/activity/failed-logins",
+        "/api/admin/activity/export",
+    ],
+)
+def test_employee_cannot_open_admin_pages(client, login, path):
+    login("employee")
+    assert client.get(path).status_code == 403
+
+
+def test_employee_cannot_create_accounts(client, login):
+    login("employee")
+    assert client.post("/api/admin/employees", json=NEW_EMPLOYEE).status_code == 403
+
+
+def test_admin_adds_edits_and_deactivates(client, login):
+    login("admin")
+    created = client.post("/api/admin/employees", json=NEW_EMPLOYEE)
+    assert created.status_code == 201
+    assert client.post("/api/admin/employees", json=NEW_EMPLOYEE).status_code == 409
+
+    url = f"/api/admin/employees/{created.json()['id']}"
+    changes = {**NEW_EMPLOYEE, "department": "Sales", "is_active": False}
+    updated = client.put(url, json=changes).json()
+    assert updated["department"] == "Sales"
+    assert updated["is_active"] is False
+
+    credentials = {"email": NEW_EMPLOYEE["email"], "password": NEW_EMPLOYEE["password"]}
+    assert client.post("/api/auth/login", json=credentials).status_code == 401
+
+
+def test_admin_cannot_lock_themselves_out(client, login):
+    admin = login("admin").json()
+    response = client.put(f"/api/admin/employees/{admin['id']}", json={**admin, "role": "employee"})
+    assert response.status_code == 400
+
+
+def test_activity_filters_and_own_record(client, login):
+    employee_id = login("employee").json()["id"]
+    client.post("/api/activity/page", json={"page": "/dashboard"})
+    mine = client.get("/api/activity/me").json()
+    assert [row["type"] for row in mine] == ["page_view", "login"]
+
+    login("admin")
+    today = now().date()
+    query = {"employee_id": employee_id, "type": "page_view", "date_to": str(today)}
+    rows = client.get("/api/admin/activity", params=query).json()
+    assert [row["detail"] for row in rows] == ["/dashboard"]
+
+    tomorrow = {"date_from": str(today + timedelta(days=1))}
+    assert client.get("/api/admin/activity", params=tomorrow).json() == []
+
+
+def test_export_blocks_spreadsheet_formulas(client, login):
+    admin_id = login("admin").json()["id"]
+    with open_db() as db:
+        db.execute("UPDATE employees SET name = '=1+1' WHERE id = ?", (admin_id,))
+    assert "'=1+1" in client.get("/api/admin/activity/export").text
+
+
+@pytest.mark.parametrize(("minutes_away", "expected"), [(10, 600), (20, 0)])
+def test_only_active_time_is_counted(client, login, minutes_away, expected):
+    login("employee")
+    with open_db() as db:
+        earlier = (now() - timedelta(minutes=minutes_away)).isoformat()
+        db.execute("UPDATE sessions SET last_active_at = ?", (earlier,))
+    client.post("/api/activity/heartbeat")
+    seconds = client.get("/api/activity/me/sessions").json()[0]["active_seconds"]
+    assert expected <= seconds <= expected + 5
