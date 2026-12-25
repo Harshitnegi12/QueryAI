@@ -6,14 +6,12 @@ import { usePanel } from '../../stores/panelStore.js'
 import CardTitle from '../CardTitle.jsx'
 import Icon, { categoryIcon } from '../Icon.jsx'
 
-const SHOWN = 5
-
 /** The best products. Clicking one opens its details. */
-export default function TopProducts({ rows, measure }) {
+export default function TopProducts({ rows, measure, shown = 5 }) {
   const { filters } = useHome()
   const { currency, words } = useDataset()
   const open = usePanel((state) => state.open)
-  const top = rows.toSorted((a, b) => valueOf(b, measure) - valueOf(a, measure)).slice(0, SHOWN)
+  const top = rows.toSorted((a, b) => valueOf(b, measure) - valueOf(a, measure)).slice(0, shown)
 
   return (
     <section className="card">

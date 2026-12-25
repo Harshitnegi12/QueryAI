@@ -6,6 +6,7 @@ import { useDataset } from '../stores/datasetStore.js'
 import DesignPart from './DesignPart.jsx'
 import DetailPanel from './DetailPanel.jsx'
 import ErrorCard from './ErrorCard.jsx'
+import QuickSearch from './QuickSearch.jsx'
 import Shell from './Shell.jsx'
 import Skeleton from './Skeleton.jsx'
 import Toast from './Toast.jsx'
@@ -35,6 +36,7 @@ function Workspace({ user }) {
         <Outlet context={{ user }} />
       </DesignPart>
       <DetailPanel />
+      <QuickSearch user={user} />
       <Toast />
     </>
   )

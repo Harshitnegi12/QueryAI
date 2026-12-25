@@ -1,5 +1,4 @@
-import { useState } from 'react'
-import { DEMO_STARTS, findDemoAnswer } from '../../data/demo.js'
+import { useDemo } from '../../hooks/useDemo.js'
 import EditableQuestion from '../chat/EditableQuestion.jsx'
 import Icon from '../Icon.jsx'
 import ResultChart from '../ResultChart.jsx'
@@ -8,21 +7,14 @@ import SqlLines from '../SqlLines.jsx'
 
 /** A question visitors can change, with its chart and SQL side by side. The answers are saved in demo.json. */
 export default function Demo() {
-  const [plan, setPlan] = useState(DEMO_STARTS[0].plan)
-  const [pointed, setPointed] = useState(0)
-  const { editable, sql, chart, summary } = findDemoAnswer(plan)
+  const { plan, setPlan, pointed, setPointed, starts, editable, sql, chart, summary } = useDemo()
 
   return (
     <>
       <div className="demo-question border-b border-line bg-raised p-[clamp(18px,3vw,28px)]">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2>Change any underlined word</h2>
-          <Segments
-            label="Example"
-            options={DEMO_STARTS.map((start) => ({ value: start.plan, name: start.name }))}
-            value={plan}
-            onChange={setPlan}
-          />
+          <Segments label="Example" options={starts} value={plan} onChange={setPlan} />
         </div>
         <EditableQuestion editable={editable} onChange={setPlan} onPoint={setPointed} className="text-[clamp(21px,3vw,30px)] leading-[1.5]" />
       </div>

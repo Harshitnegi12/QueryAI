@@ -1,0 +1,488 @@
+/* Colours for day and night. The names are the same as in styles/themes.css. */
+[data-design='desk'][data-mode='day'] {
+  color-scheme: light;
+  --bg: #f0f4f5;
+  --s1: #ffffff;
+  --s2: #e8eef0;
+  --line: #cfdadd;
+  --ink: #0d1b20;
+  --ink2: #4b5f66;
+  --on: #ffffff;
+  --a1: #0a6972;
+  --a2: #2f5aa8;
+  --a3: #855300;
+  --a4: #2b6e3f;
+  --t1: #d9eff0;
+  --t2: #e2eaf7;
+  --t3: #f8ecd2;
+  --t4: #e0f1e4;
+  --c1: #118d98;
+  --c2: #4673c4;
+  --c3: #c98512;
+  --c4: #4b9a62;
+  --dim: #b9d3d6;
+  --bad: #b3261e;
+  --tb: #fbe5e2;
+  --side: #ffffff;
+  --sink: #26383e;
+  --sh: #f3f8f8;
+  --sa: #d9eff0;
+  --sat: #0a6972;
+  --sea: #bfdde3;
+  --land: #f7f6f0;
+  --border: #8fa3a8;
+  --map-text: #26383e;
+  --halo: #ffffff;
+}
+[data-design='desk'][data-mode='night'] {
+  color-scheme: dark;
+  --bg: #090f12;
+  --s1: #0f181c;
+  --s2: #1a262b;
+  --line: #27373e;
+  --ink: #e6eff1;
+  --ink2: #98adb4;
+  --on: #042023;
+  --a1: #4fd0d3;
+  --a2: #93b7f5;
+  --a3: #e8b659;
+  --a4: #7fd195;
+  --t1: #103338;
+  --t2: #1a2a45;
+  --t3: #382b14;
+  --t4: #17351f;
+  --c1: #25a5ad;
+  --c2: #5584dc;
+  --c3: #cf8f22;
+  --c4: #4ca267;
+  --dim: #234349;
+  --bad: #ff9d94;
+  --tb: #3d1f1c;
+  --side: #0b1316;
+  --sink: #c3d2d6;
+  --sh: #141f24;
+  --sa: #103338;
+  --sat: #8fe5e6;
+  --sea: #0e222a;
+  --land: #243036;
+  --border: #6f858c;
+  --map-text: #dbe7ea;
+  --halo: #0b1316;
+}
+
+/* ---- Shared parts in this design's look ---- */
+[data-design='desk'] body {
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+}
+[data-design='desk'] :is(h1, h2, h3) {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+[data-design='desk'] .tabular-nums {
+  font-family: 'IBM Plex Mono', monospace;
+  letter-spacing: -0.04em;
+}
+[data-design='desk'] :is(.card, .btn, .chip, .field, .segments, .segments > button, .cells, .number-card, .sales-map, .search-dialog, .bar-row, .pick-row, .icon-box, .tag) {
+  border-radius: 3px;
+}
+[data-design='desk'] .card {
+  padding: 14px 16px;
+}
+[data-design='desk'] .card h2 {
+  font-size: 15px;
+}
+[data-design='desk'] .btn-primary {
+  color: var(--on);
+}
+[data-design='desk'] .segments {
+  gap: 0;
+  padding: 0;
+}
+[data-design='desk'] .segments > button {
+  min-height: 42px;
+}
+[data-design='desk'] .segments > button + button {
+  border-left: 1px solid var(--line);
+}
+[data-design='desk'] .bar-row {
+  min-height: 40px;
+}
+[data-design='desk'] .bg-bar {
+  height: 8px;
+  border-radius: 1px;
+}
+[data-design='desk'] .product-icon {
+  display: none;
+}
+[data-design='desk'] .product-bar {
+  height: 3px;
+  border-radius: 0;
+}
+[data-design='desk'] .pick-row {
+  min-height: 44px;
+}
+
+/* ---- Frame ---- */
+[data-design='desk'] .desk-shell {
+  display: grid;
+  grid-template-columns: 82px 250px minmax(0, 1fr);
+  min-height: 100vh;
+}
+[data-design='desk'] :is(.desk-rail, .desk-column) {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow-y: auto;
+  border-right: 1px solid var(--line);
+  scrollbar-width: none;
+}
+[data-design='desk'] .desk-rail {
+  background: var(--side);
+}
+[data-design='desk'] .desk-home {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-height: 62px;
+}
+[data-design='desk'] .desk-link {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 58px;
+  border-left: 3px solid transparent;
+  color: var(--ink2);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+[data-design='desk'] .desk-link:hover {
+  background: var(--s2);
+  color: var(--ink);
+}
+[data-design='desk'] .desk-link.active {
+  border-color: var(--a1);
+  background: var(--t1);
+  color: var(--a1);
+}
+[data-design='desk'] .desk-link .bg-accent {
+  position: absolute;
+  top: 3px;
+  right: 12px;
+}
+[data-design='desk'] .desk-last {
+  margin-top: auto;
+}
+[data-design='desk'] .desk-column {
+  padding: 18px 16px;
+  background: var(--s1);
+}
+[data-design='desk'] .desk-column h3 {
+  margin: 22px 0 2px;
+  color: var(--ink2);
+  font-size: 13px;
+  font-weight: 500;
+}
+[data-design='desk'] .desk-question {
+  flex-direction: column;
+  gap: 8px;
+}
+[data-design='desk'] .desk-question .field {
+  flex: none;
+}
+[data-design='desk'] .desk-idea {
+  flex: none;
+  min-height: 44px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  line-height: 1.35;
+  text-align: left;
+}
+[data-design='desk'] .desk-idea:hover {
+  color: var(--a1);
+}
+[data-design='desk'] .desk-idea small {
+  display: block;
+  color: var(--ink2);
+  font-size: 12.5px;
+}
+[data-design='desk'] .desk-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 0 20px 40px;
+}
+[data-design='desk'] .desk-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 -20px 2px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--s1);
+}
+[data-design='desk'] .desk-narrow-only {
+  display: none;
+}
+
+/* ---- Home ---- */
+[data-design='desk'] .desk-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+}
+[data-design='desk'] .desk-filters > :first-child {
+  flex: 1;
+}
+[data-design='desk'] .desk-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  background: var(--s1);
+}
+[data-design='desk'] .desk-strip > button {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 12px 16px 6px;
+  border-top: 3px solid transparent;
+  text-align: left;
+}
+[data-design='desk'] .desk-strip > button + button {
+  border-left: 1px solid var(--line);
+}
+[data-design='desk'] .desk-strip > button:hover,
+[data-design='desk'] .desk-strip > button[aria-pressed='true'] {
+  background: var(--sh);
+}
+[data-design='desk'] .desk-strip > button[aria-pressed='true'] {
+  border-top-color: var(--a1);
+}
+[data-design='desk'] .desk-strip strong {
+  font: 500 26px/1.35 'IBM Plex Mono', monospace;
+  letter-spacing: -0.05em;
+}
+[data-design='desk'] .desk-insight {
+  padding: 0 14px;
+  border-left: 3px solid var(--c3);
+  font-size: 15px;
+}
+[data-design='desk'] .desk-time {
+  padding-bottom: 0;
+}
+[data-design='desk'] .desk-values {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(56px, 1fr);
+  margin: 8px -16px 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  border-top: 1px solid var(--line);
+}
+[data-design='desk'] .desk-values > button {
+  min-height: 52px;
+  padding: 8px 4px;
+  color: var(--ink2);
+  font-size: 12.5px;
+}
+[data-design='desk'] .desk-values > button + button {
+  border-left: 1px solid var(--line);
+}
+[data-design='desk'] .desk-values strong {
+  display: block;
+  color: var(--ink);
+  font: 500 13px 'IBM Plex Mono', monospace;
+  letter-spacing: -0.05em;
+}
+[data-design='desk'] .desk-values > button:hover {
+  background: var(--s2);
+}
+[data-design='desk'] .desk-values > button[aria-pressed='true'] {
+  background: var(--t1);
+}
+[data-design='desk'] .desk-three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+[data-design='desk'] .desk-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+/* ---- Login and Request access ---- */
+[data-design='desk'] .desk-door {
+  display: grid;
+  grid-template-columns: minmax(380px, 460px) minmax(0, 1fr);
+  min-height: 100vh;
+}
+[data-design='desk'] .desk-form {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  padding: 22px 36px;
+  border-right: 1px solid var(--line);
+  background: var(--s1);
+}
+[data-design='desk'] .desk-sea {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  padding: 36px 0 30px;
+  background: var(--sea);
+  color: var(--map-text);
+}
+[data-design='desk'] .desk-sea .text-quiet {
+  color: inherit;
+}
+[data-design='desk'] .desk-sea .sales-map {
+  border: 0;
+  border-radius: 0;
+}
+
+/* ---- Landing ---- */
+[data-design='desk'] .desk-land {
+  border-bottom: 1px solid var(--line);
+}
+[data-design='desk'] .desk-land > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--line);
+  background: var(--s1);
+}
+[data-design='desk'] .desk-hero {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  align-items: end;
+  gap: 24px 48px;
+  margin-bottom: 36px;
+}
+[data-design='desk'] .desk-hero h1 {
+  font-size: clamp(32px, 4.2vw, 50px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+[data-design='desk'] .desk-flow {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  border: 1px solid var(--line);
+  background: var(--s1);
+}
+[data-design='desk'] .desk-flow > section {
+  min-width: 0;
+}
+[data-design='desk'] .desk-flow > section + section {
+  border-left: 1px solid var(--line);
+}
+[data-design='desk'] .desk-flow h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14.5px;
+}
+[data-design='desk'] .desk-number {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--a1);
+  color: var(--a1);
+  font: 500 13px 'IBM Plex Mono', monospace;
+}
+
+/* ---- Smaller screens ---- */
+@media (width < 1100px) {
+  [data-design='desk'] .desk-shell {
+    grid-template-columns: 82px minmax(0, 1fr);
+  }
+  [data-design='desk'] .desk-column {
+    display: none;
+  }
+  [data-design='desk'] .desk-narrow-only {
+    display: flex;
+  }
+  [data-design='desk'] .desk-flow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-design='desk'] .desk-flow > section + section {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+}
+@media (width < 760px) {
+  [data-design='desk'] .desk-filters > :first-child {
+    flex: 1 1 100%;
+  }
+  [data-design='desk'] .desk-shell {
+    display: block;
+  }
+  [data-design='desk'] .desk-rail {
+    z-index: 20;
+    flex-direction: row;
+    height: auto;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  [data-design='desk'] .desk-home {
+    min-width: 58px;
+  }
+  [data-design='desk'] .desk-link {
+    width: 74px;
+    border-bottom: 3px solid transparent;
+    border-left: 0;
+  }
+  [data-design='desk'] .desk-link.active {
+    border-color: var(--a1);
+  }
+  [data-design='desk'] .desk-last {
+    margin: 0;
+  }
+  [data-design='desk'] .desk-main {
+    padding: 0 12px 40px;
+  }
+  [data-design='desk'] .desk-header {
+    margin: 0 -12px;
+    padding: 12px;
+  }
+  [data-design='desk'] .desk-strip {
+    grid-template-columns: 1fr 1fr;
+  }
+  [data-design='desk'] .desk-strip > button:nth-child(3) {
+    border-left: 0;
+  }
+  [data-design='desk'] .desk-strip > button:nth-child(n + 3) {
+    box-shadow: 0 -1px 0 var(--line);
+  }
+  [data-design='desk'] :is(.desk-three, .desk-two, .desk-hero, .desk-door) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-design='desk'] .desk-form {
+    padding: 18px 20px;
+  }
+  [data-design='desk'] .desk-sea {
+    display: none;
+  }
+  [data-design='desk'] .desk-land > header {
+    padding: 12px;
+  }
+}

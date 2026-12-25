@@ -11,6 +11,7 @@ import SalesData from '../components/home/SalesData.jsx'
 import TimeCard from '../components/home/TimeCard.jsx'
 import TopProducts from '../components/home/TopProducts.jsx'
 import Icon from '../components/Icon.jsx'
+import { greeting } from '../data/format.js'
 import { useAskInChat } from '../hooks/useAskInChat.js'
 import { useGetStarted } from '../hooks/useGetStarted.js'
 import { useDataset } from '../stores/datasetStore.js'
@@ -35,7 +36,7 @@ function AskBox() {
   const ask = useAskInChat()
   return (
     <section className="card pb-2.5">
-      <h2 className="mb-3 text-[17px]">{greeting()}, {user.name.split(' ')[0]}. What would you like to know?</h2>
+      <h2 className="mb-3 text-[17px]">{greeting(user)}. What would you like to know?</h2>
       <QuestionBox onAsk={ask} />
       <div className="mt-2 flex flex-wrap items-center gap-x-[22px]">
         <span className="text-quiet">Try</span>
@@ -68,12 +69,6 @@ function GetStarted() {
       <button type="button" className="btn-link ml-auto" onClick={hide}>Hide</button>
     </section>
   )
-}
-
-function greeting() {
-  const hour = new Date().getHours()
-  if (hour < 12) return 'Good morning'
-  return hour < 17 ? 'Good afternoon' : 'Good evening'
 }
 
 function SalesCards({ data }) {

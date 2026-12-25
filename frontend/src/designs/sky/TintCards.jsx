@@ -1,16 +1,11 @@
 import Icon from '../../components/Icon.jsx'
 import { Change, MEASURE_FORMATS } from '../../components/home/NumberCards.jsx'
 import CountUp from '../../components/motion/CountUp.jsx'
-import { measureFormat, measureName, valueOf } from '../../data/sales.js'
+import { measureFormat, measureName, SALES_CARDS, valueOf } from '../../data/sales.js'
 import { useDataset } from '../../stores/datasetStore.js'
 import { useHome } from '../../stores/homeStore.js'
 
-const CARDS = [
-  { measure: 'revenue', icon: 'label', tint: 'blue' },
-  { measure: 'orders', icon: 'report', tint: 'violet' },
-  { measure: 'customers', icon: 'people', tint: 'green' },
-  { measure: 'units', icon: 'music', tint: 'orange' },
-]
+const TINTS = ['blue', 'violet', 'green', 'orange']
 const BARS_SHOWN = 8
 
 /** Four totals in four colours. Clicking one shows it in the charts below. */
@@ -19,8 +14,8 @@ export default function TintCards({ data }) {
   const { currency, words } = useDataset()
   return (
     <div className="sky-cards">
-      {CARDS.map(({ measure, icon, tint }) => (
-        <button key={measure} type="button" className={`sky-card sky-${tint}`} aria-pressed={measure === chosen} onClick={() => setMeasure(measure)}>
+      {SALES_CARDS.map(({ measure, icon }, index) => (
+        <button key={measure} type="button" className={`sky-card sky-${TINTS[index]}`} aria-pressed={measure === chosen} onClick={() => setMeasure(measure)}>
           <span className="flex items-center gap-2.5 leading-tight font-medium">
             <span className="sky-icon"><Icon name={icon} /></span>
             {measureName(measure, words)}

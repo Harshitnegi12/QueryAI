@@ -8,6 +8,7 @@ import LogoutButton from '../../components/LogoutButton.jsx'
 import MenuLinks from '../../components/MenuLinks.jsx'
 import ModeButton from '../../components/ModeButton.jsx'
 import { initials } from '../../data/format.js'
+import { useSearch } from '../../stores/searchStore.js'
 import HelpAndMode, { useIsHelpOpen } from './HelpAndMode.jsx'
 import SkyLogo from './SkyLogo.jsx'
 import Waves from './Waves.jsx'
@@ -53,6 +54,7 @@ function Menu({ user }) {
 }
 
 function Header({ user, page }) {
+  const openSearch = useSearch((state) => state.open)
   return (
     <header className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0">
@@ -62,6 +64,7 @@ function Header({ user, page }) {
       <div className="flex flex-wrap items-center gap-3">
         {/* On a wide screen Home shows this box in its right column. */}
         <HelpAndMode className={page.path === '/dashboard' ? 'sky-narrow-only' : ''} />
+        <button type="button" className="sky-round" aria-label="Quick search" title="Quick search, Ctrl K" onClick={openSearch}><Icon name="search" /></button>
         {user.role === 'admin' && <Bell />}
         <Link to="/profile" className="sky-round sky-me" aria-label={`Your profile, ${user.name}`}>{initials(user.name)}</Link>
       </div>

@@ -1,4 +1,4 @@
-/** Every page behind the login: menu name, heading text, icon and help tips. */
+/** Every page behind the login: menu name, short name, heading text, icon and help tips. */
 export const MENU = [
   {
     title: 'Start',
@@ -6,6 +6,7 @@ export const MENU = [
       {
         path: '/dashboard',
         name: 'Home',
+        short: 'Home',
         about: 'Ask a question, or see how sales are going',
         icon: 'home',
         help: [
@@ -17,6 +18,7 @@ export const MENU = [
       {
         path: '/chat',
         name: 'Ask a question',
+        short: 'Ask',
         about: 'Type it the way you would say it',
         icon: 'chat',
         help: [
@@ -33,6 +35,7 @@ export const MENU = [
       {
         path: '/studio',
         name: 'Make a chart',
+        short: 'Charts',
         about: 'Pick what to compare and how it should look',
         icon: 'chart',
         help: [
@@ -44,6 +47,7 @@ export const MENU = [
       {
         path: '/explorer',
         name: 'Browse data',
+        short: 'Data',
         about: 'Tap a table to see what is inside',
         icon: 'database',
         help: [
@@ -55,6 +59,7 @@ export const MENU = [
       {
         path: '/maps',
         name: 'Sales map',
+        short: 'Map',
         about: 'See where sales come from, month by month',
         icon: 'pin',
         help: [
@@ -71,6 +76,7 @@ export const MENU = [
       {
         path: '/reports',
         name: 'Reports',
+        short: 'Reports',
         about: 'Turn an answer into a file you can share',
         icon: 'report',
         help: [
@@ -82,6 +88,7 @@ export const MENU = [
       {
         path: '/history',
         name: 'My history',
+        short: 'History',
         about: 'Every question you have asked',
         icon: 'history',
         help: [
@@ -99,6 +106,7 @@ export const MENU = [
       {
         path: '/admin/employees',
         name: 'Employees',
+        short: 'Team',
         about: 'Create accounts and switch them on or off',
         icon: 'people',
         help: [
@@ -111,6 +119,7 @@ export const MENU = [
       {
         path: '/admin/activity',
         name: 'Activity log',
+        short: 'Activity',
         about: 'Who did what, and when',
         icon: 'activity',
         help: [
@@ -135,3 +144,8 @@ export const PROFILE_PAGE = {
 }
 
 export const ALL_PAGES = [...MENU.flatMap((group) => group.pages), PROFILE_PAGE]
+
+/** The menu groups this person may open. */
+export const menuFor = (user) => MENU.filter((group) => !group.adminOnly || user.role === 'admin')
+/** The same pages in one list, without the groups. */
+export const pagesFor = (user) => menuFor(user).flatMap((group) => group.pages)

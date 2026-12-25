@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearch } from '../stores/searchStore.js'
 import HelpTips from './HelpTips.jsx'
 import Icon from './Icon.jsx'
 import ModeButton from './ModeButton.jsx'
@@ -19,6 +20,7 @@ export default function Shell({ user, page, pageKey, children }) {
 
 function PageHeader({ page }) {
   const [helpOpen, setHelpOpen] = useState(false)
+  const openSearch = useSearch((state) => state.open)
   return (
     <>
       <header className="flex flex-wrap items-center justify-between gap-3">
@@ -27,6 +29,7 @@ function PageHeader({ page }) {
           <p className="mt-0.5 text-quiet">{page.about}</p>
         </div>
         <div className="flex flex-wrap gap-3">
+          <button type="button" className="btn btn-quiet" title="Ctrl K" onClick={openSearch}><Icon name="search" />Search</button>
           <button type="button" className="btn btn-quiet" aria-expanded={helpOpen} onClick={() => setHelpOpen(!helpOpen)}>
             <Icon name="help" />
             {helpOpen ? 'Close help' : 'Help'}

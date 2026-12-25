@@ -34,7 +34,7 @@ export default function SalesMap({ rows, measure, highest, picked, onPick, isSma
 }
 
 /** What the colours mean, with the amount where each one starts. */
-function MapKey({ name, highest, format }) {
+export function MapKey({ name, highest, format }) {
   return (
     <div className="mt-3">
       <p className="mb-1.5 text-[13px] font-medium">{name}, low to high</p>

@@ -1,4 +1,6 @@
-"""Saves the answers of the landing page demo, so visitors never use the AI or the database.
+"""Saves the answers of the landing demo and the map of the login page.
+
+Visitors then never use the AI or the database.
 
 Run it again after the sample data or the SQL templates change:
     python -m scripts.make_demo
@@ -7,11 +9,12 @@ import json
 from itertools import product
 from pathlib import Path
 
+from app import sales
 from app.datasets import DATASETS
 from app.plans import MAX_ROWS, MEASURE_COLUMNS, Plan, offer_changes, sql_text, write_sql, write_words
 from app.results import describe
 
-OUTPUT = Path(__file__).parents[2] / "frontend" / "src" / "data" / "demo.json"
+OUTPUT = Path(__file__).parents[2] / "frontend" / "src" / "data"
 GROUPS = ("product", "category", "place", "month", "total")
 WORDS = ("group", "measure", "year", "limit")
 
@@ -37,6 +40,20 @@ def make_demo() -> dict:
     return {"changes": changes, "answers": answers}
 
 
+def make_login_map() -> list[dict]:
+    """Revenue of each country in the last year, with its position."""
+    data = DATASETS["chinook"]
+    keep = ("name", "latitude", "longitude", "revenue")
+    rows = sales.places(data.key, sales.Filters(year=data.last_year))
+    return [{key: row[key] for key in keep} for row in rows]
+
+
+def save(name: str, content: object) -> None:
+    path = OUTPUT / name
+    path.write_text(json.dumps(content, separators=(",", ":")) + "\n", encoding="utf-8")
+    print(f"Saved {path} ({path.stat().st_size // 1024} KB)")
+
+
 if __name__ == "__main__":
-    OUTPUT.write_text(json.dumps(make_demo(), separators=(",", ":")) + "\n", encoding="utf-8")
-    print(f"Saved {OUTPUT} ({OUTPUT.stat().st_size // 1024} KB)")
+    save("demo.json", make_demo())
+    save("loginMap.json", make_login_map())

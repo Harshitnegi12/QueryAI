@@ -10,7 +10,7 @@ import Skeleton from '../Skeleton.jsx'
 
 const SalesMap = lazy(() => import('../maps/SalesMap.jsx'))
 
-const CATEGORIES_SHOWN = 8
+const LIST_SHOWN = 8
 const PLACES_SHOWN = 5
 
 /** An average cannot be split into parts, so the lists show revenue then. */
@@ -36,13 +36,23 @@ export function CategoriesCard({ data }) {
   return (
     <section className="card">
       <div className="mb-2.5"><CardTitle icon="music" role={2}>{capitalise(words.category[1])}</CardTitle></div>
-      <PickBars kind="category" rows={data.categories} shown={CATEGORIES_SHOWN} />
+      <PickBars kind="category" rows={data.categories} shown={LIST_SHOWN} />
     </section>
   )
 }
 
-/** The small map with the best places below it. */
-export function PlacesCard({ data }) {
+export function PlacesList({ data }) {
+  const { words } = useDataset()
+  return (
+    <section className="card">
+      <div className="mb-2.5"><CardTitle icon="pin" role={4}>{capitalise(words.place[1])}</CardTitle></div>
+      <PickBars kind="place" rows={data.places} shown={LIST_SHOWN} />
+    </section>
+  )
+}
+
+/** The small map, with the best places below it unless `mapOnly` is set. */
+export function PlacesCard({ data, mapOnly = false }) {
   const { filters, toggle } = useHome()
   const { words } = useDataset()
   const measure = useListMeasure()
@@ -55,7 +65,7 @@ export function PlacesCard({ data }) {
       <Suspense fallback={<Skeleton className="h-[380px]" />}>
         <SalesMap rows={data.places} measure={measure} picked={filters.place} onPick={(name) => toggle('place', name)} isSmall />
       </Suspense>
-      <div className="mt-3"><PickBars kind="place" rows={data.places} shown={PLACES_SHOWN} /></div>
+      {!mapOnly && <div className="mt-3"><PickBars kind="place" rows={data.places} shown={PLACES_SHOWN} /></div>}
     </section>
   )
 }

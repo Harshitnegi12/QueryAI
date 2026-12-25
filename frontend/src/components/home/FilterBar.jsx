@@ -16,7 +16,7 @@ export default function FilterBar() {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="mr-1.5"><CardTitle icon="chart">Sales overview</CardTitle></div>
+        <div className="overview-title mr-1.5"><CardTitle icon="chart">Sales overview</CardTitle></div>
         {picked.map((name) => {
           const text = name === 'month' ? MONTHS[filters.month - 1] : filters[name]
           return (

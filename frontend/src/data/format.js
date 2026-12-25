@@ -86,3 +86,10 @@ export function formatBrowser(userAgent) {
 
 /** 'Asha Rao' becomes 'AR'. */
 export const initials = (name) => name.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase()
+
+/** 'Good morning, Asha' at the right time of day. */
+export function greeting({ name }) {
+  const hour = new Date().getHours()
+  const part = hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening'
+  return `Good ${part}, ${name.split(' ')[0]}`
+}

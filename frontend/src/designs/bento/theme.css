@@ -1,0 +1,662 @@
+/* Colours for day and night. The names are the same as in styles/themes.css, with two more at the end. */
+[data-design='bento'][data-mode='day'] {
+  color-scheme: light;
+  --bg: #e9ebf0;
+  --s1: #ffffff;
+  --s2: #eff1f5;
+  --line: #d9dce5;
+  --ink: #14161f;
+  --ink2: #555a6b;
+  --on: #ffffff;
+  --a1: #bd3311;
+  --a2: #3b4cc0;
+  --a3: #8a5200;
+  --a4: #0b6e5b;
+  --t1: #ffe9e2;
+  --t2: #e7eafb;
+  --t3: #fdf0d6;
+  --t4: #dcf3ed;
+  --c1: #e2491f;
+  --c2: #4a5bd6;
+  --c3: #e0a11b;
+  --c4: #1f9c85;
+  --dim: #c6cad6;
+  --bad: #b3261e;
+  --tb: #fde6e3;
+  --side: #ffffff;
+  --sink: #14161f;
+  --sh: #eff1f5;
+  --sa: #ffe9e2;
+  --sat: #bd3311;
+  --sea: #c3dbe8;
+  --land: #f6f5f1;
+  --border: #98a0b0;
+  --map-text: #3a3f4d;
+  --halo: #ffffff;
+  --dark: #171923;
+  --hot: #d13c17;
+}
+[data-design='bento'][data-mode='night'] {
+  color-scheme: dark;
+  --bg: #0c0d12;
+  --s1: #1a1c25;
+  --s2: #262935;
+  --line: #333746;
+  --ink: #f3f4f8;
+  --ink2: #adb1c2;
+  --on: #23100a;
+  --a1: #ff8f70;
+  --a2: #a5b0ff;
+  --a3: #f0bd62;
+  --a4: #62d2bb;
+  --t1: #46231a;
+  --t2: #262c52;
+  --t3: #3d2f16;
+  --t4: #143a33;
+  --c1: #ee5a30;
+  --c2: #6d7df0;
+  --c3: #d99a22;
+  --c4: #27a58d;
+  --dim: #414659;
+  --bad: #ff9d94;
+  --tb: #40201f;
+  --side: #1a1c25;
+  --sink: #dfe1ea;
+  --sh: #262935;
+  --sa: #46231a;
+  --sat: #ffb39e;
+  --sea: #14232f;
+  --land: #2d303c;
+  --border: #7c8296;
+  --map-text: #e2e4ec;
+  --halo: #14161f;
+  --dark: #2a2d3a;
+  --hot: #d13c17;
+}
+
+/* ---- Shared parts in this design's look ---- */
+[data-design='bento'] body {
+  font-family: 'Figtree Variable', system-ui, sans-serif;
+  font-size: 15px;
+}
+[data-design='bento'] :is(h1, h2, h3) {
+  font-family: 'Bricolage Grotesque Variable', 'Figtree Variable', sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.022em;
+}
+[data-design='bento'] .card {
+  padding: 24px;
+  border-color: transparent;
+  border-radius: 28px;
+}
+[data-design='bento'] .card h2 {
+  font-size: 20px;
+}
+[data-design='bento'] .btn {
+  padding: 0 20px;
+  border-radius: 99px;
+  font-weight: 600;
+}
+[data-design='bento'] .btn.w-11 {
+  padding: 0;
+}
+[data-design='bento'] .btn-primary {
+  background: var(--hot);
+  color: #fff;
+}
+[data-design='bento'] :is(.chip, .segments, .segments > button) {
+  border-radius: 99px;
+}
+[data-design='bento'] .segments {
+  border-color: transparent;
+}
+[data-design='bento'] .card .segments {
+  background: var(--s2);
+}
+[data-design='bento'] :is(.chip, .segments > button)[aria-pressed='true'] {
+  border-color: var(--dark);
+  background: var(--dark);
+  color: #fff;
+}
+[data-design='bento'] .field {
+  border-radius: 14px;
+}
+[data-design='bento'] :is(.cells, .sales-map) {
+  border-radius: 18px;
+}
+[data-design='bento'] :is(.search-dialog, .number-card) {
+  border-radius: 24px;
+}
+[data-design='bento'] .detail-panel {
+  inset: 12px 12px 12px auto;
+  height: calc(100dvh - 24px);
+  border: 0;
+  border-radius: 28px;
+}
+[data-design='bento'] .bento-top,
+[data-design='bento'] .bento-main {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+}
+
+/* ---- Tiles ---- */
+[data-design='bento'] .bento-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+[data-design='bento'] .bento-4 { grid-column: span 4; }
+[data-design='bento'] .bento-5 { grid-column: span 5; }
+[data-design='bento'] .bento-7 { grid-column: span 7; }
+[data-design='bento'] .bento-8 { grid-column: span 8; }
+[data-design='bento'] .bento-12 { grid-column: span 12; }
+[data-design='bento'] :is(.bento-7, .bento-12) > .card:only-child {
+  height: 100%;
+}
+[data-design='bento'] .bento-dark {
+  background: var(--dark);
+  color: #fff;
+}
+[data-design='bento'] .bento-dark p {
+  color: #d9dbe4;
+}
+[data-design='bento'] .bento-hot {
+  background: var(--hot);
+  color: #fff;
+}
+
+/* ---- Frame ---- */
+[data-design='bento'] .bento-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font: 700 21px/1 'Bricolage Grotesque Variable', sans-serif;
+  letter-spacing: -0.02em;
+}
+[data-design='bento'] .bento-top {
+  padding: 14px 24px 0;
+}
+[data-design='bento'] .bento-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+[data-design='bento'] .bento-find {
+  display: flex;
+  flex: 0 1 430px;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: 99px;
+  background: var(--s1);
+  color: var(--ink2);
+}
+[data-design='bento'] .bento-find:hover {
+  color: var(--ink);
+}
+[data-design='bento'] .bento-find kbd {
+  margin-left: auto;
+  font: 500 12.5px 'Figtree Variable', sans-serif;
+}
+[data-design='bento'] .bento-round {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--s1);
+  font-weight: 700;
+}
+[data-design='bento'] .bento-round:hover {
+  background: var(--s2);
+}
+[data-design='bento'] .bento-round.bento-me {
+  background: var(--dark);
+  color: #fff;
+}
+[data-design='bento'] .bento-tabs {
+  display: flex;
+  gap: 4px;
+  width: max-content;
+  max-width: 100%;
+  margin-top: 14px;
+  padding: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-radius: 99px;
+  background: var(--dark);
+}
+[data-design='bento'] .bento-tab {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: 99px;
+  color: #d9dbe4;
+  font-weight: 600;
+}
+[data-design='bento'] .bento-tab:hover {
+  background: #2c2f3d;
+  color: #fff;
+}
+[data-design='bento'] .bento-tab.active {
+  background: var(--hot);
+  color: #fff;
+}
+[data-design='bento'] .bento-tab .bg-accent {
+  margin-left: 0;
+  background: #fff;
+  color: #14161f;
+}
+[data-design='bento'] :is(.bento-bottom, .bento-phone-only) {
+  display: none;
+}
+[data-design='bento'] .bento-main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px 24px 48px;
+}
+
+/* ---- Home ---- */
+[data-design='bento'] .overview-title h2 {
+  font-size: 26px;
+}
+[data-design='bento'] .bento-ask {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 22px;
+  padding: 30px;
+}
+[data-design='bento'] .bento-ask h1 {
+  margin-top: 4px;
+  font-size: clamp(29px, 3.2vw, 42px);
+}
+[data-design='bento'] .bento-ask form {
+  padding: 6px;
+  border-radius: 99px;
+  background: #fff;
+}
+[data-design='bento'] .bento-ask .field {
+  border: 0;
+  background: none;
+  color: #14161f;
+}
+[data-design='bento'] .bento-ask .field::placeholder {
+  color: #555a6b;
+}
+[data-design='bento'] .bento-ask form ul {
+  color: var(--ink);
+}
+[data-design='bento'] .bento-idea {
+  min-height: 44px;
+  padding: 4px 16px;
+  border: 1.5px solid #44485a;
+  border-radius: 22px;
+  font-weight: 500;
+  text-align: left;
+}
+[data-design='bento'] .bento-idea:hover,
+[data-design='bento'] .bento-ghost:hover {
+  background: #2c2f3d;
+}
+[data-design='bento'] .bento-numbers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  height: 100%;
+}
+[data-design='bento'] .bento-numbers-box {
+  min-height: 300px;
+}
+[data-design='bento'] .bento-number {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 20px 22px;
+  border-radius: 28px;
+  background: var(--s1);
+  text-align: left;
+  transition: transform 0.2s;
+}
+[data-design='bento'] .bento-number:hover {
+  transform: translateY(-3px);
+}
+[data-design='bento'] .bento-number > strong {
+  font: 700 clamp(27px, 2.7vw, 36px) / 1 'Bricolage Grotesque Variable', sans-serif;
+  letter-spacing: -0.03em;
+}
+[data-design='bento'] .bento-number[aria-pressed='true'] {
+  background: var(--hot);
+}
+[data-design='bento'] .bento-number[aria-pressed='true'],
+[data-design='bento'] .bento-number[aria-pressed='true'] :is(.text-quiet, .text-accent, .text-bad) {
+  color: #fff;
+}
+[data-design='bento'] .bento-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px dashed var(--ink2);
+  border-radius: 99px;
+  font-weight: 500;
+}
+[data-design='bento'] .bento-step:hover {
+  border-color: var(--a1);
+  border-style: solid;
+}
+[data-design='bento'] .bento-columns {
+  display: flex;
+  flex: 1 0 268px;
+  gap: 8px;
+  margin-top: 14px;
+}
+[data-design='bento'] .bento-columns > button {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: var(--ink2);
+  font-size: 13.5px;
+}
+[data-design='bento'] .bento-columns em {
+  visibility: hidden;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-style: normal;
+  font-weight: 600;
+}
+[data-design='bento'] .bento-columns :is(button:hover, button:focus-visible, .is-strong) em {
+  visibility: visible;
+}
+[data-design='bento'] .bento-pair {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  gap: 3px;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--s2);
+}
+[data-design='bento'] .bento-pair > span {
+  flex: 1;
+  border-radius: 12px;
+  background: var(--dim);
+}
+[data-design='bento'] .bento-pair > .bento-old {
+  flex: 0.45;
+  background: var(--ink2);
+  opacity: 0.25;
+}
+[data-design='bento'] .is-strong .bento-pair > span:last-child {
+  background: var(--c1);
+}
+[data-design='bento'] .bento-columns > button:hover .bento-pair {
+  box-shadow: 0 0 0 2px var(--ink2);
+}
+[data-design='bento'] .bento-legend {
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+}
+[data-design='bento'] .bento-podium {
+  display: flex;
+  flex: 1 0 250px;
+  gap: 10px;
+}
+[data-design='bento'] .bento-podium > * {
+  display: grid;
+  flex: 1;
+  grid-template-rows: 22px minmax(0, 1fr) 38px;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13.5px;
+  line-height: 1.25;
+  text-align: center;
+}
+[data-design='bento'] .bento-podium-bar {
+  display: flex;
+  align-items: flex-end;
+}
+[data-design='bento'] .bento-podium-bar > span {
+  width: 100%;
+  border-radius: 14px;
+  background: var(--dim);
+}
+[data-design='bento'] .bento-dark .bento-podium-bar > span {
+  background: #4b5066;
+}
+[data-design='bento'] .bento-podium > :first-child .bento-podium-bar > span {
+  background: var(--hot);
+}
+[data-design='bento'] .bento-podium > button:hover .bento-podium-bar > span {
+  opacity: 0.85;
+}
+[data-design='bento'] .bento-fact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  border-top: 1px solid #3d4152;
+  text-align: left;
+}
+[data-design='bento'] .bento-fact:hover {
+  color: #ffb39e;
+}
+
+/* ---- Login and Request access ---- */
+[data-design='bento'] .bento-door {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 1240px;
+  min-height: 94vh;
+  margin: 0 auto;
+  padding: 14px 28px 24px;
+}
+[data-design='bento'] .bento-form {
+  display: flex;
+  padding: 26px 36px;
+}
+[data-design='bento'] .bento-side {
+  display: grid;
+  grid-template: 1fr auto / 1fr 1fr;
+  gap: 16px;
+}
+[data-design='bento'] .bento-side > .card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+[data-design='bento'] .bento-side > .bento-dark {
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 28px 32px;
+}
+[data-design='bento'] .bento-side > .bento-dark h2 {
+  font-size: clamp(28px, 3vw, 38px);
+}
+[data-design='bento'] .bento-side > .card > strong {
+  font-size: 17px;
+}
+
+/* ---- Landing ---- */
+[data-design='bento'] .bento-land {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 16px 24px 0;
+}
+[data-design='bento'] .bento-hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+  padding: clamp(26px, 4vw, 56px);
+}
+[data-design='bento'] .bento-hero h1 {
+  font-size: clamp(34px, 4.4vw, 56px);
+  line-height: 1.04;
+}
+[data-design='bento'] .bento-hero p {
+  max-width: 42ch;
+  font-size: 18px;
+}
+[data-design='bento'] .bento-ghost {
+  border: 1.5px solid #5a5f73;
+}
+[data-design='bento'] .bento-demo {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* ---- Smaller screens ---- */
+@media (width < 1180px) {
+  [data-design='bento'] .bento-tab {
+    padding: 0 13px;
+  }
+  [data-design='bento'] .bento-find kbd {
+    display: none;
+  }
+  [data-design='bento'] .bento-ask,
+  [data-design='bento'] .bento-numbers-box {
+    grid-column: span 12;
+  }
+  [data-design='bento'] .bento-numbers-box {
+    min-height: 0;
+  }
+  [data-design='bento'] .bento-numbers {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  [data-design='bento'] .bento-number {
+    padding: 16px;
+    border-radius: 22px;
+  }
+  [data-design='bento'] .bento-main .bento-8 {
+    grid-column: span 7;
+  }
+  [data-design='bento'] .bento-main .bento-4 {
+    grid-column: span 5;
+  }
+}
+@media (width < 1000px) {
+  [data-design='bento'] .bento-main :is(.bento-4, .bento-5, .bento-7, .bento-8) {
+    grid-column: span 12;
+  }
+}
+@media (width < 768px) {
+  [data-design='bento'] :is(.bento-4, .bento-5, .bento-7, .bento-8) {
+    grid-column: span 12;
+  }
+  [data-design='bento'] .card:not(.bento-demo) {
+    padding: 18px;
+    border-radius: 22px;
+  }
+  [data-design='bento'] .bento-top {
+    padding: 10px 14px 0;
+  }
+  [data-design='bento'] .bento-top-row {
+    gap: 8px;
+  }
+  [data-design='bento'] .bento-find {
+    flex: none;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    margin-left: auto;
+    padding: 0;
+  }
+  [data-design='bento'] .bento-find span {
+    display: none;
+  }
+  [data-design='bento'] .bento-main {
+    gap: 14px;
+    padding: 14px 14px 104px;
+  }
+  [data-design='bento'] .bento-tabs {
+    display: none;
+  }
+  [data-design='bento'] .bento-tabs[data-open='true'] {
+    position: fixed;
+    right: 12px;
+    bottom: 88px;
+    left: 12px;
+    z-index: 21;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: auto;
+    border-radius: 24px;
+    box-shadow: 0 18px 50px rgb(0 0 0 / 0.35);
+  }
+  [data-design='bento'] .bento-wide-only {
+    display: none;
+  }
+  [data-design='bento'] .bento-tab.bento-phone-only {
+    display: flex;
+  }
+  [data-design='bento'] .bento-bottom {
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    z-index: 21;
+    display: flex;
+    padding: 6px;
+    border-radius: 24px;
+    background: var(--dark);
+    box-shadow: 0 12px 34px rgb(0 0 0 / 0.3);
+  }
+  [data-design='bento'] .bento-bottom .bento-tab {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-height: 54px;
+    padding: 0;
+    border-radius: 19px;
+    font-size: 12.5px;
+  }
+  [data-design='bento'] .bento-numbers {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  [data-design='bento'] .bento-columns {
+    flex-basis: 230px;
+    gap: 4px;
+  }
+  [data-design='bento'] .bento-columns em {
+    display: none;
+  }
+  [data-design='bento'] .bento-pair,
+  [data-design='bento'] .bento-pair > span {
+    border-radius: 8px;
+  }
+  [data-design='bento'] .bento-side {
+    display: none;
+  }
+  [data-design='bento'] .bento-door {
+    padding: 14px;
+  }
+  [data-design='bento'] .bento-land {
+    padding: 12px 14px 0;
+  }
+}

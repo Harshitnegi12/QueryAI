@@ -4,6 +4,14 @@ export const MEASURES = ['revenue', 'orders', 'units', 'average']
 /** Measures that can be added up, so they can be split by product or city. */
 export const TOTAL_MEASURES = ['revenue', 'orders', 'units']
 
+/** The four totals of the designs that count customers, with their icons. */
+export const SALES_CARDS = [
+  { measure: 'revenue', icon: 'label' },
+  { measure: 'orders', icon: 'report' },
+  { measure: 'customers', icon: 'people' },
+  { measure: 'units', icon: 'music' },
+]
+
 const PERCENT = 100
 
 export function valueOf(row, measure) {

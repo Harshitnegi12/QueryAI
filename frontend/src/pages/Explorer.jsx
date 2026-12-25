@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { useTable, useTables } from '../api/data.js'
 import DataTable from '../components/DataTable.jsx'
 import ErrorCard from '../components/ErrorCard.jsx'
@@ -11,10 +12,14 @@ import { useDataset } from '../stores/datasetStore.js'
 export default function Explorer() {
   const { data: tables, error, isPending, refetch } = useTables()
   const { firstTable } = useDataset()
-  const [selected, setSelected] = useState(firstTable)
+  const [params, setParams] = useSearchParams()
+  const setSelected = (table) => setParams({ table }, { replace: true })
 
   if (isPending) return <Skeleton className="h-[480px]" />
   if (error) return <ErrorCard error={error} onRetry={refetch} />
+
+  const asked = params.get('table')
+  const selected = tables.some((table) => table.name === asked) ? asked : firstTable
 
   // Every link between two different tables, as [from, to].
   const links = tables.flatMap((table) =>

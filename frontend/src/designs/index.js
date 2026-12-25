@@ -10,5 +10,7 @@
  */
 export const DESIGNS = [
   { id: 'classic', name: 'Design 1', about: 'Clean green', hasColours: true, load: async () => ({ default: {} }) },
+  { id: 'bento', name: 'Design 2', about: 'Tiles, with tabs on top', load: () => import('./bento/index.js') },
   { id: 'sky', name: 'Design 3', about: 'Sky blue, from the picture', load: () => import('./sky/index.js') },
+  { id: 'desk', name: 'Design 4', about: 'Everything in view', load: () => import('./desk/index.js') },
 ]

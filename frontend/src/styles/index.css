@@ -200,6 +200,10 @@
     @apply hidden;
   }
 
+  .overview-title h2 {
+    @apply text-[17px];
+  }
+
   /* A total that can be chosen, with a small line inside. */
   .number-card {
     @apply flex min-w-0 flex-col gap-0.5 rounded-[10px] border border-line bg-card px-[18px] py-4 text-left transition hover:border-quiet max-sm:px-3.5 max-sm:py-3;
@@ -230,6 +234,14 @@
     animation: slide-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .detail-panel::backdrop {
+    background: rgb(8 14 11 / 0.42);
+  }
+
+  .search-dialog {
+    @apply mx-auto mt-[12dvh] mb-0 w-[min(620px,calc(100vw-24px))] rounded-xl border border-line bg-card p-0 text-ink shadow-panel;
+    animation: page-in 0.15s ease-out;
+  }
+  .search-dialog::backdrop {
     background: rgb(8 14 11 / 0.42);
   }
 
