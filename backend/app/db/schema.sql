@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS employees (
     joining_date  TEXT,
     is_active     INTEGER NOT NULL DEFAULT 1,
     password_hash TEXT NOT NULL,
+    tour_seen     INTEGER NOT NULL DEFAULT 0, -- 1 after the first-visit tour
     created_at    TEXT NOT NULL
 );
 
@@ -68,6 +69,7 @@ CREATE TABLE IF NOT EXISTS query_history (
     is_follow_up INTEGER NOT NULL DEFAULT 0,
     row_count   INTEGER NOT NULL DEFAULT 0,
     duration_ms INTEGER NOT NULL DEFAULT 0,
+    starred     INTEGER NOT NULL DEFAULT 0,
     created_at  TEXT NOT NULL
 );
 

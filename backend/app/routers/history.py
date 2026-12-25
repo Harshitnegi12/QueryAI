@@ -3,6 +3,7 @@ import sqlite3
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Query
+from pydantic import BaseModel
 
 from app.datasets import DATASETS, ChosenData
 from app.deps import CurrentUser, Database, User
@@ -15,7 +16,12 @@ FILTERS = {
     "right_first_time": "h.status = 'success' AND h.corrections = 0",
     "corrected": "h.status = 'success' AND h.corrections > 0",
     "not_answered": "h.status = 'failed'",
+    "starred": "h.starred = 1",
 }
+
+
+class Star(BaseModel):
+    starred: bool
 
 
 @router.get("")
@@ -24,7 +30,7 @@ def list_history(
     user: User,
     data: ChosenData,
     search: Annotated[str, Query(max_length=100)] = "",
-    result: Literal["all", "right_first_time", "corrected", "not_answered"] = "all",
+    result: Literal["all", "right_first_time", "corrected", "not_answered", "starred"] = "all",
     everyone: bool = False,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
@@ -33,7 +39,7 @@ def list_history(
         raise HTTPException(403, "Only an admin can see everyone's history.")
     rows = db.execute(
         "SELECT h.id, e.name AS employee_name, h.dataset, h.question, h.title, h.sql, h.status, h.error, "
-        "h.corrections, h.row_count, h.duration_ms, h.created_at "
+        "h.corrections, h.row_count, h.duration_ms, h.starred, h.created_at "
         "FROM query_history h JOIN employees e ON e.id = h.employee_id "
         f"WHERE {FILTERS[result]} AND h.dataset = ? AND (? OR h.employee_id = ?) "
         "AND INSTR(LOWER(h.question), LOWER(?)) > 0 ORDER BY h.id DESC LIMIT ? OFFSET ?",
@@ -53,6 +59,16 @@ def my_stats(db: Database, user: User, data: ChosenData) -> dict:
         (user.id, data.key),
     ).fetchone()
     return dict(row)
+
+
+@router.put("/{history_id}/star", status_code=204)
+def set_star(history_id: int, star: Star, db: Database, user: User) -> None:
+    changed = db.execute(
+        "UPDATE query_history SET starred = ? WHERE id = ? AND employee_id = ?",
+        (star.starred, history_id, user.id),
+    ).rowcount
+    if not changed:
+        raise HTTPException(404, "This question was not found.")
 
 
 @router.get("/{history_id}")

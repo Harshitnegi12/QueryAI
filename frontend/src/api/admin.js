@@ -52,6 +52,16 @@ export function useResetPassword() {
   })
 }
 
+/** 24 numbers: how much was done in each hour of the day. */
+export function useActivityHours(filters) {
+  return useQuery({
+    queryKey: ['activity', 'hours', filters],
+    queryFn: async () => (await api.get('/admin/activity/hours', { params: filters })).data,
+    placeholderData: keepPreviousData,
+    staleTime: 0,
+  })
+}
+
 /** Failed logins are kept apart, because the person may not be an employee. */
 export function useActivityLog({ type, ...filters }) {
   const isFailedLogins = type === 'failed_login'

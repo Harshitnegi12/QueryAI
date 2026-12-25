@@ -245,6 +245,18 @@
     background: rgb(8 14 11 / 0.42);
   }
 
+  /* The first-visit tour: the page turns dark except for the part inside the ring. */
+  .tour {
+    @apply fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden bg-transparent text-ink backdrop:bg-transparent;
+  }
+  .tour-ring {
+    @apply absolute rounded-xl border-[3px] border-accent;
+    box-shadow: 0 0 0 200vmax rgb(8 14 11 / 0.5);
+  }
+  .tour-card {
+    @apply absolute w-[min(320px,calc(100vw-28px))] animate-page rounded-xl border border-line bg-card p-5 shadow-panel;
+  }
+
   .tag {
     @apply inline-flex items-center rounded-md bg-tint px-2 py-0.5 text-[13px] font-medium whitespace-nowrap text-role;
   }

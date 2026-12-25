@@ -64,7 +64,7 @@ function Header({ user, page }) {
       <div className="flex flex-wrap items-center gap-3">
         {/* On a wide screen Home shows this box in its right column. */}
         <HelpAndMode className={page.path === '/dashboard' ? 'sky-narrow-only' : ''} />
-        <button type="button" className="sky-round" aria-label="Quick search" title="Quick search, Ctrl K" onClick={openSearch}><Icon name="search" /></button>
+        <button type="button" className="sky-round" data-tour="search" aria-label="Quick search" title="Quick search, Ctrl K" onClick={openSearch}><Icon name="search" /></button>
         {user.role === 'admin' && <Bell />}
         <Link to="/profile" className="sky-round sky-me" aria-label={`Your profile, ${user.name}`}>{initials(user.name)}</Link>
       </div>

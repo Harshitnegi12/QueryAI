@@ -51,7 +51,7 @@ export default function Shell({ user, page, pageKey, children }) {
 function SearchField() {
   const open = useSearch((state) => state.open)
   return (
-    <button type="button" className="bento-find" aria-label="Quick search" onClick={open}>
+    <button type="button" className="bento-find" data-tour="search" aria-label="Quick search" onClick={open}>
       <Icon name="search" size={18} />
       <span>Find a page, artist or question</span>
       <kbd>Ctrl K</kbd>

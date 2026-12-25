@@ -29,10 +29,7 @@ Limit = Annotated[int, Query(ge=1, le=500)]
 Offset = Annotated[int, Query(ge=0)]
 
 
-def find_activities(
-    db: sqlite3.Connection, filters: LogFilters, limit: int = -1, offset: int = 0
-) -> list[dict]:
-    """Newest first. A limit of -1 returns every matching row."""
+def _where(filters: LogFilters) -> tuple[str, list]:
     conditions, params = ["1 = 1"], []
     if filters.employee_id is not None:
         conditions.append("a.employee_id = ?")
@@ -46,12 +43,19 @@ def find_activities(
     if filters.date_to:
         conditions.append("date(a.created_at, 'localtime') <= ?")
         params.append(filters.date_to.isoformat())
+    return " AND ".join(conditions), params
 
+
+def find_activities(
+    db: sqlite3.Connection, filters: LogFilters, limit: int = -1, offset: int = 0
+) -> list[dict]:
+    """Newest first. A limit of -1 returns every matching row."""
+    where, params = _where(filters)
     rows = db.execute(
         "SELECT a.id, a.employee_id, e.name AS employee_name, e.employee_code, "
         "a.type, a.detail, a.created_at "
         "FROM activities a JOIN employees e ON e.id = a.employee_id "
-        f"WHERE {' AND '.join(conditions)} ORDER BY a.id DESC LIMIT ? OFFSET ?",
+        f"WHERE {where} ORDER BY a.id DESC LIMIT ? OFFSET ?",
         (*params, limit, offset),
     )
     return [dict(row) for row in rows]
@@ -105,6 +109,19 @@ def all_activity(
     db: Database, admin: Admin, filters: Filters, limit: Limit = 50, offset: Offset = 0
 ) -> list[dict]:
     return find_activities(db, filters, limit, offset)
+
+
+@router.get("/admin/activity/hours")
+def activity_by_hour(db: Database, admin: Admin, filters: Filters) -> list[int]:
+    """How much was done in each hour of the day, from midnight on."""
+    where, params = _where(filters)
+    rows = db.execute(
+        "SELECT CAST(strftime('%H', a.created_at, 'localtime') AS INTEGER) AS hour, "
+        f"COUNT(*) AS total FROM activities a WHERE {where} GROUP BY hour",
+        params,
+    )
+    totals = {row["hour"]: row["total"] for row in rows}
+    return [totals.get(hour, 0) for hour in range(24)]
 
 
 @router.get("/admin/activity/sessions")

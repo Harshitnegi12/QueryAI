@@ -8,7 +8,7 @@ import CompareButton from './CompareButton.jsx'
 export default function TimeCard({ data, isSoft }) {
   const { title, name, names, rows, best, format, period, previous, picked, pick } = useTimeSeries(data)
   return (
-    <section className="card">
+    <section className="card" data-tour="chart">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div>
           <CardTitle icon="trend">{title}</CardTitle>

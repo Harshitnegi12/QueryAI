@@ -10,6 +10,7 @@ import QuickSearch from './QuickSearch.jsx'
 import Shell from './Shell.jsx'
 import Skeleton from './Skeleton.jsx'
 import Toast from './Toast.jsx'
+import Tour from './Tour.jsx'
 
 /** Checks the login first, then shows the page inside the chosen design. */
 export default function AppLayout() {
@@ -37,6 +38,7 @@ function Workspace({ user }) {
       </DesignPart>
       <DetailPanel />
       <QuickSearch user={user} />
+      <Tour user={user} />
       <Toast />
     </>
   )

@@ -90,7 +90,7 @@ function Header({ page }) {
           <p className="text-quiet">{page.about}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="btn btn-quiet" title="Ctrl K" onClick={openSearch}><Icon name="search" size={18} />Search</button>
+          <button type="button" className="btn btn-quiet" data-tour="search" title="Ctrl K" onClick={openSearch}><Icon name="search" size={18} />Search</button>
           <button type="button" className="btn btn-quiet" aria-expanded={isHelpOpen} onClick={() => setIsHelpOpen(!isHelpOpen)}>{isHelpOpen ? 'Close help' : 'Help'}</button>
           <ModeButton />
         </div>

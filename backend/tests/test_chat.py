@@ -144,6 +144,12 @@ def test_history_is_private(client, login, fake_ai):
     assert len(client.get("/api/history", params={"search": "COUNTRIES"}).json()) == 1
     assert client.get("/api/history", params={"everyone": True}).status_code == 403
 
+    star = f"/api/history/{answer['id']}/star"
+    assert client.get("/api/history", params={"result": "starred"}).json() == []
+    assert client.put(star, json={"starred": True}).status_code == 204
+    assert len(client.get("/api/history", params={"result": "starred"}).json()) == 1
+
     login("admin")
+    assert client.put(star, json={"starred": False}).status_code == 404
     assert client.get("/api/history").json() == []
     assert len(client.get("/api/history", params={"everyone": True}).json()) == 1

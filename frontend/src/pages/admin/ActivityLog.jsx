@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { useActivityLog, useEmployees } from '../../api/admin.js'
+import { useActivityHours, useActivityLog, useEmployees } from '../../api/admin.js'
 import ErrorCard from '../../components/ErrorCard.jsx'
+import HoursChart from '../../components/HoursChart.jsx'
+import NothingFound from '../../components/NothingFound.jsx'
 import Skeleton from '../../components/Skeleton.jsx'
 import { formatBrowser, formatDateTime } from '../../data/format.js'
 import { ALL_PAGES } from '../../data/pages.js'
@@ -27,6 +29,12 @@ export default function ActivityLog() {
   const [day, setDay] = useState('')
   const [employeeId, setEmployeeId] = useState('')
   const [type, setType] = useState('')
+
+  const clear = () => {
+    setDay('')
+    setEmployeeId('')
+    setType('')
+  }
 
   // Empty choices are left out of the request.
   const filters = Object.fromEntries(
@@ -59,16 +67,22 @@ export default function ActivityLog() {
           <a className="btn btn-quiet" href={`/api/admin/activity/export?${new URLSearchParams(filters)}`} download>Export CSV</a>
         )}
       </div>
-      <Log filters={isFailedLogins ? { type } : filters} />
+      {!isFailedLogins && <Hours filters={filters} />}
+      <Log filters={isFailedLogins ? { type } : filters} onClear={clear} />
     </>
   )
 }
 
-function Log({ filters }) {
+function Hours({ filters }) {
+  const { data: hours } = useActivityHours(filters)
+  return hours ? <HoursChart hours={hours} /> : null
+}
+
+function Log({ filters, onClear }) {
   const { data: rows, error, isPending, refetch } = useActivityLog(filters)
   if (isPending) return <Skeleton className="h-80" />
   if (error) return <ErrorCard error={error} onRetry={refetch} />
-  if (!rows.length) return <p className="card text-quiet">Nothing recorded for this choice. Try another day or employee.</p>
+  if (!rows.length) return <NothingFound onClear={onClear}>Nothing recorded for this choice.</NothingFound>
 
   return (
     <div className="card relative overflow-x-auto px-3 py-2">

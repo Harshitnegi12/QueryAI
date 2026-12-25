@@ -5,6 +5,7 @@ import { useAnswer, useHistory } from '../api/history.js'
 import { useDownloadReport } from '../api/reports.js'
 import DataTable from '../components/DataTable.jsx'
 import ErrorCard from '../components/ErrorCard.jsx'
+import Icon from '../components/Icon.jsx'
 import ResultChart from '../components/ResultChart.jsx'
 import Segments from '../components/Segments.jsx'
 import Skeleton from '../components/Skeleton.jsx'
@@ -81,12 +82,32 @@ export default function Reports() {
         <button type="button" className="btn btn-primary" disabled={download.isPending} onClick={() => download.mutate({ id, format, ...parts })}>
           {download.isPending ? 'Making the file' : `Download ${FORMATS.find((item) => item.value === format).name}`}
         </button>
-        <p role="status">
-          {download.isSuccess && 'Saved to your downloads.'}
-          {download.isError && errorMessage(download.error)}
-        </p>
+        <div role="status"><FileStatus download={download} /></div>
       </section>
       <Preview id={id} parts={format === 'pdf' ? parts : { table: true }} />
+    </div>
+  )
+}
+
+/** What happens with the file: being made, ready, or not possible. */
+function FileStatus({ download }) {
+  if (download.isError) return errorMessage(download.error)
+  if (download.isPending) {
+    return (
+      <p className="flex items-center gap-3">
+        <span className="size-6 animate-spin rounded-full border-2 border-accent border-t-transparent" />
+        Running the query and making the file
+      </p>
+    )
+  }
+  if (!download.isSuccess) return null
+  return (
+    <div className="flex animate-page items-center gap-3">
+      <span className="icon-box"><Icon name="check" strokeWidth={2.4} /></span>
+      <div className="min-w-0">
+        <p className="font-semibold">Your file is ready</p>
+        <p className="text-[13px] wrap-anywhere text-quiet">{download.data} is in your downloads.</p>
+      </div>
     </div>
   )
 }

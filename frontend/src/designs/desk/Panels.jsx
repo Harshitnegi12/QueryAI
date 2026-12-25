@@ -42,7 +42,7 @@ export function InsightLine({ data }) {
 export function TimePanel({ data }) {
   const { title, name, names, rows, best, format, period, previous, picked, pick } = useTimeSeries(data)
   return (
-    <section className="card desk-time">
+    <section className="card desk-time" data-tour="chart">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3">
         <h2>{title}</h2>
         <span className="text-[13px] text-quiet">Best {period}: {names[best]}, with {formatValue(rows[best].value, format)}</span>

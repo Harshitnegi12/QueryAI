@@ -21,6 +21,13 @@ def test_login_profile_and_logout(client, login):
     assert client.get("/api/auth/me").status_code == 401
 
 
+def test_tour_is_shown_once(client, login):
+    assert login("employee").json()["tour_seen"] is False
+    client.post("/api/auth/tour-seen")
+    assert client.get("/api/auth/me").json()["tour_seen"] is True
+    assert login("admin").json()["tour_seen"] is False
+
+
 def test_wrong_password_is_recorded_then_locked(client, login):
     for _ in range(settings.max_failed_logins):
         assert login("employee", "wrong").status_code == 401

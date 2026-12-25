@@ -41,7 +41,7 @@ export function MonthsTile({ data }) {
   const highest = Math.max(...rows.map((row) => row.value), ...(previous?.values ?? [])) || 1
   const strong = picked ?? best
   return (
-    <section className="card bento-8 flex flex-col">
+    <section className="card bento-8 flex flex-col" data-tour="chart">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2>{title}</h2>
         <CompareButton data={data} />

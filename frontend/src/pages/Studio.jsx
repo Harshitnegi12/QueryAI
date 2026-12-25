@@ -10,6 +10,7 @@ import { saveChartAsPng } from '../data/download.js'
 import { formatColumn } from '../data/format.js'
 import { useDataset } from '../stores/datasetStore.js'
 import { useTheme } from '../stores/themeStore.js'
+import { useToast } from '../stores/toastStore.js'
 
 const TYPES = [
   { value: 'bar', name: 'Bar' },
@@ -35,17 +36,36 @@ export default function Studio() {
 }
 
 function SalesStudio() {
-  const { chartGroups } = useDataset()
+  const { chartGroups, readyCharts } = useDataset()
+  const [ready, setReady] = useState(null)
   const [group, setGroup] = useState(chartGroups[0])
   const query = useSales(group)
+  const openReady = (chart) => {
+    setReady(chart)
+    setGroup(chart.group)
+  }
+  const openGroup = (value) => {
+    setReady(null)
+    setGroup(value)
+  }
   return (
     <Editor
-      key={group}
+      key={`${group} ${ready?.name}`}
       query={query}
+      start={ready ? { type: ready.type, title: ready.name } : {}}
       source={
-        <Setting name="Compare">
-          <Segments label="Compare" options={chartGroups.map((value) => ({ value, name: formatColumn(value) }))} value={group} onChange={setGroup} />
-        </Setting>
+        <>
+          <Setting name="Ready-made charts">
+            <div className="flex flex-wrap gap-2">
+              {readyCharts.map((chart) => (
+                <button key={chart.name} type="button" className="chip" aria-pressed={chart === ready} onClick={() => openReady(chart)}>{chart.name}</button>
+              ))}
+            </div>
+          </Setting>
+          <Setting name="Compare">
+            <Segments label="Compare" options={chartGroups.map((value) => ({ value, name: formatColumn(value) }))} value={group} onChange={openGroup} />
+          </Setting>
+        </>
       }
     />
   )
@@ -75,12 +95,14 @@ function Setting({ name, children }) {
   )
 }
 
-function Editor({ query, source }) {
+/** `start` holds the first choices: type and title. */
+function Editor({ query, source, start = {} }) {
   const { data, error, isPending, refetch } = query
   const chartBox = useRef(null)
-  const [choice, setChoice] = useState({})
+  const [choice, setChoice] = useState(start)
   const [color, setColor] = useState(COLOURS[0])
   const palette = useTheme((state) => state.palette)
+  const say = useToast((state) => state.say)
   const update = (changes) => setChoice({ ...choice, ...changes })
 
   if (isPending) return <Skeleton className="h-[480px]" />
@@ -104,10 +126,13 @@ function Editor({ query, source }) {
   const measure = columns[y].name
   const allRows = data.rows.map((row) => ({ name: String(row[x] ?? 'Unknown'), value: row[y] ?? 0 }))
   const rows = type === 'bar' ? allRows.slice(0, MAX_POINTS) : allRows
-  const title = `${measure} by ${columns[x].name.toLowerCase()}`
+  const plainTitle = `${measure} by ${columns[x].name.toLowerCase()}`
+  const title = choice.title?.trim() || plainTitle
 
-  const download = () =>
-    saveChartAsPng(chartBox.current.querySelector('svg'), title, `${title.toLowerCase().replaceAll(' ', '-')}.png`)
+  const download = async () => {
+    await saveChartAsPng(chartBox.current.querySelector('svg'), title, `${title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-')}.png`)
+    say('Your chart is in your downloads.')
+  }
 
   return (
     <div className="grid items-start grid-cols-1 gap-[18px] xl:grid-cols-[370px_minmax(0,1fr)]">
@@ -135,6 +160,10 @@ function Editor({ query, source }) {
             </div>
           </Setting>
         )}
+        <label>
+          <span className="label">Chart name</span>
+          <input className="field" maxLength={80} placeholder={plainTitle} value={choice.title ?? ''} onChange={(event) => update({ title: event.target.value })} />
+        </label>
         <button type="button" className="btn btn-primary" onClick={download}>Download PNG</button>
       </section>
       <section className="card">

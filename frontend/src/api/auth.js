@@ -42,6 +42,15 @@ export function useLogout() {
   })
 }
 
+/** Remembers for this account that the tour was shown. */
+export function useFinishTour() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => api.post('/auth/tour-seen'),
+    onMutate: () => queryClient.setQueryData(USER_KEY, (user) => ({ ...user, tour_seen: true })),
+  })
+}
+
 /** Asks the admin for an account. */
 export function useRequestAccess() {
   return useMutation({ mutationFn: (form) => api.post('/access-requests', form) })

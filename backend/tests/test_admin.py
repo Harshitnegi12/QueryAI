@@ -44,6 +44,10 @@ def test_admin_adds_edits_and_deactivates(client, login):
     assert updated["department"] == "Sales"
     assert updated["is_active"] is False
 
+    everyone = {row["email"]: row for row in client.get("/api/admin/employees").json()}
+    assert len(everyone) == 3
+    assert everyone[NEW_EMPLOYEE["email"]]["is_active"] is False
+
     credentials = {"email": NEW_EMPLOYEE["email"], "password": NEW_EMPLOYEE["password"]}
     assert client.post("/api/auth/login", json=credentials).status_code == 401
 
@@ -68,6 +72,10 @@ def test_activity_filters_and_own_record(client, login):
 
     tomorrow = {"date_from": str(today + timedelta(days=1))}
     assert client.get("/api/admin/activity", params=tomorrow).json() == []
+
+    hours = client.get("/api/admin/activity/hours", params=query).json()
+    assert len(hours) == 24
+    assert sum(hours) == 1
 
 
 def test_export_blocks_spreadsheet_formulas(client, login):

@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { useTable, useTables } from '../api/data.js'
+import { useRows, useTable, useTables } from '../api/data.js'
 import DataTable from '../components/DataTable.jsx'
 import ErrorCard from '../components/ErrorCard.jsx'
+import NothingFound from '../components/NothingFound.jsx'
 import Segments from '../components/Segments.jsx'
 import Skeleton from '../components/Skeleton.jsx'
 import { formatCount } from '../data/format.js'
@@ -90,7 +91,7 @@ function TableMap({ tables, links, selected, neighbours, onSelect }) {
 
 const VIEWS = [
   { value: 'columns', name: 'Columns' },
-  { value: 'rows', name: 'Sample rows' },
+  { value: 'rows', name: 'Rows' },
 ]
 
 function TableDetails({ name, neighbours }) {
@@ -110,7 +111,7 @@ function TableDetails({ name, neighbours }) {
         </div>
         <Segments label="Show" options={VIEWS} value={view} onChange={setView} />
       </div>
-      {view === 'columns' ? <Columns table={table} /> : <SampleRows preview={table.preview} />}
+      {view === 'columns' ? <Columns table={table} /> : <Rows name={name} />}
     </section>
   )
 }
@@ -152,7 +153,26 @@ function Columns({ table }) {
   )
 }
 
-function SampleRows({ preview }) {
-  const plain = preview.columns.map(() => 'text')
-  return <DataTable {...preview} formats={plain} />
+/** Rows of the table. The search looks in every column and every row, not only the ones shown. */
+function Rows({ name }) {
+  const [search, setSearch] = useState('')
+  const { data, error, isPending, refetch } = useRows(name, search.trim())
+  if (error) return <ErrorCard error={error} onRetry={refetch} />
+
+  return (
+    <>
+      <input
+        type="search"
+        aria-label={`Search ${name}`}
+        className="field mb-3 max-w-md"
+        placeholder={`Search every row of ${name}`}
+        maxLength={100}
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+      />
+      {isPending && <Skeleton className="h-60" />}
+      {data?.rows.length === 0 && <NothingFound onClear={() => setSearch('')}>No row holds "{search}".</NothingFound>}
+      {data?.rows.length > 0 && <DataTable {...data} formats={data.columns.map(() => 'text')} />}
+    </>
+  )
 }

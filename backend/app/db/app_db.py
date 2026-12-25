@@ -9,6 +9,13 @@ from app.config import settings
 
 SCHEMA = Path(__file__).with_name("schema.sql")
 
+# Columns added after the first version. Older databases get them on start.
+NEW_COLUMNS = [
+    ("query_history", "dataset", "TEXT NOT NULL DEFAULT 'chinook'"),
+    ("query_history", "starred", "INTEGER NOT NULL DEFAULT 0"),
+    ("employees", "tour_seen", "INTEGER NOT NULL DEFAULT 0"),
+]
+
 
 def now() -> datetime:
     return datetime.now(UTC).replace(microsecond=0)
@@ -30,7 +37,6 @@ def open_db() -> Iterator[sqlite3.Connection]:
 def create_tables() -> None:
     with open_db() as db:
         db.executescript(SCHEMA.read_text(encoding="utf-8"))
-        # Databases made before the shop data existed do not have this column yet.
-        columns = [row["name"] for row in db.execute("PRAGMA table_info(query_history)")]
-        if "dataset" not in columns:
-            db.execute("ALTER TABLE query_history ADD COLUMN dataset TEXT NOT NULL DEFAULT 'chinook'")
+        for table, column, kind in NEW_COLUMNS:
+            if column not in [row["name"] for row in db.execute(f"PRAGMA table_info({table})")]:
+                db.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind}")

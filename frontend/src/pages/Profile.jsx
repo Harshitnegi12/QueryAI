@@ -8,6 +8,7 @@ import ErrorCard from '../components/ErrorCard.jsx'
 import Skeleton from '../components/Skeleton.jsx'
 import { formatBrowser, formatDay, formatDuration, formatTime } from '../data/format.js'
 import { DESIGNS } from '../designs/index.js'
+import { useStartTour } from '../hooks/useStartTour.js'
 import { useHasColours } from '../stores/designStore.js'
 import { useTheme } from '../stores/themeStore.js'
 
@@ -112,6 +113,7 @@ const PALETTES = [
 function Appearance() {
   const { palette, setPalette } = useTheme()
   const hasColours = useHasColours()
+  const startTour = useStartTour()
   return (
     <section className="card">
       <h2>Design and colour</h2>
@@ -124,6 +126,7 @@ function Appearance() {
           ))}
         </div>
       )}
+      <button type="button" className="btn-link mt-2" onClick={startTour}>Take the tour of the app again</button>
     </section>
   )
 }

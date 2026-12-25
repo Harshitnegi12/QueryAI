@@ -97,6 +97,12 @@ def my_profile(db: Database, user: User) -> dict:
     return get_employee(db, user.id)
 
 
+@router.post("/tour-seen", status_code=204)
+def finish_tour(db: Database, user: User) -> None:
+    """The first-visit tour does not start by itself again for this employee."""
+    db.execute("UPDATE employees SET tour_seen = 1 WHERE id = ?", (user.id,))
+
+
 @router.post("/password", status_code=204)
 def change_password(form: PasswordForm, db: Database, user: User) -> None:
     row = db.execute("SELECT password_hash FROM employees WHERE id = ?", (user.id,)).fetchone()

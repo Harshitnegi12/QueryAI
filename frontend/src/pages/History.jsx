@@ -1,12 +1,14 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
-import { useHistory, useHistoryStats } from '../api/history.js'
+import { Link } from 'react-router'
+import { useHistory, useHistoryStats, useStar } from '../api/history.js'
 import DonutChart from '../components/DonutChart.jsx'
 import ErrorCard from '../components/ErrorCard.jsx'
+import Icon from '../components/Icon.jsx'
+import NothingFound from '../components/NothingFound.jsx'
 import Segments from '../components/Segments.jsx'
 import Skeleton from '../components/Skeleton.jsx'
 import { formatCount, formatDateTime } from '../data/format.js'
-import { useChat } from '../stores/chatStore.js'
+import { useAskInChat } from '../hooks/useAskInChat.js'
 
 const RESULTS = {
   right_first_time: { name: 'Right first time', role: 'role-1', color: 'var(--c1)' },
@@ -15,6 +17,7 @@ const RESULTS = {
 }
 const FILTERS = [
   { value: 'all', name: 'All' },
+  { value: 'starred', name: 'Starred' },
   ...Object.entries(RESULTS).map(([value, { name }]) => ({ value, name })),
 ]
 
@@ -26,6 +29,10 @@ function resultOf({ status, corrections }) {
 export default function History() {
   const [search, setSearch] = useState('')
   const [result, setResult] = useState('all')
+  const clear = () => {
+    setSearch('')
+    setResult('all')
+  }
 
   return (
     <>
@@ -41,7 +48,7 @@ export default function History() {
         />
         <Segments label="Result" options={FILTERS} value={result} onChange={setResult} />
       </div>
-      <Questions search={search} result={result} />
+      <Questions search={search} result={result} onClear={clear} />
     </>
   )
 }
@@ -96,25 +103,23 @@ function findTopWords(questions) {
   return top.map(([word, count]) => ({ word, size: 16 + Math.round((count / highest) * 18) }))
 }
 
-function Questions({ search, result }) {
+function Questions({ search, result, onClear }) {
   const { data: rows, error, isPending, refetch } = useHistory({ search, result })
-  const ask = useChat((state) => state.ask)
-  const navigate = useNavigate()
+  const askAgain = useAskInChat()
+  const star = useStar()
 
   if (isPending) return <Skeleton className="h-60" />
   if (error) return <ErrorCard error={error} onRetry={refetch} />
   if (!rows.length) {
-    const isFiltered = search || result !== 'all'
+    if (search || result !== 'all') {
+      return <NothingFound onClear={onClear}>{result === 'starred' && !search ? 'You have not starred a question yet.' : 'No question matches.'}</NothingFound>
+    }
     return (
-      <p className="card text-quiet">
-        {isFiltered ? 'No question matches. Clear the search or pick another result.' : 'You have not asked a question yet.'}
-      </p>
+      <div className="card flex flex-col items-center gap-3 py-9 text-center">
+        <p className="text-quiet">You have not asked a question yet.</p>
+        <Link to="/chat" className="btn btn-primary">Ask a question</Link>
+      </div>
     )
-  }
-
-  const askAgain = (question) => {
-    ask(question)
-    navigate('/chat')
   }
 
   return (
@@ -123,6 +128,7 @@ function Questions({ search, result }) {
         <thead>
           <tr>
             {['Question', 'Result', 'Rows', 'When'].map((title) => <th key={title} scope="col">{title}</th>)}
+            <th scope="col"><span className="sr-only">Ask again</span></th>
           </tr>
         </thead>
         <tbody>
@@ -131,13 +137,23 @@ function Questions({ search, result }) {
             return (
               <tr key={row.id}>
                 <td className="min-w-56">
-                  <button type="button" className="min-h-11 text-left font-medium hover:text-accent pointer-fine:min-h-0" title="Ask this again" onClick={() => askAgain(row.question)}>
+                  <div className="flex items-center gap-1 font-medium">
+                    <button
+                      type="button"
+                      className={`-ml-3 grid size-11 shrink-0 place-items-center hover:text-accent ${row.starred ? 'text-accent [&_svg]:fill-current' : 'text-quiet'}`}
+                      aria-label={`Star: ${row.question}`}
+                      aria-pressed={Boolean(row.starred)}
+                      onClick={() => star.mutate({ id: row.id, starred: !row.starred })}
+                    >
+                      <Icon name="star" />
+                    </button>
                     {row.question}
-                  </button>
+                  </div>
                 </td>
                 <td data-label="Result"><span className={`tag ${role}`}>{name}</span></td>
                 <td data-label="Rows" className="tabular-nums">{formatCount(row.row_count)}</td>
                 <td data-label="When" className="whitespace-nowrap text-quiet">{formatDateTime(row.created_at)}</td>
+                <td className="text-right"><button type="button" className="btn-link whitespace-nowrap" onClick={() => askAgain(row.question)}>Ask again</button></td>
               </tr>
             )
           })}

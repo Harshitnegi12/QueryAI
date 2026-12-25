@@ -94,11 +94,14 @@ def test_older_app_database_is_updated(tmp_path, monkeypatch):
     create_tables()
     with open_db() as db:
         db.execute("ALTER TABLE query_history DROP COLUMN dataset")
+        db.execute("ALTER TABLE employees DROP COLUMN tour_seen")
     create_tables()
     create_tables()
     with open_db() as db:
         columns = [row["name"] for row in db.execute("PRAGMA table_info(query_history)")]
+        employee_columns = [row["name"] for row in db.execute("PRAGMA table_info(employees)")]
     assert columns.count("dataset") == 1
+    assert employee_columns.count("tour_seen") == 1
 
 
 @pytest.mark.parametrize(

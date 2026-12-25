@@ -39,8 +39,8 @@ export const MENU = [
         about: 'Pick what to compare and how it should look',
         icon: 'chart',
         help: [
-          'Choose what to compare.',
-          'Choose the number to measure, a chart type and a colour.',
+          'Start from a ready-made chart, or choose what to compare.',
+          'Choose the number to measure, a chart type, a colour and a name.',
           'Download the chart as a PNG picture.',
         ],
       },
@@ -53,7 +53,7 @@ export const MENU = [
         help: [
           'Each box is a table, like a sheet in Excel.',
           'Tap a box. The lines show which tables it links to.',
-          'Open Sample rows to see real data.',
+          'Open Rows to search the real data. Click a column name to sort by it.',
         ],
       },
       {
@@ -94,7 +94,7 @@ export const MENU = [
         help: [
           'Search, or tap one of the words you use most.',
           'Use the buttons to see only corrected or unanswered questions.',
-          'Tap a question to ask it again. Your admin can see this list too.',
+          'Star the questions you need often. Your admin can see this list too.',
         ],
       },
     ],

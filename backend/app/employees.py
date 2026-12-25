@@ -10,7 +10,7 @@ from app.security import hash_password
 
 PUBLIC_COLUMNS = (
     "id, employee_code, name, email, phone, department, role, "
-    "joining_date, is_active, created_at"
+    "joining_date, is_active, tour_seen, created_at"
 )
 EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
 
@@ -41,7 +41,7 @@ def get_employee(db: sqlite3.Connection, employee_id: int) -> dict | None:
     row = db.execute(
         f"SELECT {PUBLIC_COLUMNS} FROM employees WHERE id = ?", (employee_id,)
     ).fetchone()
-    return to_dict(row) if row else None
+    return {**to_dict(row), "tour_seen": bool(row["tour_seen"])} if row else None
 
 
 def create_employee(db: sqlite3.Connection, employee: NewEmployee) -> int:

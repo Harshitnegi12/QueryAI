@@ -72,7 +72,16 @@ def test_explorer(client, login):
 
     track = client.get("/api/explorer/tables/Track").json()
     assert track["row_count"] == 3503
-    assert len(track["preview"]["rows"]) == 50
     assert len(track["stats"]) == len(track["columns"])
 
     assert client.get('/api/explorer/tables/Track" --').status_code == 404
+
+
+def test_explorer_rows(client, login):
+    login("employee")
+    url = "/api/explorer/tables/Artist/rows"
+    assert len(client.get(url).json()["rows"]) == 50
+    found = client.get(url, params={"search": "iron maiden"}).json()
+    assert [row[1] for row in found["rows"]] == ["Iron Maiden"]
+    assert client.get(url, params={"search": "' OR 1=1 --"}).json()["rows"] == []
+    assert client.get('/api/explorer/tables/Artist" --/rows').status_code == 404

@@ -22,6 +22,12 @@ const ALL = {
       { question: 'Which customers spent the most?', hint: 'Bar chart', icon: 'people' },
     ],
     chartGroups: ['country', 'artist', 'genre', 'year'],
+    readyCharts: [
+      { name: 'Top countries', group: 'country', type: 'bar' },
+      { name: 'Top artists', group: 'artist', type: 'bar' },
+      { name: 'Share of each genre', group: 'genre', type: 'pie' },
+      { name: 'Revenue over the years', group: 'year', type: 'line' },
+    ],
     firstTable: 'Track',
     words: {
       order: ['invoice', 'invoices'],
@@ -47,6 +53,11 @@ const ALL = {
       { question: 'Top 5 products by units sold in Mumbai', hint: 'Bar chart', icon: 'basket' },
     ],
     chartGroups: ['category', 'city', 'payment', 'year'],
+    readyCharts: [
+      { name: 'Top cities', group: 'city', type: 'bar' },
+      { name: 'Share of each category', group: 'category', type: 'pie' },
+      { name: 'Revenue over the years', group: 'year', type: 'line' },
+    ],
     firstTable: 'orders',
     words: {
       order: ['order', 'orders'],

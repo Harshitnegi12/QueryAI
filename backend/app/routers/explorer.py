@@ -1,5 +1,7 @@
 """Database Explorer: tables, columns, keys, sample rows and stats."""
-from fastapi import APIRouter, HTTPException
+from typing import Annotated
+
+from fastapi import APIRouter, HTTPException, Query
 
 from app.datasets import ChosenData
 from app.db.business import BusinessDb
@@ -22,17 +24,35 @@ def get_tables(data: ChosenData, user: User) -> list[dict]:
 @router.get("/tables/{table}")
 def get_table(table: str, data: ChosenData, user: User) -> dict:
     db = data.db
-    # Table names cannot be query parameters, so only known names are allowed.
-    if table not in db.list_tables():
-        raise HTTPException(404, "Table not found.")
-
+    _check_name(db, table)
     details = db.describe_table(table)
     return {
         **details,
         "row_count": _count_rows(db, table),
-        "preview": db.run_query(f'SELECT * FROM "{table}"', row_limit=PREVIEW_ROWS),
         "stats": [_column_stats(db, table, column["name"]) for column in details["columns"]],
     }
+
+
+@router.get("/tables/{table}/rows")
+def get_rows(
+    table: str, data: ChosenData, user: User, search: Annotated[str, Query(max_length=100)] = ""
+) -> dict:
+    """The first rows that hold the text in any column."""
+    db = data.db
+    _check_name(db, table)
+    columns = [column["name"] for column in db.describe_table(table)["columns"]]
+    matches = " OR ".join(f'INSTR(LOWER("{name}"), LOWER(?)) > 0' for name in columns)
+    return db.run_query(
+        f'SELECT * FROM "{table}" WHERE {matches}' if search else f'SELECT * FROM "{table}"',
+        (search,) * len(columns) if search else (),
+        row_limit=PREVIEW_ROWS,
+    )
+
+
+def _check_name(db: BusinessDb, table: str) -> None:
+    """Table names cannot be query parameters, so only known names are allowed."""
+    if table not in db.list_tables():
+        raise HTTPException(404, "Table not found.")
 
 
 def _count_rows(db: BusinessDb, table: str) -> int:
