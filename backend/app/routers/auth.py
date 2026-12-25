@@ -10,7 +10,7 @@ from app.config import settings
 from app.db.app_db import now, open_db
 from app.deps import SESSION_COOKIE, ClientIp, Database, User
 from app.employees import get_employee
-from app.security import hash_password, hash_token, new_token, verify_password
+from app.security import NewPassword, hash_password, hash_token, new_token, verify_password
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -27,7 +27,7 @@ class ThemeForm(BaseModel):
 
 class PasswordForm(BaseModel):
     current_password: str = Field(max_length=128)
-    new_password: str = Field(min_length=8, max_length=128)
+    new_password: NewPassword
 
 
 @router.post("/login")
@@ -38,31 +38,41 @@ def login(form: LoginForm, request: Request, response: Response, ip: ClientIp) -
     # Separate connections, so a failed attempt is saved before the error is raised.
     with open_db() as db:
         window_start = (now() - timedelta(minutes=settings.lockout_minutes)).isoformat()
-        for_email, from_ip = db.execute(
-            "SELECT COALESCE(SUM(email = ?), 0), COALESCE(SUM(ip = ?), 0) "
-            "FROM failed_logins WHERE attempted_at > ?",
-            (email, ip, window_start),
-        ).fetchone()
         employee = db.execute(
-            "SELECT id, password_hash, is_active FROM employees WHERE email = ?", (email,)
+            "SELECT id, password_hash, is_active, unlocked_at FROM employees WHERE email = ?",
+            (email,),
         ).fetchone()
         waiting = db.execute(
             "SELECT password_hash FROM access_requests WHERE email = ?", (email,)
         ).fetchone()
+        counts_from = max(window_start, employee["unlocked_at"]) if employee else window_start
+        for_email, from_ip = db.execute(
+            "SELECT COALESCE(SUM(email = ? AND attempted_at > ?), 0), COALESCE(SUM(ip = ?), 0) "
+            "FROM failed_logins WHERE attempted_at > ?",
+            (email, counts_from, ip, window_start),
+        ).fetchone()
 
-    if (
-        for_email >= settings.max_failed_logins
-        or from_ip >= settings.max_failed_logins_per_ip
-    ):
+    if for_email >= settings.max_failed_logins:
+        raise HTTPException(
+            429,
+            f"Too many wrong attempts for this email. Try again in {settings.lockout_minutes} "
+            "minutes, or ask your admin to set a new password.",
+        )
+    if from_ip >= settings.max_failed_logins_per_ip:
         raise HTTPException(
             429, f"Too many wrong attempts. Try again in {settings.lockout_minutes} minutes."
         )
 
     known = employee or waiting
-    password_ok = verify_password(form.password, known["password_hash"] if known else None)
+    stored = known["password_hash"] if known else None
+    password_ok = verify_password(form.password, stored) or (
+        form.password != form.password.strip() and verify_password(form.password.strip(), stored)
+    )
     if password_ok and not employee:
         raise HTTPException(403, "Your request is waiting for your admin to approve it.")
-    if not password_ok or not employee["is_active"]:
+    if password_ok and not employee["is_active"]:
+        raise HTTPException(403, "Your account is switched off. Ask your admin to switch it on.")
+    if not password_ok:
         with open_db() as db:
             db.execute(
                 "INSERT INTO failed_logins (email, attempted_at, ip, browser) VALUES (?, ?, ?, ?)",
@@ -70,7 +80,9 @@ def login(form: LoginForm, request: Request, response: Response, ip: ClientIp) -
             )
         # Only the owner of the server sees the log, the visitor is not told which one it was.
         logger.warning("Login failed: %s", "wrong password" if known else "no account has this email")
-        raise HTTPException(401, "Wrong email or password.")
+        raise HTTPException(
+            401, "Wrong email or password. If you forgot it, your admin can set a new password."
+        )
 
     token = new_token()
     with open_db() as db:

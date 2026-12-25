@@ -20,6 +20,7 @@ NEW_COLUMNS = [
     ("query_history", "starred", "INTEGER NOT NULL DEFAULT 0"),
     ("employees", "tour_seen", "INTEGER NOT NULL DEFAULT 0"),
     ("employees", "theme", "TEXT NOT NULL DEFAULT ''"),
+    ("employees", "unlocked_at", "TEXT NOT NULL DEFAULT ''"),
 ]
 
 

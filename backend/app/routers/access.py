@@ -16,7 +16,7 @@ from app.employees import (
     next_employee_code,
     save_employee,
 )
-from app.security import hash_password
+from app.security import NewPassword, hash_password
 
 router = APIRouter(prefix="/api", tags=["access requests"])
 
@@ -24,7 +24,7 @@ router = APIRouter(prefix="/api", tags=["access requests"])
 class AccessRequest(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     email: str = Field(pattern=EMAIL_PATTERN, max_length=200)
-    password: str = Field(min_length=8, max_length=128)
+    password: NewPassword
 
 
 @router.post("/access-requests", status_code=202)

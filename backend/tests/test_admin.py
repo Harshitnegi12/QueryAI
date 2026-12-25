@@ -2,6 +2,7 @@ from datetime import timedelta
 
 import pytest
 
+from app.config import settings
 from app.db.app_db import india_now, now, open_db
 
 NEW_EMPLOYEE = {
@@ -49,7 +50,9 @@ def test_admin_adds_edits_and_deactivates(client, login):
     assert everyone[NEW_EMPLOYEE["email"]]["is_active"] is False
 
     credentials = {"email": NEW_EMPLOYEE["email"], "password": NEW_EMPLOYEE["password"]}
-    assert client.post("/api/auth/login", json=credentials).status_code == 401
+    refused = client.post("/api/auth/login", json=credentials)
+    assert refused.status_code == 403
+    assert "switched off" in refused.json()["detail"]
 
 
 def test_admin_cannot_lock_themselves_out(client, login):
@@ -94,3 +97,18 @@ def test_only_active_time_is_counted(client, login, minutes_away, expected):
     client.post("/api/activity/heartbeat")
     seconds = client.get("/api/activity/me/sessions").json()[0]["active_seconds"]
     assert expected <= seconds <= expected + 5
+
+
+def test_new_password_lets_a_locked_employee_in(client, login):
+    employee_id = login("employee").json()["id"]
+    for _ in range(settings.max_failed_logins):
+        login("employee", "wrong-password")
+    assert login("employee").status_code == 429
+
+    login("admin")
+    url = f"/api/admin/employees/{employee_id}/password"
+    assert client.post(url, json={"password": " fresh-password "}).status_code == 204
+    # Spaces around a password do not matter, a phone adds them easily.
+    assert login("employee", "fresh-password").status_code == 200
+    assert login("employee", "fresh-password ").status_code == 200
+    assert login("employee").status_code == 401

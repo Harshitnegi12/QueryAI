@@ -112,8 +112,8 @@ export const MENU = [
         help: [
           'Approve or reject people who asked for access.',
           'Add an employee to create their account yourself.',
-          'Tap Active to switch an account off.',
-          'Use Edit to change details or reset a password.',
+          'Use New password when somebody cannot log in.',
+          'Switch off stops an account. Switch on opens it again.',
         ],
       },
       {

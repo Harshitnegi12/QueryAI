@@ -1,9 +1,11 @@
 import { useState } from 'react'
+import { useUser } from '../../api/auth.js'
 import { useEmployees, useSaveEmployee } from '../../api/admin.js'
 import { errorMessage } from '../../api/client.js'
 import AccessRequests from '../../components/AccessRequests.jsx'
 import EmployeeForm from '../../components/EmployeeForm.jsx'
 import ErrorCard from '../../components/ErrorCard.jsx'
+import NewPasswordForm from '../../components/NewPasswordForm.jsx'
 import Skeleton from '../../components/Skeleton.jsx'
 import { formatDateTime, formatDuration } from '../../data/format.js'
 
@@ -13,6 +15,13 @@ export default function Employees() {
   const { data: employees, error, isPending, refetch } = useEmployees()
   const [search, setSearch] = useState('')
   const [editing, setEditing] = useState(null) // NEW_EMPLOYEE, an employee, or null when closed
+  const [locked, setLocked] = useState(null) // The employee who gets a new password.
+
+  const open = (editing, locked) => {
+    setEditing(editing)
+    setLocked(locked)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   if (isPending) return <Skeleton className="h-80" />
   if (error) return <ErrorCard error={error} onRetry={refetch} />
@@ -34,11 +43,12 @@ export default function Employees() {
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
-        <button type="button" className="btn btn-primary" onClick={() => setEditing(NEW_EMPLOYEE)}>Add employee</button>
+        <button type="button" className="btn btn-primary" onClick={() => open(NEW_EMPLOYEE, null)}>Add employee</button>
       </div>
       {editing && <EmployeeForm key={editing.id ?? 'new'} employee={editing} onClose={() => setEditing(null)} />}
+      {locked && <NewPasswordForm key={locked.id} employee={locked} onClose={() => setLocked(null)} />}
       {shown.length ? (
-        <EmployeeTable employees={shown} onEdit={setEditing} />
+        <EmployeeTable employees={shown} onEdit={(employee) => open(employee, null)} onNewPassword={(employee) => open(null, employee)} />
       ) : (
         <p className="card text-quiet">No employee matches. Try another name.</p>
       )}
@@ -46,9 +56,14 @@ export default function Employees() {
   )
 }
 
-function EmployeeTable({ employees, onEdit }) {
+function EmployeeTable({ employees, onEdit, onNewPassword }) {
+  const { data: user } = useUser()
   const save = useSaveEmployee()
-  const toggle = (employee) => save.mutate({ ...employee, is_active: !employee.is_active })
+  const [turningOff, setTurningOff] = useState(null)
+  const setActive = (employee, isActive) => {
+    setTurningOff(null)
+    save.mutate({ ...employee, is_active: isActive })
+  }
 
   return (
     <div className="card relative overflow-x-auto px-3 py-2">
@@ -59,7 +74,7 @@ function EmployeeTable({ employees, onEdit }) {
             {['Employee', 'Department', 'Role', 'Last active', 'Last 7 days', 'Account'].map((title) => (
               <th key={title} scope="col">{title}</th>
             ))}
-            <th><span className="sr-only">Edit</span></th>
+            <th><span className="sr-only">Actions</span></th>
           </tr>
         </thead>
         <tbody>
@@ -74,18 +89,29 @@ function EmployeeTable({ employees, onEdit }) {
               <td data-label="Last active" className="whitespace-nowrap">{formatDateTime(employee.last_active_at)}</td>
               <td data-label="Last 7 days" className="whitespace-nowrap tabular-nums">{formatDuration(employee.week_seconds)}</td>
               <td data-label="Account">
-                <button
-                  type="button"
-                  className="chip"
-                  aria-pressed={employee.is_active}
-                  title={employee.is_active ? 'Switch this account off' : 'Switch this account on'}
-                  disabled={save.isPending}
-                  onClick={() => toggle(employee)}
-                >
-                  {employee.is_active ? 'Active' : 'Off'}
-                </button>
+                <span className={`font-medium ${employee.is_active ? 'role-4' : 'role-3'} text-role`}>{employee.is_active ? 'On' : 'Switched off'}</span>
               </td>
-              <td><button type="button" className="btn-link" onClick={() => onEdit(employee)}>Edit</button></td>
+              <td>
+                {turningOff === employee.id ? (
+                  <span className="flex flex-wrap items-center gap-x-4">
+                    <span className="font-medium">{employee.name} cannot log in then.</span>
+                    <button type="button" className="btn-link text-bad" onClick={() => setActive(employee, false)}>Yes, switch off</button>
+                    <button type="button" className="btn-link" onClick={() => setTurningOff(null)}>Keep on</button>
+                  </span>
+                ) : (
+                  <span className="flex flex-wrap items-center gap-x-4">
+                    <button type="button" className="btn-link" onClick={() => onEdit(employee)}>Edit</button>
+                    {employee.id !== user?.id && (
+                      <>
+                        <button type="button" className="btn-link" onClick={() => onNewPassword(employee)}>New password</button>
+                        <button type="button" className="btn-link" disabled={save.isPending} onClick={() => (employee.is_active ? setTurningOff(employee.id) : setActive(employee, true))}>
+                          {employee.is_active ? 'Switch off' : 'Switch on'}
+                        </button>
+                      </>
+                    )}
+                  </span>
+                )}
+              </td>
             </tr>
           ))}
         </tbody>

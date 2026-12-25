@@ -34,7 +34,7 @@ class Settings(BaseSettings):
     lockout_minutes: int = 15
     max_waiting_requests: int = 30  # People waiting for approval at the same time.
     max_requests_per_ip: int = 3
-    max_failed_logins_per_ip: int = 20
+    max_failed_logins_per_ip: int = 60  # Friends on one Wi-Fi share an address.
 
     # Set by the host, see the README. On a laptop these stay as they are.
     vercel: bool = False  # Vercel sets this by itself.

@@ -13,7 +13,7 @@ from pydantic import ValidationError
 from app.activity import log_activity
 from app.config import settings
 from app.db.app_db import now
-from app.employees import NewEmployee, create_employee, end_sessions, next_employee_code
+from app.employees import NewEmployee, create_employee, next_employee_code, set_password
 from app.security import hash_password, verify_password
 
 logger = logging.getLogger(__name__)
@@ -47,7 +47,6 @@ def apply_owner_settings(db: sqlite3.Connection) -> str:
     else:
         create_employee(db, owner)
         db.execute("DELETE FROM access_requests WHERE email = ?", (owner.email,))
-    db.execute("DELETE FROM failed_logins WHERE email = ?", (owner.email,))
     db.execute(
         "INSERT INTO owner_passwords (password_hash, used_at) VALUES (?, ?)",
         (hash_password(owner.password), now().isoformat()),
@@ -61,9 +60,6 @@ def _was_used(db: sqlite3.Connection) -> bool:
 
 
 def _open_again(db: sqlite3.Connection, employee_id: int, owner: NewEmployee) -> None:
-    db.execute(
-        "UPDATE employees SET password_hash = ?, role = 'admin', is_active = 1 WHERE id = ?",
-        (hash_password(owner.password), employee_id),
-    )
-    end_sessions(db, employee_id)
+    db.execute("UPDATE employees SET role = 'admin', is_active = 1 WHERE id = ?", (employee_id,))
+    set_password(db, employee_id, owner.password)
     log_activity(db, employee_id, None, "password_change", "Set again in the host's settings")

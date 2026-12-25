@@ -12,6 +12,9 @@ export default function PasswordField({ label = 'Password', value, onChange, ...
           type={isShown ? 'text' : 'password'}
           className="field"
           required
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           {...input}

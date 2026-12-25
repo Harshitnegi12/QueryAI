@@ -6,7 +6,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from app.db.app_db import now
-from app.security import hash_password
+from app.security import NewPassword, hash_password
 
 PUBLIC_COLUMNS = (
     "id, employee_code, name, email, phone, department, role, "
@@ -26,7 +26,7 @@ class EmployeeDetails(BaseModel):
 
 
 class NewEmployee(EmployeeDetails):
-    password: str = Field(min_length=8, max_length=128)
+    password: NewPassword
 
 
 class EmployeeUpdate(EmployeeDetails):
@@ -68,6 +68,15 @@ def next_employee_code(db: sqlite3.Connection) -> str:
     while f"EMP{number:03}" in codes:
         number += 1
     return f"EMP{number:03}"
+
+
+def set_password(db: sqlite3.Connection, employee_id: int, password: str) -> None:
+    """For a forgotten password. Also ends the lock after wrong attempts, and old logins."""
+    db.execute(
+        "UPDATE employees SET password_hash = ?, unlocked_at = ? WHERE id = ?",
+        (hash_password(password), now().isoformat(), employee_id),
+    )
+    end_sessions(db, employee_id)
 
 
 def end_sessions(db: sqlite3.Connection, employee_id: int) -> None:

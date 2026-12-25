@@ -8,8 +8,8 @@ from pydantic import BaseModel, Field
 from app.activity import log_activity
 from app.db.app_db import now
 from app.deps import Admin, Database
-from app.employees import EmployeeUpdate, NewEmployee, create_employee, end_sessions, get_employee, to_dict
-from app.security import hash_password
+from app.employees import EmployeeUpdate, NewEmployee, create_employee, end_sessions, get_employee, set_password, to_dict
+from app.security import NewPassword
 
 router = APIRouter(prefix="/api/admin/employees", tags=["employees"])
 
@@ -17,7 +17,7 @@ DUPLICATE_MESSAGE = "This email or employee ID is already in use."
 
 
 class PasswordReset(BaseModel):
-    password: str = Field(min_length=8, max_length=128)
+    password: NewPassword
 
 
 @router.get("")
@@ -72,11 +72,7 @@ def reset_password(employee_id: int, form: PasswordReset, db: Database, admin: A
     employee = _require_employee(db, employee_id)
     if employee_id == admin.id:
         raise HTTPException(400, "Change your own password from your profile.")
-    db.execute(
-        "UPDATE employees SET password_hash = ? WHERE id = ?",
-        (hash_password(form.password), employee_id),
-    )
-    end_sessions(db, employee_id)
+    set_password(db, employee_id, form.password)
     log_activity(
         db, admin.id, admin.session_id, "employee_change", f"Reset password of {employee['name']}"
     )

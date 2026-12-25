@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS employees (
     password_hash TEXT NOT NULL,
     tour_seen     INTEGER NOT NULL DEFAULT 0, -- 1 after the first-visit tour
     theme         TEXT NOT NULL DEFAULT '',  -- '' until the employee picks one
+    unlocked_at   TEXT NOT NULL DEFAULT '',  -- wrong logins before this time do not count
     created_at    TEXT NOT NULL
 );
 
