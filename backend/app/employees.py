@@ -79,6 +79,20 @@ def set_password(db: sqlite3.Connection, employee_id: int, password: str) -> Non
     end_sessions(db, employee_id)
 
 
+def remove_employee(db: sqlite3.Connection, employee_id: int) -> None:
+    """Ends the login for good. The row stays, because the activity log needs the name.
+
+    The email and employee ID get a mark, so both are free for a new account.
+    """
+    mark = f" (removed {employee_id})"
+    db.execute(
+        "UPDATE employees SET email = email || ?, employee_code = employee_code || ?, "
+        "password_hash = '', is_active = 0, removed_at = ? WHERE id = ?",
+        (mark, mark, now().isoformat(), employee_id),
+    )
+    end_sessions(db, employee_id)
+
+
 def end_sessions(db: sqlite3.Connection, employee_id: int) -> None:
     """Log the employee out on every device."""
     db.execute(

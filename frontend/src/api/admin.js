@@ -23,6 +23,15 @@ export function useSaveEmployee() {
   })
 }
 
+/** Ends the login of an employee for good. Their activity stays in the log. */
+export function useRemoveEmployee() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id) => api.delete(`/admin/employees/${id}`),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: EMPLOYEES_KEY }),
+  })
+}
+
 /** People waiting for an account. Only admins may ask for this list. */
 export function useAccessRequests({ enabled = true } = {}) {
   return useQuery({

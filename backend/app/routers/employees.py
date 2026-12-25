@@ -1,4 +1,4 @@
-"""Admin panel: create, edit and deactivate employees."""
+"""Admin panel: create, edit, deactivate and remove employees."""
 import sqlite3
 from datetime import timedelta
 
@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 from app.activity import log_activity
 from app.db.app_db import now
 from app.deps import Admin, Database
-from app.employees import EmployeeUpdate, NewEmployee, create_employee, end_sessions, get_employee, set_password, to_dict
+from app.employees import EmployeeUpdate, NewEmployee, create_employee, end_sessions, get_employee, remove_employee, set_password, to_dict
 from app.security import NewPassword
 
 router = APIRouter(prefix="/api/admin/employees", tags=["employees"])
@@ -29,6 +29,7 @@ def list_employees(db: Database, admin: Admin) -> list[dict]:
         "COALESCE(SUM(s.active_seconds), 0) AS active_seconds, "
         "COALESCE(SUM(CASE WHEN s.login_at >= ? THEN s.active_seconds END), 0) AS week_seconds "
         "FROM employees e LEFT JOIN sessions s ON s.employee_id = e.id "
+        "WHERE e.removed_at = '' "
         "GROUP BY e.id ORDER BY e.name",
         (week_ago,),
     )
@@ -78,8 +79,20 @@ def reset_password(employee_id: int, form: PasswordReset, db: Database, admin: A
     )
 
 
+@router.delete("/{employee_id}", status_code=204)
+def remove(employee_id: int, db: Database, admin: Admin) -> None:
+    """Nobody can remove themselves, so one admin always stays."""
+    employee = _require_employee(db, employee_id)
+    if employee_id == admin.id:
+        raise HTTPException(400, "You cannot remove your own account.")
+    remove_employee(db, employee_id)
+    log_activity(db, admin.id, admin.session_id, "employee_change", f"Removed {employee['name']}")
+
+
 def _require_employee(db: sqlite3.Connection, employee_id: int) -> dict:
-    employee = get_employee(db, employee_id)
-    if employee is None:
+    is_here = db.execute(
+        "SELECT 1 FROM employees WHERE id = ? AND removed_at = ''", (employee_id,)
+    ).fetchone()
+    if is_here is None:
         raise HTTPException(404, "Employee not found.")
-    return employee
+    return get_employee(db, employee_id)

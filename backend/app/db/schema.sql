@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS employees (
     tour_seen     INTEGER NOT NULL DEFAULT 0, -- 1 after the first-visit tour
     theme         TEXT NOT NULL DEFAULT '',  -- '' until the employee picks one
     unlocked_at   TEXT NOT NULL DEFAULT '',  -- wrong logins before this time do not count
+    removed_at    TEXT NOT NULL DEFAULT '',  -- a removed employee stays here for the activity log
     created_at    TEXT NOT NULL
 );
 

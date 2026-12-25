@@ -21,6 +21,7 @@ NEW_COLUMNS = [
     ("employees", "tour_seen", "INTEGER NOT NULL DEFAULT 0"),
     ("employees", "theme", "TEXT NOT NULL DEFAULT ''"),
     ("employees", "unlocked_at", "TEXT NOT NULL DEFAULT ''"),
+    ("employees", "removed_at", "TEXT NOT NULL DEFAULT ''"),
 ]
 
 

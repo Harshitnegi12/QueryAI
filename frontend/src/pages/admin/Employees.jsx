@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useUser } from '../../api/auth.js'
-import { useEmployees, useSaveEmployee } from '../../api/admin.js'
+import { useEmployees, useRemoveEmployee, useSaveEmployee } from '../../api/admin.js'
 import { errorMessage } from '../../api/client.js'
 import AccessRequests from '../../components/AccessRequests.jsx'
 import EmployeeForm from '../../components/EmployeeForm.jsx'
@@ -8,6 +8,7 @@ import ErrorCard from '../../components/ErrorCard.jsx'
 import NewPasswordForm from '../../components/NewPasswordForm.jsx'
 import Skeleton from '../../components/Skeleton.jsx'
 import { formatDateTime, formatDuration } from '../../data/format.js'
+import { useToast } from '../../stores/toastStore.js'
 
 const NEW_EMPLOYEE = {}
 
@@ -59,15 +60,23 @@ export default function Employees() {
 function EmployeeTable({ employees, onEdit, onNewPassword }) {
   const { data: user } = useUser()
   const save = useSaveEmployee()
-  const [turningOff, setTurningOff] = useState(null)
+  const remove = useRemoveEmployee()
+  const error = save.error ?? remove.error
+  const isBusy = save.isPending || remove.isPending
+  const [asking, setAsking] = useState(null) // { id, action } while "off" or "remove" waits for a yes
+
   const setActive = (employee, isActive) => {
-    setTurningOff(null)
+    setAsking(null)
     save.mutate({ ...employee, is_active: isActive })
+  }
+  const removeNow = ({ id, name }) => {
+    setAsking(null)
+    remove.mutate(id, { onSuccess: () => useToast.getState().say(`${name} is removed`) })
   }
 
   return (
     <div className="card relative overflow-x-auto px-3 py-2">
-      {save.isError && <p className="role-3 px-3 py-2 font-medium text-role" role="alert">{errorMessage(save.error)}</p>}
+      {error && <p className="role-3 px-3 py-2 font-medium text-role" role="alert">{errorMessage(error)}</p>}
       <table className="table table-stack">
         <thead>
           <tr>
@@ -92,21 +101,23 @@ function EmployeeTable({ employees, onEdit, onNewPassword }) {
                 <span className={`font-medium ${employee.is_active ? 'role-4' : 'role-3'} text-role`}>{employee.is_active ? 'On' : 'Switched off'}</span>
               </td>
               <td>
-                {turningOff === employee.id ? (
-                  <span className="flex flex-wrap items-center gap-x-4">
-                    <span className="font-medium">{employee.name} cannot log in then.</span>
-                    <button type="button" className="btn-link text-bad" onClick={() => setActive(employee, false)}>Yes, switch off</button>
-                    <button type="button" className="btn-link" onClick={() => setTurningOff(null)}>Keep on</button>
-                  </span>
+                {asking?.id === employee.id ? (
+                  <Confirm
+                    {...(asking.action === 'remove'
+                      ? { question: `Remove ${employee.name}? Their login stops now. Past activity stays in the log.`, yes: 'Yes, remove', onYes: () => removeNow(employee) }
+                      : { question: `${employee.name} cannot log in then.`, yes: 'Yes, switch off', onYes: () => setActive(employee, false) })}
+                    onNo={() => setAsking(null)}
+                  />
                 ) : (
                   <span className="flex flex-wrap items-center gap-x-4">
                     <button type="button" className="btn-link" onClick={() => onEdit(employee)}>Edit</button>
                     {employee.id !== user?.id && (
                       <>
                         <button type="button" className="btn-link" onClick={() => onNewPassword(employee)}>New password</button>
-                        <button type="button" className="btn-link" disabled={save.isPending} onClick={() => (employee.is_active ? setTurningOff(employee.id) : setActive(employee, true))}>
+                        <button type="button" className="btn-link" disabled={isBusy} onClick={() => (employee.is_active ? setAsking({ id: employee.id, action: 'off' }) : setActive(employee, true))}>
                           {employee.is_active ? 'Switch off' : 'Switch on'}
                         </button>
+                        <button type="button" className="btn-link text-bad" disabled={isBusy} onClick={() => setAsking({ id: employee.id, action: 'remove' })}>Remove</button>
                       </>
                     )}
                   </span>
@@ -116,6 +127,19 @@ function EmployeeTable({ employees, onEdit, onNewPassword }) {
           ))}
         </tbody>
       </table>
+    </div>
+  )
+}
+
+/** One question in the row, answered with a yes or by keeping things as they are. */
+function Confirm({ question, yes, onYes, onNo }) {
+  return (
+    <div role="group" aria-label={question} className="max-w-[300px]">
+      <p className="font-medium">{question}</p>
+      <div className="mt-1 flex flex-wrap items-center gap-x-4">
+        <button type="button" className="btn-link text-bad" onClick={onYes}>{yes}</button>
+        <button type="button" className="btn-link" onClick={onNo}>Cancel</button>
+      </div>
     </div>
   )
 }

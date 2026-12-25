@@ -112,3 +112,40 @@ def test_new_password_lets_a_locked_employee_in(client, login):
     assert login("employee", "fresh-password").status_code == 200
     assert login("employee", "fresh-password ").status_code == 200
     assert login("employee").status_code == 401
+
+
+def test_only_an_admin_can_remove(client, login):
+    admin_id = login("admin").json()["id"]
+    url = f"/api/admin/employees/{admin_id}"
+    assert client.delete(url).status_code == 400  # Not even an admin removes themselves.
+    login("employee")
+    assert client.delete(url).status_code == 403
+    client.cookies.clear()
+    assert client.delete(url).status_code == 401
+    assert login("admin").status_code == 200
+
+
+def test_removed_employee_is_out_but_stays_in_the_log(client, login):
+    employee = login("employee").json()
+    old_login = dict(client.cookies)
+    url = f"/api/admin/employees/{employee['id']}"
+    login("admin")
+    assert client.delete(url).status_code == 204
+
+    assert employee["id"] not in [row["id"] for row in client.get("/api/admin/employees").json()]
+    assert client.delete(url).status_code == 404
+    assert client.put(url, json=employee).status_code == 404
+    assert client.post(f"{url}/password", json={"password": "new-password-1"}).status_code == 404
+    log = client.get("/api/admin/activity", params={"employee_id": employee["id"]}).json()
+    assert log[0]["employee_name"] == employee["name"]
+
+    # The same email and ID can join again, as a new account.
+    again = {**employee, "password": "second-time-1"}
+    assert client.post("/api/admin/employees", json=again).status_code == 201
+
+    client.cookies.clear()
+    client.cookies.update(old_login)
+    assert client.get("/api/auth/me").status_code == 401
+    client.cookies.clear()
+    assert login("employee").status_code == 401
+    assert login("employee", "second-time-1").json()["id"] != employee["id"]

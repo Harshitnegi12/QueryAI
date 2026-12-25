@@ -107,13 +107,13 @@ export const MENU = [
         path: '/admin/employees',
         name: 'Employees',
         short: 'Team',
-        about: 'Create accounts and switch them on or off',
+        about: 'Create, switch off and remove accounts',
         icon: 'people',
         help: [
           'Approve or reject people who asked for access.',
           'Add an employee to create their account yourself.',
           'Use New password when somebody cannot log in.',
-          'Switch off stops an account. Switch on opens it again.',
+          'Switch off stops an account for a while. Remove ends it for good.',
         ],
       },
       {
