@@ -1,5 +1,4 @@
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { formatMoney } from '../../data/format.js'
 import { EXAMPLES } from '../../data/landing.js'
 import BarList from '../BarList.jsx'
@@ -14,16 +13,12 @@ const MENU_PREVIEW = ['Home', 'Ask a question', 'Make a chart', 'Browse data', '
  * The highlighted word and its SQL lines belong together.
  */
 export default function ProductView() {
-  const panel = useRef(null)
-  const wantsLessMotion = useReducedMotion()
-  const { scrollYProgress } = useScroll({ target: panel, offset: ['start end', 'start 0.2'] })
-  const rotateX = useTransform(scrollYProgress, [0, 1], [wantsLessMotion ? 0 : 18, 0])
-  const scale = useTransform(scrollYProgress, [0, 1], [wantsLessMotion ? 1 : 0.93, 1])
   const [example, setExample] = useState(EXAMPLES[0])
   const [activePart, setActivePart] = useState(1)
   const [isPaused, setIsPaused] = useState(false)
 
   useEffect(() => {
+    const wantsLessMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (isPaused || wantsLessMotion) return
     const parts = [...new Set(example.words.map(([part]) => part).filter(Boolean))].sort()
     const timer = setInterval(
@@ -31,7 +26,7 @@ export default function ProductView() {
       HIGHLIGHT_SECONDS * 1000,
     )
     return () => clearInterval(timer)
-  }, [example, isPaused, wantsLessMotion])
+  }, [example, isPaused])
 
   const choose = (next) => {
     setExample(next)
@@ -44,10 +39,9 @@ export default function ProductView() {
 
   return (
     <section aria-label="Product preview" className="bg-[linear-gradient(var(--s1)_50%,var(--bg)_50%)]">
-      <div ref={panel} className="mx-auto max-w-[1160px] px-6 pt-12 [perspective:1400px]">
-        <motion.div
-          style={{ rotateX, scale }}
-          className="origin-top overflow-hidden rounded-xl border border-line bg-ground shadow-panel lg:grid lg:grid-cols-[190px_minmax(0,1fr)]"
+      <div className="mx-auto max-w-[1160px] px-6 pt-12 [perspective:1400px]">
+        <div
+          className="stand-up origin-top overflow-hidden rounded-xl border border-line bg-ground shadow-panel lg:grid lg:grid-cols-[190px_minmax(0,1fr)]"
         >
           <div className="hidden flex-col gap-0.5 border-r border-line bg-side px-3 py-[18px] text-side-ink lg:flex" aria-hidden="true">
             <span className="px-3 pb-3 text-base font-semibold text-ink">QueryAI</span>
@@ -107,7 +101,7 @@ export default function ProductView() {
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
         <p className="mt-4 text-center text-[13px] text-quiet">Point at an underlined word to see the SQL it becomes.</p>
       </div>
     </section>

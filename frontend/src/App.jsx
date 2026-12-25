@@ -1,5 +1,4 @@
-import { MotionConfig } from 'framer-motion'
-import { lazy, Suspense, useLayoutEffect } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router'
 import AppLayout from './components/AppLayout.jsx'
 import Skeleton from './components/Skeleton.jsx'
@@ -9,21 +8,30 @@ import NotFound from './pages/NotFound.jsx'
 const Landing = lazy(() => import('./pages/Landing.jsx'))
 const Login = lazy(() => import('./pages/Login.jsx'))
 
-/** Each page is loaded when it is first opened. */
-const PAGES = {
-  '/dashboard': lazy(() => import('./pages/Home.jsx')),
-  '/chat': lazy(() => import('./pages/Chat.jsx')),
-  '/studio': lazy(() => import('./pages/Studio.jsx')),
-  '/explorer': lazy(() => import('./pages/Explorer.jsx')),
-  '/maps': lazy(() => import('./pages/Maps.jsx')),
-  '/reports': lazy(() => import('./pages/Reports.jsx')),
-  '/history': lazy(() => import('./pages/History.jsx')),
-  '/profile': lazy(() => import('./pages/Profile.jsx')),
-  '/admin/employees': lazy(() => import('./pages/admin/Employees.jsx')),
-  '/admin/activity': lazy(() => import('./pages/admin/ActivityLog.jsx')),
+const PAGE_FILES = {
+  '/dashboard': () => import('./pages/Home.jsx'),
+  '/chat': () => import('./pages/Chat.jsx'),
+  '/studio': () => import('./pages/Studio.jsx'),
+  '/explorer': () => import('./pages/Explorer.jsx'),
+  '/maps': () => import('./pages/Maps.jsx'),
+  '/reports': () => import('./pages/Reports.jsx'),
+  '/history': () => import('./pages/History.jsx'),
+  '/profile': () => import('./pages/Profile.jsx'),
+  '/admin/employees': () => import('./pages/admin/Employees.jsx'),
+  '/admin/activity': () => import('./pages/admin/ActivityLog.jsx'),
+}
+const PAGES = Object.fromEntries(Object.entries(PAGE_FILES).map(([path, load]) => [path, lazy(load)]))
+
+/** Loads the other pages while the browser is free, so the menu opens them at once. */
+function useEarlyLoading() {
+  useEffect(() => {
+    const whenFree = window.requestIdleCallback ?? ((load) => setTimeout(load, 1500))
+    whenFree(() => Object.values(PAGE_FILES).forEach((load) => load().catch(() => {})))
+  }, [])
 }
 
 function AppPage({ path }) {
+  useEarlyLoading()
   const Page = PAGES[path]
   return (
     <Suspense fallback={<Skeleton className="h-80" />}>
@@ -40,19 +48,17 @@ export default function App() {
   }, [pathname])
 
   return (
-    <MotionConfig reducedMotion="user">
-      <Suspense>
-        <Routes>
-          <Route path="/" element={<Landing />} />
-          <Route path="/login" element={<Login />} />
-          <Route element={<AppLayout />}>
-            {ALL_PAGES.map(({ path }) => (
-              <Route key={path} path={path} element={<AppPage path={path} />} />
-            ))}
-          </Route>
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </Suspense>
-    </MotionConfig>
+    <Suspense>
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/login" element={<Login />} />
+        <Route element={<AppLayout />}>
+          {ALL_PAGES.map(({ path }) => (
+            <Route key={path} path={path} element={<AppPage path={path} />} />
+          ))}
+        </Route>
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
   )
 }

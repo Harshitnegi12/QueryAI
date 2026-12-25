@@ -1,4 +1,3 @@
-import { motion, useScroll } from 'framer-motion'
 import { Link } from 'react-router'
 import Icon from '../components/Icon.jsx'
 import Hero from '../components/landing/Hero.jsx'
@@ -7,7 +6,6 @@ import QueryCheck from '../components/landing/QueryCheck.jsx'
 import Stats from '../components/landing/Stats.jsx'
 import Logo from '../components/Logo.jsx'
 import ModeButton from '../components/ModeButton.jsx'
-import Reveal from '../components/motion/Reveal.jsx'
 import Spotlight from '../components/motion/Spotlight.jsx'
 import { FEATURES, SAMPLE_QUESTIONS } from '../data/landing.js'
 
@@ -24,13 +22,13 @@ export default function Landing() {
       <Features />
       <SampleQuestions />
       <section className={`${WIDTH} py-[72px]`}>
-        <Reveal className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-10">
+        <div className="reveal flex flex-wrap items-center justify-between gap-4 border-t border-line pt-10">
           <div>
             <h2 className="text-2xl">Have an account?</h2>
             <p className="mt-1.5 text-quiet">Log in with your work email. New employees get an account from their admin.</p>
           </div>
           <Link to="/login" className="btn btn-primary btn-shine min-h-12 px-[22px]">Log in</Link>
-        </Reveal>
+        </div>
       </section>
       <footer className="border-t border-line">
         <p className={`${WIDTH} py-[22px] text-[13px] text-quiet`}>
@@ -41,11 +39,10 @@ export default function Landing() {
   )
 }
 
-/** Stays on top as frosted glass. The green line shows how far the page is read. */
+/** Stays on top. The green line shows how far the page is read. */
 function Header() {
-  const { scrollYProgress } = useScroll()
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-card/75 backdrop-blur-lg">
+    <header className="sticky top-0 z-20 border-b border-line bg-card">
       <div className={`${WIDTH} flex items-center justify-between gap-3 py-2.5`}>
         <Logo />
         <div className="flex items-center gap-3 md:gap-5">
@@ -55,7 +52,7 @@ function Header() {
           <Link to="/login" className="btn btn-primary">Log in</Link>
         </div>
       </div>
-      <motion.div style={{ scaleX: scrollYProgress }} className="absolute inset-x-0 -bottom-px h-0.5 origin-left bg-accent" aria-hidden="true" />
+      <div className="read-progress absolute inset-x-0 -bottom-px h-0.5 origin-left bg-accent" aria-hidden="true" />
     </header>
   )
 }
@@ -63,16 +60,16 @@ function Header() {
 function Features() {
   return (
     <section id="features" className={`${WIDTH} scroll-mt-16 pt-[88px]`}>
-      <Reveal><h2 className="mb-7 text-[clamp(26px,3vw,34px)]">What your team gets</h2></Reveal>
+      <h2 className="reveal mb-7 text-[clamp(26px,3vw,34px)]">What your team gets</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {FEATURES.map(({ icon, title, text }, index) => (
-          <Reveal key={title} delay={(index % 3) * 0.1}>
+        {FEATURES.map(({ icon, title, text }) => (
+          <div key={title} className="reveal">
             <Spotlight className="h-full p-6">
               <span className="text-accent"><Icon name={icon} size={22} strokeWidth={1.8} /></span>
               <h3 className="mt-4 mb-2 text-[17px]">{title}</h3>
               <p className="text-quiet">{text}</p>
             </Spotlight>
-          </Reveal>
+          </div>
         ))}
       </div>
     </section>
@@ -84,7 +81,7 @@ function SampleQuestions() {
   return (
     <section className="pt-[88px]">
       <h2 className={`${WIDTH} mb-6 text-[clamp(26px,3vw,34px)]`}>Questions you can ask</h2>
-      <div className="group overflow-hidden motion-safe:[mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
+      <div className="group overflow-hidden">
         <div className="flex w-max animate-marquee group-hover:[animation-play-state:paused] motion-reduce:w-auto">
           {[false, true].map((isCopy) => (
             <ul

@@ -9,6 +9,8 @@ function shade(revenue, highest) {
   return colour(Math.min(4, Math.floor(Math.sqrt(revenue / highest) * STRENGTHS.length)))
 }
 
+const LAND = <path d={worldMap.land} fill="var(--s2)" />
+
 /** Countries can be picked when `onSelect` is given. */
 export default function WorldMap({ countries, selected, onSelect }) {
   const highest = Math.max(...countries.map((row) => row.revenue), 1)
@@ -25,7 +27,7 @@ export default function WorldMap({ countries, selected, onSelect }) {
 
   return (
     <svg viewBox="0 0 720 330" className="block w-full" role={onSelect ? 'group' : 'img'} aria-label="World map shaded by revenue">
-      <path d={worldMap.land} fill="var(--s2)" />
+      {LAND}
       {countries.map(({ country, revenue }) => (
         <path
           key={country}

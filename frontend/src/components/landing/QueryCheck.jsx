@@ -1,5 +1,4 @@
-import { motion, useMotionValueEvent, useScroll } from 'framer-motion'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CHECK_STEPS } from '../../data/landing.js'
 import SqlLines from '../SqlLines.jsx'
 
@@ -15,25 +14,32 @@ const isPinned = () => window.matchMedia(PINNED).matches
 export default function QueryCheck() {
   const section = useRef(null)
   const [current, setCurrent] = useState(0)
-  const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end end'] })
   const step = CHECK_STEPS[current]
 
-  useMotionValueEvent(scrollYProgress, 'change', (progress) => {
-    if (isPinned()) setCurrent(Math.min(CHECK_STEPS.length - 1, Math.floor(progress * CHECK_STEPS.length)))
-  })
+  // Each marker covers a quarter of the section. The one at mid-screen picks the step.
+  useEffect(() => {
+    const markers = [...section.current.querySelectorAll('[data-step]')]
+    const watcher = new IntersectionObserver(
+      (entries) => entries.forEach(({ isIntersecting, target }) => isIntersecting && isPinned() && setCurrent(Number(target.dataset.step))),
+      { rootMargin: '-50% 0px -50% 0px' },
+    )
+    markers.forEach((marker) => watcher.observe(marker))
+    return () => watcher.disconnect()
+  }, [])
 
   const choose = (index) => {
     if (!isPinned()) {
       setCurrent(index)
       return
     }
-    const { top, height } = section.current.getBoundingClientRect()
-    const scrollable = height - window.innerHeight
-    window.scrollTo({ top: window.scrollY + top + ((index + 0.5) / CHECK_STEPS.length) * scrollable })
+    section.current.querySelector(`[data-step="${index}"]`).scrollIntoView({ block: 'center' })
   }
 
   return (
-    <section id="how" ref={section} className="pt-[88px] lg:motion-safe:h-[280vh] lg:motion-safe:pt-0">
+    <section id="how" ref={section} className="pinned relative pt-[88px] lg:motion-safe:h-[280vh] lg:motion-safe:pt-0">
+      <div className="absolute inset-0 -z-10 grid" aria-hidden="true">
+        {CHECK_STEPS.map((item, index) => <span key={item.name} data-step={index} />)}
+      </div>
       <div className="mx-auto flex max-w-[1160px] flex-col justify-center px-6 lg:motion-safe:sticky lg:motion-safe:top-0 lg:motion-safe:min-h-screen lg:motion-safe:pt-16">
         <h2 className="max-w-[24ch] text-[clamp(26px,3vw,34px)]">Every query is checked before it runs</h2>
         <p className="mt-3 mb-7 max-w-[60ch] text-base text-quiet">
@@ -41,11 +47,7 @@ export default function QueryCheck() {
           you asked and corrects it.
         </p>
         <div className="card relative grid overflow-hidden p-0 md:grid-cols-2">
-          <motion.span
-            className="absolute inset-x-0 top-0 z-10 hidden h-0.5 origin-left bg-accent lg:motion-safe:block"
-            style={{ scaleX: scrollYProgress }}
-            aria-hidden="true"
-          />
+          <span className="pinned-progress absolute inset-x-0 top-0 z-10 hidden h-0.5 origin-left bg-accent lg:motion-safe:block" aria-hidden="true" />
           <div className="flex flex-col gap-1 p-3">
             {CHECK_STEPS.map((item, index) => (
               <button

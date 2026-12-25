@@ -1,31 +1,46 @@
-import { animate, useInView, useReducedMotion } from 'framer-motion'
 import { useEffect, useRef } from 'react'
 
+const wantsLessMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
 /** Counts from the last shown number to `value`, once it is on screen. */
-export default function CountUp({ value, format, seconds = 1.2 }) {
+export default function CountUp({ value, format, seconds = 0.9 }) {
   const element = useRef(null)
   const shown = useRef(0)
-  const isInView = useInView(element, { once: true })
-  const wantsLessMotion = useReducedMotion()
 
   useEffect(() => {
-    if (!isInView) return
+    const from = shown.current
+    let frame
+    let start
+
     const show = (number) => {
       shown.current = number
       element.current.textContent = format(number)
     }
-    if (wantsLessMotion) {
-      show(value)
-      return
+    const count = (now) => {
+      start ??= now
+      const progress = Math.min((now - start) / (seconds * 1000), 1)
+      if (progress === 1) {
+        show(value)
+        return
+      }
+      const eased = 1 - (1 - progress) ** 3
+      const number = from + (value - from) * eased
+      show(Number.isInteger(value) ? Math.round(number) : number)
+      frame = requestAnimationFrame(count)
     }
-    const isWhole = Number.isInteger(value)
-    const counter = animate(shown.current, value, {
-      duration: seconds,
-      ease: 'easeOut',
-      onUpdate: (number) => show(isWhole ? Math.round(number) : number),
+    const watcher = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      watcher.disconnect()
+      if (wantsLessMotion()) show(value)
+      else frame = requestAnimationFrame(count)
     })
-    return () => counter.stop()
-  }, [value, format, seconds, isInView, wantsLessMotion])
+
+    watcher.observe(element.current)
+    return () => {
+      watcher.disconnect()
+      cancelAnimationFrame(frame)
+    }
+  }, [value, format, seconds])
 
   return (
     <>

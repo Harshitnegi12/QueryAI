@@ -57,6 +57,18 @@
   }
 }
 
+@keyframes parallax {
+  to {
+    transform: translateY(var(--shift));
+  }
+}
+
+@keyframes stand-up {
+  from {
+    transform: rotateX(16deg) scale(0.94);
+  }
+}
+
 @keyframes shine {
   to {
     transform: translateX(260%) skewX(-20deg);
@@ -137,7 +149,7 @@
   .dot-grid {
     background-image: radial-gradient(var(--line) 1.2px, transparent 1.2px);
     background-size: 26px 26px;
-    mask-image: radial-gradient(ellipse at 70% 20%, black, transparent 68%);
+    opacity: 0.7;
   }
 
   .chip {
@@ -193,17 +205,53 @@
   }
 }
 
-/* The new day or night colours open as a circle from the button (see ModeButton). */
+/*
+ * Scroll effects. The browser runs these itself, with no JavaScript, so scrolling stays smooth.
+ * Only transform and opacity change. Browsers without support show the finished page.
+ */
+@supports (animation-timeline: scroll()) {
+  .parallax {
+    animation: parallax linear both;
+    animation-timeline: scroll();
+    animation-range: 0 900px;
+  }
+  .read-progress {
+    animation: grow linear both;
+    animation-timeline: scroll();
+  }
+  .reveal {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 90%;
+  }
+  .stand-up {
+    animation: stand-up linear both;
+    animation-timeline: scroll();
+    animation-range: 0 420px;
+  }
+  .pinned {
+    view-timeline: --pinned;
+  }
+  .pinned-progress {
+    animation: grow linear both;
+    animation-timeline: --pinned;
+    animation-range: contain 0% contain 100%;
+  }
+}
+
+/* Day and night fade into each other. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
+  animation-duration: 0.2s;
 }
 
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
-  *::after {
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     animation: none !important;
     transition: none !important;
   }

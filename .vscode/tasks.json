@@ -22,7 +22,7 @@
       "label": "Frontend",
       "type": "process",
       "command": "cmd.exe",
-      "args": ["/c", "npm run dev"],
+      "args": ["/c", "npm start"],
       "options": { "cwd": "${workspaceFolder}/frontend" },
       "isBackground": true,
       "presentation": { "panel": "dedicated", "group": "queryai" },

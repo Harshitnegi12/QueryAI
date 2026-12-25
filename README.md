@@ -5,7 +5,7 @@ read-only copy of the Chinook music store database, and shows the result.
 
 ## Folders
 
-- `backend`: Python and FastAPI. Login, employee activity, dashboard data and database explorer.
+- `backend`: Python and FastAPI. Login, employee activity, AI chat with its verifier, charts data, reports and database explorer.
 - `frontend`: React and Tailwind CSS. All pages from the landing page to the admin area.
 
 ## Set up once (Command Prompt)
@@ -26,7 +26,7 @@ Open this folder in VS Code.
 1. First time only: **Terminal > Run Task > Create admin account**.
 2. Press **Ctrl+Shift+B**, then open http://localhost:5173.
 
-You can also double-click `start.bat`. All API routes are listed at http://localhost:8000/docs.
+You can also double-click `start.bat`. Both serve the finished, fast site. While changing the frontend code, run `npm run dev` in `frontend` instead. All API routes are listed at http://localhost:8000/docs.
 
 ## Run the tests
 
