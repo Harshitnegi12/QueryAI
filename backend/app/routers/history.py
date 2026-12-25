@@ -1,0 +1,51 @@
+"""Query history. Employees see their own questions, admins can see everyone's."""
+from typing import Annotated, Literal
+
+from fastapi import APIRouter, HTTPException, Query
+
+from app.deps import Database, User
+
+router = APIRouter(prefix="/api/history", tags=["history"])
+
+FILTERS = {
+    "all": "1 = 1",
+    "right_first_time": "h.status = 'success' AND h.corrections = 0",
+    "corrected": "h.status = 'success' AND h.corrections > 0",
+    "not_answered": "h.status = 'failed'",
+}
+
+
+@router.get("")
+def list_history(
+    db: Database,
+    user: User,
+    search: Annotated[str, Query(max_length=100)] = "",
+    result: Literal["all", "right_first_time", "corrected", "not_answered"] = "all",
+    everyone: bool = False,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> list[dict]:
+    if everyone and not user.is_admin:
+        raise HTTPException(403, "Only an admin can see everyone's history.")
+    rows = db.execute(
+        "SELECT h.id, e.name AS employee_name, h.question, h.title, h.sql, h.status, h.error, "
+        "h.corrections, h.row_count, h.duration_ms, h.created_at "
+        "FROM query_history h JOIN employees e ON e.id = h.employee_id "
+        f"WHERE {FILTERS[result]} AND (? OR h.employee_id = ?) "
+        "AND INSTR(LOWER(h.question), LOWER(?)) > 0 ORDER BY h.id DESC LIMIT ? OFFSET ?",
+        (everyone, user.id, search, limit, offset),
+    )
+    return [dict(row) for row in rows]
+
+
+@router.get("/stats")
+def my_stats(db: Database, user: User) -> dict:
+    """How the employee's questions went, for the donut chart."""
+    row = db.execute(
+        "SELECT COALESCE(SUM(status = 'success' AND corrections = 0), 0) AS right_first_time, "
+        "COALESCE(SUM(status = 'success' AND corrections > 0), 0) AS corrected, "
+        "COALESCE(SUM(status = 'failed'), 0) AS not_answered "
+        "FROM query_history WHERE employee_id = ?",
+        (user.id,),
+    ).fetchone()
+    return dict(row)

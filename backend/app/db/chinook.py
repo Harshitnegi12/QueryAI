@@ -1,9 +1,12 @@
 """Read-only access to the Chinook business database."""
+import math
 import sqlite3
 import time
 from contextlib import closing
 
 from app.config import settings
+
+MAX_VALUE_BYTES = 1_000_000
 
 
 class QueryTimeout(Exception):
@@ -17,12 +20,60 @@ def connect() -> sqlite3.Connection:
     return connection
 
 
+class UnsafeQuery(Exception):
+    """The SQL is not a single SELECT on the Chinook tables."""
+
+
+def _allow_only_reading(tables: set[str]):
+    """SQLite asks this function before every step of a query."""
+
+    def authorize(action: int, first: str | None, second: str | None, *_: object) -> int:
+        if action in (sqlite3.SQLITE_SELECT, sqlite3.SQLITE_RECURSIVE):
+            return sqlite3.SQLITE_OK
+        if action == sqlite3.SQLITE_READ and first in tables:
+            return sqlite3.SQLITE_OK
+        if action == sqlite3.SQLITE_FUNCTION and second != "load_extension":
+            return sqlite3.SQLITE_OK
+        return sqlite3.SQLITE_DENY
+
+    return authorize
+
+
+def _connect_guarded() -> sqlite3.Connection:
+    """A connection for SQL we did not write ourselves."""
+    tables = set(list_tables())
+    connection = connect()
+    # Without this, SQLite treats a wrong column name in "quotes" as plain text.
+    connection.setconfig(sqlite3.SQLITE_DBCONFIG_DQS_DML, False)
+    connection.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, MAX_VALUE_BYTES)
+    connection.set_authorizer(_allow_only_reading(tables))
+    return connection
+
+
+def check_query(sql: str) -> None:
+    """Raise UnsafeQuery unless this is one SELECT on real tables and columns."""
+    with closing(_connect_guarded()) as connection:
+        try:
+            # EXPLAIN prepares the query, so every name is checked, but does not run it.
+            connection.execute(f"EXPLAIN {sql}")
+        except (sqlite3.Error, sqlite3.Warning) as error:
+            raise UnsafeQuery(str(error)) from error
+
+
+def _json_safe(value: object) -> object:
+    if isinstance(value, bytes):
+        return "(binary data)"
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    return value
+
+
 def run_query(sql: str, params: tuple = (), row_limit: int | None = None) -> dict:
-    """Run one query with a time limit and a row limit."""
+    """Run one SELECT with a time limit and a row limit."""
     limit = row_limit or settings.query_row_limit
     deadline = time.monotonic() + settings.query_timeout_seconds
 
-    with closing(connect()) as connection:
+    with closing(_connect_guarded()) as connection:
         connection.set_progress_handler(lambda: time.monotonic() > deadline, 10_000)
         try:
             cursor = connection.execute(sql, params)
@@ -33,7 +84,7 @@ def run_query(sql: str, params: tuple = (), row_limit: int | None = None) -> dic
             raise
         return {
             "columns": [column[0] for column in cursor.description or []],
-            "rows": [list(row) for row in rows[:limit]],
+            "rows": [[_json_safe(value) for value in row] for row in rows[:limit]],
             "truncated": len(rows) > limit,
         }
 

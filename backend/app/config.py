@@ -21,6 +21,12 @@ class Settings(BaseSettings):
     query_timeout_seconds: float = 5
     query_row_limit: int = 1000
 
+    # The AI models. Change them here to try another one.
+    gemini_model: str = "gemini-3.8-flash"
+    groq_model: str = "openai/gpt-oss-120b"
+    ai_timeout_seconds: float = 30
+    max_sql_attempts: int = 3
+
     gemini_api_key: str = ""
     groq_api_key: str = ""
     pinecone_api_key: str = ""

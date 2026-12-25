@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.db.app_db import create_tables
-from app.routers import activity, auth, dashboard, employees, explorer
+from app.routers import activity, auth, chat, dashboard, employees, explorer, history
 
 
 @asynccontextmanager
@@ -16,7 +16,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="QueryAI", lifespan=lifespan)
 
-for module in (auth, employees, activity, explorer, dashboard):
+for module in (auth, employees, activity, explorer, dashboard, chat, history):
     app.include_router(module.router)
 
 

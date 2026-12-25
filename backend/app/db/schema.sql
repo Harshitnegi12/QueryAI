@@ -48,10 +48,13 @@ CREATE TABLE IF NOT EXISTS query_history (
     id          INTEGER PRIMARY KEY,
     employee_id INTEGER NOT NULL REFERENCES employees (id),
     question    TEXT NOT NULL,
+    title       TEXT NOT NULL DEFAULT '',
     sql         TEXT NOT NULL DEFAULT '',
+    follow_ups  TEXT NOT NULL DEFAULT '[]', -- JSON list of suggested questions
     status      TEXT NOT NULL CHECK (status IN ('success', 'failed')),
     error       TEXT NOT NULL DEFAULT '',
     corrections INTEGER NOT NULL DEFAULT 0,
+    is_follow_up INTEGER NOT NULL DEFAULT 0,
     row_count   INTEGER NOT NULL DEFAULT 0,
     duration_ms INTEGER NOT NULL DEFAULT 0,
     created_at  TEXT NOT NULL

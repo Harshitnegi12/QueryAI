@@ -1,0 +1,90 @@
+"""From a question to a checked result.
+
+1. The writer agent drafts SQL.
+2. The safety check allows only one SELECT on real tables and columns.
+3. The verifier agent checks that the SQL matches the question.
+4. The query runs on the read-only database.
+
+If step 2, 3 or 4 finds a problem, the writer tries again with that problem in mind.
+"""
+import sqlite3
+from dataclasses import dataclass, field
+
+from app.ai.client import ask_ai
+from app.ai.models import Draft, Review
+from app.ai.prompts import checker_instructions, writer_instructions
+from app.config import settings
+from app.db import chinook
+
+
+class CannotAnswer(Exception):
+    """The question has no trustworthy answer. The message is shown to the user."""
+
+    def __init__(self, message: str, corrections: int = 0) -> None:
+        super().__init__(message)
+        self.corrections = corrections
+
+
+@dataclass
+class Answer:
+    title: str
+    sql: str
+    result: dict
+    follow_ups: list[str] = field(default_factory=list)
+    fixes: list[str] = field(default_factory=list)
+
+
+def answer_question(question: str, earlier: list[dict] | None = None) -> Answer:
+    """`earlier` holds recent questions with their SQL, so follow-up questions work."""
+    context = _describe_earlier(earlier or [])
+    request = f"{context}Question: {question}"
+    fixes: list[str] = []
+
+    for _ in range(settings.max_sql_attempts):
+        draft = ask_ai(Draft, writer_instructions(), request)
+        if not draft.can_answer or not draft.sql.strip():
+            raise CannotAnswer(
+                draft.reason or "This data cannot answer that question.", len(fixes)
+            )
+
+        sql = draft.sql.strip().rstrip(";").strip()
+        problem, result = _check_and_run(f"{context}Question: {question}", sql)
+        if result is not None:
+            return Answer(draft.title, sql, result, draft.follow_ups[:3], fixes)
+
+        fixes.append(problem)
+        request = (
+            f"{context}Question: {question}\n\nYour last SQL was:\n{sql}\n\n"
+            f"Problem found: {problem}\nWrite a corrected query."
+        )
+
+    raise CannotAnswer(
+        "I could not write a query I trust for this. Please word the question another way.",
+        len(fixes),
+    )
+
+
+def _check_and_run(question: str, sql: str) -> tuple[str, dict | None]:
+    """Return the problem found, or an empty text and the result."""
+    try:
+        chinook.check_query(sql)
+    except chinook.UnsafeQuery as error:
+        return f"The database did not accept the query: {error}.", None
+
+    review = ask_ai(Review, checker_instructions(), f"{question}\n\nSQL:\n{sql}")
+    if not review.is_correct:
+        return review.problem or "The query does not match the question.", None
+
+    try:
+        return "", chinook.run_query(sql)
+    except chinook.QueryTimeout:
+        return "The query took too long. Make it simpler.", None
+    except sqlite3.Error as error:
+        return f"The query failed while running: {error}.", None
+
+
+def _describe_earlier(earlier: list[dict]) -> str:
+    if not earlier:
+        return ""
+    lines = [f"Question: {item['question']}\nSQL: {item['sql']}" for item in earlier]
+    return "Earlier in this chat:\n" + "\n\n".join(lines) + "\n\nNow answer this one.\n"
