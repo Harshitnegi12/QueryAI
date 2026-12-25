@@ -11,6 +11,7 @@ import { formatDateTime, formatDuration } from '../../data/format.js'
 import { useToast } from '../../stores/toastStore.js'
 
 const NEW_EMPLOYEE = {}
+const SMALL_BUTTON = 'btn btn-quiet px-3 text-[13px]'
 
 export default function Employees() {
   const { data: employees, error, isPending, refetch } = useEmployees()
@@ -83,7 +84,6 @@ function EmployeeTable({ employees, onEdit, onNewPassword }) {
             {['Employee', 'Department', 'Role', 'Last active', 'Last 7 days', 'Account'].map((title) => (
               <th key={title} scope="col">{title}</th>
             ))}
-            <th><span className="sr-only">Actions</span></th>
           </tr>
         </thead>
         <tbody>
@@ -92,15 +92,6 @@ function EmployeeTable({ employees, onEdit, onNewPassword }) {
               <td>
                 <strong className="font-medium">{employee.name}</strong>
                 <span className="block text-[13px] text-quiet">{employee.employee_code}, {employee.email}</span>
-              </td>
-              <td data-label="Department">{employee.department || '-'}</td>
-              <td data-label="Role">{employee.role === 'admin' ? 'Admin' : 'Employee'}</td>
-              <td data-label="Last active" className="whitespace-nowrap">{formatDateTime(employee.last_active_at)}</td>
-              <td data-label="Last 7 days" className="whitespace-nowrap tabular-nums">{formatDuration(employee.week_seconds)}</td>
-              <td data-label="Account">
-                <span className={`font-medium ${employee.is_active ? 'role-4' : 'role-3'} text-role`}>{employee.is_active ? 'On' : 'Switched off'}</span>
-              </td>
-              <td>
                 {asking?.id === employee.id ? (
                   <Confirm
                     {...(asking.action === 'remove'
@@ -109,19 +100,28 @@ function EmployeeTable({ employees, onEdit, onNewPassword }) {
                     onNo={() => setAsking(null)}
                   />
                 ) : (
-                  <span className="flex flex-wrap items-center gap-x-4">
-                    <button type="button" className="btn-link" onClick={() => onEdit(employee)}>Edit</button>
-                    {employee.id !== user?.id && (
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <button type="button" className={SMALL_BUTTON} onClick={() => onEdit(employee)}>Edit</button>
+                    {employee.id === user?.id ? (
+                      <span className="text-[13px] text-quiet">This is you, so it cannot be removed.</span>
+                    ) : (
                       <>
-                        <button type="button" className="btn-link" onClick={() => onNewPassword(employee)}>New password</button>
-                        <button type="button" className="btn-link" disabled={isBusy} onClick={() => (employee.is_active ? setAsking({ id: employee.id, action: 'off' }) : setActive(employee, true))}>
+                        <button type="button" className={SMALL_BUTTON} onClick={() => onNewPassword(employee)}>New password</button>
+                        <button type="button" className={SMALL_BUTTON} disabled={isBusy} onClick={() => (employee.is_active ? setAsking({ id: employee.id, action: 'off' }) : setActive(employee, true))}>
                           {employee.is_active ? 'Switch off' : 'Switch on'}
                         </button>
-                        <button type="button" className="btn-link text-bad" disabled={isBusy} onClick={() => setAsking({ id: employee.id, action: 'remove' })}>Remove</button>
+                        <button type="button" className="btn btn-danger px-3 text-[13px]" disabled={isBusy} onClick={() => setAsking({ id: employee.id, action: 'remove' })}>Remove</button>
                       </>
                     )}
-                  </span>
+                  </div>
                 )}
+              </td>
+              <td data-label="Department">{employee.department || '-'}</td>
+              <td data-label="Role">{employee.role === 'admin' ? 'Admin' : 'Employee'}</td>
+              <td data-label="Last active" className="whitespace-nowrap">{formatDateTime(employee.last_active_at)}</td>
+              <td data-label="Last 7 days" className="whitespace-nowrap tabular-nums">{formatDuration(employee.week_seconds)}</td>
+              <td data-label="Account">
+                <span className={`font-medium ${employee.is_active ? 'role-4' : 'role-3'} text-role`}>{employee.is_active ? 'On' : 'Switched off'}</span>
               </td>
             </tr>
           ))}
@@ -134,11 +134,11 @@ function EmployeeTable({ employees, onEdit, onNewPassword }) {
 /** One question in the row, answered with a yes or by keeping things as they are. */
 function Confirm({ question, yes, onYes, onNo }) {
   return (
-    <div role="group" aria-label={question} className="max-w-[300px]">
+    <div role="group" aria-label={question} className="mt-2 max-w-[420px]">
       <p className="font-medium">{question}</p>
-      <div className="mt-1 flex flex-wrap items-center gap-x-4">
-        <button type="button" className="btn-link text-bad" onClick={onYes}>{yes}</button>
-        <button type="button" className="btn-link" onClick={onNo}>Cancel</button>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <button type="button" className="btn btn-danger px-3 text-[13px]" onClick={onYes}>{yes}</button>
+        <button type="button" className={SMALL_BUTTON} onClick={onNo}>Cancel</button>
       </div>
     </div>
   )
