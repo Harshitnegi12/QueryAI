@@ -5,12 +5,15 @@ import { saveFile } from './download.js'
 const WIDTH = 638
 const HEIGHT = 1011
 const POINTS = { width: 153.07, height: 242.65 } // The same size in a PDF.
-const FONT = 'Inter, "Segoe UI", Roboto, Arial, sans-serif'
+const FONT = '"Inter Variable", Inter, "Segoe UI", Roboto, Arial, sans-serif'
+const NAVY = '#0b1f4d'
 const BLUE = '#2563eb'
-const DARK = '#4338ca'
+const SKY = '#38bdf8'
 const INK = '#0f172a'
-const QUIET = '#475569'
-const MARGIN = 52
+const QUIET = '#64748b'
+const LINE = '#e2e8f0'
+const MARGIN = 54
+const MIDDLE = WIDTH / 2
 
 /** What has to be filled in before a card can be made. */
 export const missingDetails = (user) =>
@@ -25,6 +28,7 @@ export const missingDetails = (user) =>
     .map(([name]) => name)
 
 export async function drawIdCard(canvas, user) {
+  await document.fonts.load(`700 46px ${FONT}`)
   const photo = new Image()
   photo.src = `/api/auth/photo/${user.id}?at=${encodeURIComponent(user.photo_at)}`
   await photo.decode()
@@ -36,78 +40,134 @@ export async function drawIdCard(canvas, user) {
   pen.fillRect(0, 0, WIDTH, HEIGHT)
   drawTop(pen)
   drawPhoto(pen, photo)
-
-  pen.textAlign = 'center'
-  pen.fillStyle = INK
-  write(pen, user.name, WIDTH / 2, 552, { size: 46, weight: 700 })
-  pen.fillStyle = BLUE
-  write(pen, user.department, WIDTH / 2, 602, { size: 30, weight: 600 })
+  drawName(pen, user)
   drawDetails(pen, user)
-  pen.fillStyle = BLUE
-  pen.fillRect(0, HEIGHT - 20, WIDTH, 20)
+  drawBottom(pen, user)
+}
+
+function fillShape(pen, colour, ...points) {
+  pen.fillStyle = colour
+  pen.beginPath()
+  points.forEach(([x, y]) => pen.lineTo(x, y))
+  pen.fill()
 }
 
 function drawTop(pen) {
-  const colours = pen.createLinearGradient(0, 0, WIDTH, 330)
-  colours.addColorStop(0, BLUE)
-  colours.addColorStop(1, DARK)
-  pen.fillStyle = colours
-  pen.beginPath()
-  pen.moveTo(0, 0)
-  pen.lineTo(WIDTH, 0)
-  pen.lineTo(WIDTH, 290)
-  pen.quadraticCurveTo(WIDTH / 2, 390, 0, 290)
-  pen.fill()
+  fillShape(pen, SKY, [0, 0], [WIDTH, 0], [WIDTH, 226], [0, 318])
+  fillShape(pen, BLUE, [0, 0], [WIDTH, 0], [WIDTH, 214], [0, 306])
+  fillShape(pen, NAVY, [0, 0], [WIDTH, 0], [WIDTH, 150], [0, 290])
+
+  // The logo: three bars that grow, next to the name.
+  pen.textAlign = 'left'
+  pen.font = `700 46px ${FONT}`
+  const start = MIDDLE - (pen.measureText('QueryAI').width + 66) / 2
+  ;[[22, SKY], [36, '#93c5fd'], [50, '#fff']].forEach(([height, colour], index) => {
+    pen.fillStyle = colour
+    pen.beginPath()
+    pen.roundRect(start + index * 18, 90 - height, 13, height, 4)
+    pen.fill()
+  })
   pen.fillStyle = '#fff'
+  write(pen, 'QueryAI', start + 66, 88, { size: 46, weight: 700 })
   pen.textAlign = 'center'
-  write(pen, 'QueryAI', WIDTH / 2, 88, { size: 50, weight: 700 })
-  write(pen, 'Employee ID card', WIDTH / 2, 130, { size: 25, weight: 500 })
+  pen.fillStyle = '#cbd5f5'
+  write(pen, 'EMPLOYEE IDENTITY CARD', MIDDLE, 130, { size: 19, weight: 600, spacing: 4 })
 }
 
 function drawPhoto(pen, photo) {
-  const [x, y, radius] = [WIDTH / 2, 325, 150]
-  const circle = (size) => {
+  const side = 268
+  const [x, y] = [MIDDLE - side / 2, 164]
+  const frame = (gap, round) => {
     pen.beginPath()
-    pen.arc(x, y, size, 0, 2 * Math.PI)
+    pen.roundRect(x - gap, y - gap, side + 2 * gap, side + 2 * gap, round)
   }
-  pen.fillStyle = '#fff'
-  circle(radius + 12)
-  pen.fill()
   pen.save()
-  circle(radius)
+  pen.shadowColor = 'rgb(15 23 42 / 0.28)'
+  pen.shadowBlur = 26
+  pen.shadowOffsetY = 10
+  pen.fillStyle = '#fff'
+  frame(10, 34)
+  pen.fill()
+  pen.restore()
+  pen.save()
+  frame(0, 26)
   pen.clip()
-  pen.drawImage(photo, x - radius, y - radius, 2 * radius, 2 * radius)
+  pen.drawImage(photo, x, y, side, side)
   pen.restore()
 }
 
+function drawName(pen, user) {
+  pen.textAlign = 'center'
+  pen.fillStyle = INK
+  write(pen, user.name, MIDDLE, 504, { size: 46, weight: 700 })
+  pen.fillStyle = BLUE
+  write(pen, user.department.toUpperCase(), MIDDLE, 546, { size: 24, weight: 700, spacing: 3 })
+}
+
+/** Two details side by side in each row, and the email over the whole width. */
 function drawDetails(pen, user) {
-  const date = new Date(`${user.joining_date}T00:00`)
-  const rows = [
-    ['Employee ID', user.employee_code],
-    ['Role', user.role === 'admin' ? 'Admin' : 'Employee'],
-    ['Phone', user.phone],
-    ['Email', user.email],
-    ['Joined', user.joining_date ? date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'],
+  const joined = new Date(`${user.joining_date}T00:00`)
+  const date = { day: '2-digit', month: 'short', year: 'numeric' }
+  const half = MIDDLE + 18
+  const details = [
+    ['Employee ID', user.employee_code, MARGIN, 0],
+    ['Role', user.role === 'admin' ? 'Admin' : 'Employee', half, 0],
+    ['Phone', user.phone, MARGIN, 1],
+    ['Date of joining', user.joining_date ? joined.toLocaleDateString('en-GB', date) : '-', half, 1],
+    ['Email', user.email, MARGIN, 2],
   ]
-  rows.forEach(([name, value], index) => {
-    const y = 672 + index * 64
-    pen.strokeStyle = '#e2e8f0'
-    pen.lineWidth = 2
-    pen.beginPath()
-    pen.moveTo(MARGIN, y - 40)
-    pen.lineTo(WIDTH - MARGIN, y - 40)
-    pen.stroke()
-    pen.textAlign = 'left'
+  pen.textAlign = 'left'
+  details.forEach(([name, value, x, row]) => {
+    const y = 610 + row * 80
+    const space = row === 2 ? WIDTH - 2 * MARGIN : half - MARGIN - 28
     pen.fillStyle = QUIET
-    write(pen, name, MARGIN, y, { size: 25, weight: 500 })
-    pen.textAlign = 'right'
+    write(pen, name, x, y, { size: 20, weight: 500 })
     pen.fillStyle = INK
-    write(pen, value, WIDTH - MARGIN, y, { size: 27, weight: 600, space: 350 })
+    write(pen, value, x, y + 33, { size: 27, weight: 700, space })
   })
+  pen.fillStyle = LINE
+  for (const y of [574, 654, 734]) pen.fillRect(MARGIN, y, WIDTH - 2 * MARGIN, 2)
+}
+
+function drawBottom(pen, user) {
+  drawBarcode(pen, user.employee_code.toUpperCase(), 834, 82)
+  fillShape(pen, SKY, [0, 966], [WIDTH, 940], [WIDTH, HEIGHT], [0, HEIGHT])
+  fillShape(pen, NAVY, [0, 976], [WIDTH, 950], [WIDTH, HEIGHT], [0, HEIGHT])
+}
+
+// Code 39, which common barcode scanners read. Each sign has 9 bars and gaps, and 1 is a wide one.
+const CODE_39 = {
+  0: '000110100', 1: '100100001', 2: '001100001', 3: '101100000', 4: '000110001', 5: '100110000',
+  6: '001110000', 7: '000100101', 8: '100100100', 9: '001100100', A: '100001001', B: '001001001',
+  C: '101001000', D: '000011001', E: '100011000', F: '001011000', G: '000001101', H: '100001100',
+  I: '001001100', J: '000011100', K: '100000011', L: '001000011', M: '101000010', N: '000010011',
+  O: '100010010', P: '001010010', Q: '000000111', R: '100000110', S: '001000110', T: '000010110',
+  U: '110000001', V: '011000001', W: '111000000', X: '010010001', Y: '110010000', Z: '011010000',
+  '-': '010000101', '.': '110000100', ' ': '011000100', '*': '010010100',
+}
+const WIDE = 2.5
+
+/** The employee ID as bars. An ID with other signs, or a very long one, gets no barcode. */
+function drawBarcode(pen, code, y, height) {
+  const signs = [...`*${code}*`].map((sign) => CODE_39[sign])
+  const units = signs.length * (6 + 3 * WIDE + 1) - 1
+  const unit = Math.min(4, Math.floor((WIDTH - 2 * MARGIN) / units))
+  if (signs.includes(undefined) || unit < 2) return
+  let x = MIDDLE - (units * unit) / 2
+  pen.fillStyle = INK
+  for (const sign of signs) {
+    ;[...sign].forEach((isWide, index) => {
+      const width = unit * (isWide === '1' ? WIDE : 1)
+      if (index % 2 === 0) pen.fillRect(x, y, width, height)
+      x += width
+    })
+    x += unit
+  }
 }
 
 /** Long names get smaller letters, so they never run out of the card. */
-function write(pen, text, x, y, { size, weight, space = WIDTH - 2 * MARGIN }) {
+function write(pen, text, x, y, { size, weight, space = WIDTH - 2 * MARGIN, spacing = 0 }) {
+  pen.letterSpacing = `${spacing}px`
   const setFont = (pixels) => (pen.font = `${weight} ${pixels}px ${FONT}`)
   setFont(size)
   const width = pen.measureText(text).width

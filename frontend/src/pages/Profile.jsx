@@ -54,7 +54,10 @@ function Details({ user }) {
           <Avatar user={user} className="size-14 shrink-0 rounded-full bg-raised font-semibold" />
           <h2 className="text-xl wrap-anywhere">{user.name}</h2>
         </div>
-        <button type="button" className="btn btn-quiet" onClick={() => setIsEditing(true)}>Edit profile</button>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="btn btn-primary" onClick={() => document.getElementById('id-card').scrollIntoView({ behavior: 'smooth' })}>My ID card</button>
+          <button type="button" className="btn btn-quiet" onClick={() => setIsEditing(true)}>Edit profile</button>
+        </div>
       </div>
       {isEditing && <ProfileDialog user={user} title="Edit your profile" closeText="Cancel" onClose={() => setIsEditing(false)} />}
       <dl>
