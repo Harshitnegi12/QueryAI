@@ -1,9 +1,13 @@
-"""Chinook: a well-known sample database of a digital music store."""
+"""The music store: the Chinook sample database with famous Indian and world singers."""
 from app.config import settings
 from app.datasets.base import Dataset, PlanSql
 
 RULES = """\
-The database is Chinook, a digital music store, in SQLite.
+The database is Chinook, a digital music store, in SQLite. It holds famous Indian and world songs.
+- An artist is the main singer or band of an album. A film album such as 'Aashiqui 2' has one Album \
+row for each singer, all with the same title. The film's composer is in Track.Composer.
+- Indian music has the genres Bollywood, Hindi Classics, Punjabi, Tamil, Telugu, Indian Pop, Sufi, \
+Ghazal, Devotional and Indian Classical. 'Indian songs' means all of them.
 - Revenue and sales are money: SUM(Invoice.Total), or SUM(InvoiceLine.UnitPrice * \
 InvoiceLine.Quantity) when split by track, album, artist or genre.
 - The country of a sale is Invoice.BillingCountry. The USA is stored as 'USA'.
@@ -11,11 +15,11 @@ InvoiceLine.Quantity) when split by track, album, artist or genre.
 - The Employee table holds the store's sample staff."""
 
 TABLES = {
-    "Artist": "Bands and performers. Use it for questions about the best or top artists.",
-    "Album": "Albums, each by one artist.",
-    "Genre": "Music styles, such as Rock and Jazz.",
+    "Artist": "Singers and bands, such as Arijit Singh and Queen. Use it for questions about the best or top artists.",
+    "Album": "Albums and films, each row for one singer or band.",
+    "Genre": "Music styles, such as Bollywood, Punjabi and Rock.",
     "MediaType": "File formats a track is sold in, such as MPEG or AAC.",
-    "Track": "Every song and episode in the store, with length, composer, price and genre.",
+    "Track": "Every song in the store, with length, composer, price and genre.",
     "Playlist": "Named lists of tracks.",
     "PlaylistTrack": "Which tracks are on which playlist.",
     "InvoiceLine": "Each track sold, with price and quantity. Sales by track, artist or genre.",

@@ -25,7 +25,8 @@ class Settings(BaseSettings):
     )
 
     shop_path: Path = BACKEND_DIR / "data" / "shop.sqlite"
-    chinook_path: Path = BACKEND_DIR / "data" / "chinook.sqlite"
+    # Made by scripts/make_music.py. For the original Chinook, set CHINOOK_PATH=data/chinook.sqlite
+    chinook_path: Path = BACKEND_DIR / "data" / "music.sqlite"
     app_db_path: Path = BACKEND_DIR / "data" / "app.sqlite"
 
     session_hours: int = 12

@@ -1,7 +1,7 @@
 # QueryAI
 
 Ask a database questions in plain English. QueryAI writes the SQL, checks it, runs it on a
-read-only copy of the Chinook music store database, and shows the result.
+read-only music store database, and shows the result.
 
 ## Folders
 
@@ -80,5 +80,18 @@ Asks the next 10 of 50 questions and shows how often the AI is right with and wi
 
 A second database, an online shopping store with sample data, is switched off. To show it, set `SHOW_SHOP` in
 `frontend/src/data/datasets.js` to `true`. Its data is made by `backend/scripts/make_shop.py`.
+
+## Music data
+
+`backend/data/music.sqlite` is the Chinook sample database with famous singers only: at least 50
+old, 50 middle and 50 new Indian singers, and world stars. The songs are in
+`backend/scripts/songs.txt`. After a change there, run in `backend`:
+
+    .venv\Scripts\python -m scripts.make_music
+    .venv\Scripts\python -m scripts.make_demo
+
+The songs, singers and albums are real. The sales, and the lengths of the added songs, are sample
+values. The original `chinook.sqlite` never changes. To use it again, set
+`CHINOOK_PATH=data/chinook.sqlite` in `.env`.
 
 Credit: [Chinook database](https://github.com/lerocha/chinook-database) by Luis Rocha. World map shapes from Natural Earth.

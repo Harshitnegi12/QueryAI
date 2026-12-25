@@ -9,15 +9,15 @@ const ALL = {
   chinook: {
     name: 'Chinook music store',
     shortName: 'Chinook',
-    about: 'Sample data',
+    about: 'Indian and world hits',
     currency: 'USD',
     years: [2021, 2022, 2023, 2024, 2025],
-    placeholder: 'Ask about sales, artists, customers or tracks',
+    placeholder: 'Ask about singers, songs, sales or customers',
     ideas: [
       { question: 'Top 5 artists by revenue in 2025', hint: 'Bar chart', icon: 'music' },
       { question: 'Which countries brought the most revenue in 2024?', hint: 'Bar chart', icon: 'pin' },
       { question: 'Monthly sales in 2025', hint: 'Month by month', icon: 'history' },
-      { question: 'How many tracks were never sold?', hint: 'One number', icon: 'activity' },
+      { question: 'How many songs does Arijit Singh have?', hint: 'One number', icon: 'activity' },
       { question: 'Top 5 genres by tracks sold', hint: 'Bar chart', icon: 'chart' },
       { question: 'Which customers spent the most?', hint: 'Bar chart', icon: 'people' },
     ],

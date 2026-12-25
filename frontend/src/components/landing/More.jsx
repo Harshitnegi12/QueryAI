@@ -29,7 +29,7 @@ export default function More() {
       </section>
       <footer className="border-t border-line">
         <p className={`${WIDTH} py-[22px] text-[13px] text-quiet`}>
-          QueryAI is a final-year project at KCC ITM. The data is Chinook, a sample database of a music store.
+          QueryAI is a final-year project at KCC ITM. The data is Chinook, a sample database of a music store, filled with famous Indian and world songs. The sales are made up.
         </p>
       </footer>
     </>

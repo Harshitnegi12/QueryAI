@@ -1,8 +1,12 @@
 import os
+from pathlib import Path
 
 import httpx
 import pytest
 from fastapi.testclient import TestClient
+
+# The numbers in the tests come from the original Chinook. test_music.py checks the app's own file.
+os.environ["CHINOOK_PATH"] = str(Path(__file__).parents[1] / "data" / "chinook.sqlite")
 
 from app.config import settings
 from app.db import turso

@@ -1,0 +1,1191 @@
+// Well-known songs that make_music.py adds to the store.
+// # Singer | Genre | Era               (Old, Mid or New for Indian singers, or World)
+// Album | Composer | Song; Song          (a "-" means the composer is left empty)
+// A * marks a hit that costs $1.99. A song that came out alone has an album of the same name.
+
+# Arijit Singh | Bollywood | New
+Aashiqui 2 | Mithoon | *Tum Hi Ho
+Aashiqui 2 | Jeet Gannguli | Chahun Main Ya Naa; Milne Hai Mujhse Aayi; Hum Mar Jayenge
+Yeh Jawaani Hai Deewani | Pritam | Ilahi; Dilliwaali Girlfriend
+Ae Dil Hai Mushkil | Pritam | *Channa Mereya; Ae Dil Hai Mushkil
+Dilwale | Pritam | Gerua
+Brahmastra | Pritam | *Kesariya; Deva Deva
+Hamari Adhuri Kahani | Jeet Gannguli | Hamari Adhuri Kahani
+Agent Vinod | Pritam | Raabta
+Barfi! | Pritam | Phir Le Aya Dil; Saawali Si Raat
+Tamasha | A.R. Rahman | Agar Tum Saath Ho
+Citylights | Jeet Gannguli | Muskurane
+Khamoshiyan | Jeet Gannguli | Khamoshiyan
+Raees | JAM8 | Zaalima
+Roy | Amaal Mallik | Sooraj Dooba Hain
+Jab Harry Met Sejal | Pritam | Hawayein
+Raazi | Shankar-Ehsaan-Loy | Ae Watan
+Kabir Singh | Mithoon | Tujhe Kitna Chahne Lage
+Kalank | Pritam | Kalank; First Class
+Love Aaj Kal (2020) | Pritam | Shayad
+Chhichhore | Pritam | Khairiyat
+War | Vishal-Shekhar | Ghungroo
+Pathaan | Vishal-Shekhar | Jhoome Jo Pathaan
+Jawan | Anirudh Ravichander | Chaleya
+Dunki | Pritam | Lutt Putt Gaya
+Animal | Shreyas Puranik | Satranga
+Padmaavat | Sanjay Leela Bhansali | Binte Dil
+Bajirao Mastani | Sanjay Leela Bhansali | Aayat
+Half Girlfriend | Mithoon | Phir Bhi Tumko Chaahunga
+Humpty Sharma Ki Dulhania | - | Samjhawan
+Kedarnath | Amit Trivedi | Qaafirana
+Zara Hatke Zara Bachke | Sachin-Jigar | Phir Aur Kya Chahiye
+Bhediya | Sachin-Jigar | Apna Bana Le
+Rocky Aur Rani Kii Prem Kahaani | Pritam | Tum Kya Mile
+
+# Shreya Ghoshal | Bollywood | Mid
+Devdas | Ismail Darbar | Bairi Piya; Silsila Ye Chaahat Ka; *Dola Re Dola; Morey Piya
+Jism | M.M. Kreem | Jaadu Hai Nasha Hai; Chalo Tumko Lekar Chalen
+Parineeta | Shantanu Moitra | Piyu Bole
+Guru | A.R. Rahman | Barso Re
+Jab We Met | Pritam | Yeh Ishq Hai
+Bhool Bhulaiyaa | Pritam | Mere Dholna
+Agneepath | Ajay-Atul | Chikni Chameli
+Aashiqui 2 | Ankit Tiwari | Sunn Raha Hai (Female)
+Goliyon Ki Raasleela Ram-Leela | Sanjay Leela Bhansali | Nagada Sang Dhol
+Bajirao Mastani | Sanjay Leela Bhansali | Deewani Mastani; Mohe Rang Do Laal
+Padmaavat | Sanjay Leela Bhansali | *Ghoomar
+PK | Shantanu Moitra | Chaar Kadam
+Happy New Year | Vishal-Shekhar | Manwa Laage
+Kalank | Pritam | Ghar More Pardesiya
+Mimi | A.R. Rahman | Param Sundari
+
+# Sonu Nigam | Bollywood | Mid
+Kal Ho Naa Ho | Shankar-Ehsaan-Loy | *Kal Ho Naa Ho
+Border | Anu Malik | Sandese Aate Hain
+Pardes | Nadeem-Shravan | Yeh Dil
+Main Hoon Na | Anu Malik | Main Hoon Na; Tumse Milke Dilka Jo Haal
+Kabhi Khushi Kabhie Gham | - | You Are My Soniya; Suraj Hua Maddham; Bole Chudiyan
+Agneepath | Ajay-Atul | Abhi Mujh Mein Kahin
+Om Shanti Om | Vishal-Shekhar | Main Agar Kahoon
+3 Idiots | Shantanu Moitra | Zoobi Doobi; Jaane Nahin Denge Tujhe
+Deewana | Sajid-Wajid | Deewana Tera; Ab Mujhe Raat Din
+Saathiya | A.R. Rahman | Saathiya
+Dil Se.. | A.R. Rahman | Satrangi Re
+Refugee | Anu Malik | Panchhi Nadiyaan
+Fanaa | Jatin-Lalit | Mere Haath Mein
+Kabhi Alvida Naa Kehna | Shankar-Ehsaan-Loy | Kabhi Alvida Naa Kehna; Tumhi Dekho Naa
+
+# Udit Narayan | Bollywood | Mid
+Qayamat Se Qayamat Tak | Anand-Milind | Papa Kehte Hain; Ae Mere Humsafar; Akele Hain To Kya Gham Hai; Gazab Ka Hai Din
+Jo Jeeta Wohi Sikandar | Jatin-Lalit | *Pehla Nasha
+Dilwale Dulhania Le Jayenge | Jatin-Lalit | Ruk Ja O Dil Deewane; Mehndi Laga Ke Rakhna
+Kuch Kuch Hota Hai | Jatin-Lalit | *Kuch Kuch Hota Hai; Koi Mil Gaya
+Dil To Pagal Hai | Uttam Singh | Bholi Si Surat
+Raja Hindustani | Nadeem-Shravan | Pardesi Pardesi; Aaye Ho Meri Zindagi Mein
+Darr | Shiv-Hari | Jaadu Teri Nazar; Tu Mere Samne
+Lagaan | A.R. Rahman | Mitwa; Ghanan Ghanan
+Swades | A.R. Rahman | Yeh Taara Woh Taara
+Gadar: Ek Prem Katha | Uttam Singh | Udja Kale Kawan; Main Nikla Gaddi Leke
+Kaho Naa... Pyaar Hai | Rajesh Roshan | Kaho Naa Pyaar Hai
+Tere Naam | Himesh Reshammiya | Tere Naam
+
+# Kumar Sanu | Bollywood | Mid
+Aashiqui | Nadeem-Shravan | Ab Tere Bin; *Dheere Dheere Se; Nazar Ke Saamne; Bas Ek Sanam Chahiye
+Saajan | Nadeem-Shravan | Mera Dil Bhi Kitna Pagal Hai
+Phool Aur Kaante | Nadeem-Shravan | Tumse Milne Ko Dil Karta Hai
+Baazigar | Anu Malik | Baazigar O Baazigar; Yeh Kaali Kaali Aankhen
+1942: A Love Story | R.D. Burman | Ek Ladki Ko Dekha; Kuch Na Kaho
+Dilwale Dulhania Le Jayenge | Jatin-Lalit | *Tujhe Dekha To
+Deewana | Nadeem-Shravan | Sochenge Tumhe Pyar; Teri Umeed Tera Intezaar
+Pardes | Nadeem-Shravan | Do Dil Mil Rahe Hain
+Dil Hai Ke Manta Nahin | Nadeem-Shravan | Dil Hai Ke Manta Nahin
+Main Khiladi Tu Anari | Anu Malik | Chura Ke Dil Mera
+
+# Alka Yagnik | Bollywood | Mid
+Tezaab | Laxmikant-Pyarelal | Ek Do Teen
+Khal Nayak | Laxmikant-Pyarelal | Choli Ke Peeche Kya Hai
+Taal | A.R. Rahman | Taal Se Taal Mila
+Lagaan | A.R. Rahman | O Re Chhori
+Dhadkan | Nadeem-Shravan | Dil Ne Yeh Kaha Hai Dil Se
+Raaz | Nadeem-Shravan | Aapke Pyaar Mein; Jo Bhi Kasmein
+
+# Kavita Krishnamurthy | Bollywood | Mid
+Mr. India | Laxmikant-Pyarelal | Hawa Hawai
+1942: A Love Story | R.D. Burman | Pyar Hua Chupke Se
+Hum Dil De Chuke Sanam | Ismail Darbar | Nimbooda
+Khamoshi: The Musical | Jatin-Lalit | Aaj Main Upar
+
+# Abhijeet Bhattacharya | Bollywood | Mid
+Yes Boss | Jatin-Lalit | Main Koi Aisa Geet Gaoon; Chaand Taare
+Phir Bhi Dil Hai Hindustani | Jatin-Lalit | Phir Bhi Dil Hai Hindustani
+Baadshah | Anu Malik | Wo Ladki Jo
+
+# KK | Bollywood | Mid
+Pal | Leslie Lewis | *Pal; Yaaron
+Hum Dil De Chuke Sanam | Ismail Darbar | Tadap Tadap
+Gangster | Pritam | Tu Hi Meri Shab Hai
+Woh Lamhe | Pritam | Kya Mujhe Pyar Hai
+Life in a... Metro | Pritam | Alvida; O Meri Jaan
+Om Shanti Om | Vishal-Shekhar | Aankhon Mein Teri
+Jannat | Pritam | Zara Sa
+Bachna Ae Haseeno | Vishal-Shekhar | Khuda Jaane
+Dus | Vishal-Shekhar | Dus Bahane
+Jhankaar Beats | Vishal-Shekhar | Tu Aashiqui Hai
+Bajrangi Bhaijaan | Pritam | Tu Jo Mila
+The Train | Mithoon | Beete Lamhein
+Bhool Bhulaiyaa | Pritam | Labon Ko
+
+# Shaan | Bollywood | Mid
+Tanha Dil | - | Tanha Dil
+Fanaa | Jatin-Lalit | Chand Sifarish
+Saawariya | Monty Sharma | Jab Se Tere Naina
+3 Idiots | Shantanu Moitra | Behti Hawa Sa Tha Woh
+Taare Zameen Par | Shankar-Ehsaan-Loy | Bum Bum Bole
+
+# Mohit Chauhan | Bollywood | Mid
+Jab We Met | Pritam | *Tum Se Hi
+Rockstar | A.R. Rahman | Sadda Haq; Nadaan Parindey; Jo Bhi Main
+Delhi-6 | A.R. Rahman | Masakali
+Love Aaj Kal | Pritam | Yeh Dooriyan
+Rang De Basanti | A.R. Rahman | Khoon Chala
+Barfi! | Pritam | Ala Barfi
+Tamasha | A.R. Rahman | Matargashti
+
+# A.R. Rahman | Bollywood | Mid
+Dil Se.. | A.R. Rahman | Dil Se Re
+Vande Mataram | A.R. Rahman | *Maa Tujhe Salaam
+Rockstar | A.R. Rahman | *Kun Faya Kun
+Slumdog Millionaire | A.R. Rahman | *Jai Ho; Ringa Ringa
+Swades | A.R. Rahman | Yeh Jo Des Hai Tera
+Delhi-6 | A.R. Rahman | Rehna Tu
+Guru | A.R. Rahman | Tere Bina
+Bombay | A.R. Rahman | Bombay Theme
+Highway | A.R. Rahman | Maahi Ve
+
+# Sukhwinder Singh | Bollywood | Mid
+Dil Se.. | A.R. Rahman | *Chaiyya Chaiyya
+Chak De! India | Salim-Sulaiman | Chak De! India
+Omkara | Vishal Bhardwaj | Omkara
+Rab Ne Bana Di Jodi | Salim-Sulaiman | Haule Haule
+Dabangg | Sajid-Wajid | Hud Hud Dabangg
+Haider | Vishal Bhardwaj | Bismil
+
+# Shankar Mahadevan | Bollywood | Mid
+Breathless | - | Breathless
+Taare Zameen Par | Shankar-Ehsaan-Loy | Taare Zameen Par; Maa
+Mission Kashmir | Shankar-Ehsaan-Loy | Bumbro
+Kal Ho Naa Ho | Shankar-Ehsaan-Loy | Pretty Woman
+Dil Chahta Hai | Shankar-Ehsaan-Loy | Dil Chahta Hai; Koi Kahe Kehta Rahe
+
+# Sunidhi Chauhan | Bollywood | Mid
+Fiza | Anu Malik | Mehboob Mere
+Dhoom | Pritam | Dhoom Machale
+Omkara | Vishal Bhardwaj | Beedi Jalaile
+Tees Maar Khan | Vishal-Shekhar | Sheila Ki Jawani
+Dhoom 3 | Pritam | Kamli
+Dil Dhadakne Do | Shankar-Ehsaan-Loy | Girls Like To Swing
+Chameli | Sandesh Shandilya | Bhaage Re Mann
+
+# Atif Aslam | Bollywood | Mid
+Zeher | - | Woh Lamhe
+Race | Pritam | Pehli Nazar Mein
+Ajab Prem Ki Ghazab Kahani | Pritam | *Tu Jaane Na; Tera Hone Laga Hoon
+Bas Ek Pal | Mithoon | Tere Bin
+Badlapur | Sachin-Jigar | Jeena Jeena
+Tiger Zinda Hai | Vishal-Shekhar | Dil Diyan Gallan
+Rustom | Arko | Tere Sang Yaara
+Race 2 | Pritam | Be Intehaan
+
+# Javed Ali | Bollywood | Mid
+Jodhaa Akbar | A.R. Rahman | Jashn-E-Bahaaraa
+Ghajini | A.R. Rahman | Guzarish
+Delhi-6 | A.R. Rahman | Arziyan
+Jab We Met | Pritam | Nagada Nagada
+Ishaqzaade | Amit Trivedi | Ishaqzaade
+
+# Benny Dayal | Bollywood | New
+Yeh Jawaani Hai Deewani | Pritam | Badtameez Dil
+Bang Bang! | Vishal-Shekhar | Bang Bang
+Race 2 | Pritam | Lat Lag Gayee
+Jaane Tu... Ya Jaane Na | A.R. Rahman | Pappu Can't Dance
+
+# Rekha Bhardwaj | Bollywood | Mid
+Yeh Jawaani Hai Deewani | Pritam | Kabira
+Delhi-6 | - | Genda Phool
+Omkara | Vishal Bhardwaj | Namak
+
+# Neha Kakkar | Bollywood | New
+Queen | Amit Trivedi | London Thumakda
+Simmba | Tanishk Bagchi | Aankh Marey
+Satyameva Jayate | Tanishk Bagchi | Dilbar
+
+# Armaan Malik | Bollywood | New
+M.S. Dhoni: The Untold Story | Amaal Mallik | Jab Tak
+Hero | Amaal Mallik | Main Hoon Hero Tera
+Azhar | Amaal Mallik | Bol Do Na Zara
+Kabir Singh | Vishal Mishra | Pehla Pyaar
+De De Pyaar De | Amaal Mallik | Chale Aana
+
+# Palak Muchhal | Bollywood | New
+M.S. Dhoni: The Untold Story | Amaal Mallik | Kaun Tujhe
+Prem Ratan Dhan Payo | Himesh Reshammiya | Prem Ratan Dhan Payo
+
+# Jubin Nautiyal | Bollywood | New
+Shershaah | Tanishk Bagchi | *Raataan Lambiyan
+Marjaavaan | Payal Dev | Tum Hi Aana
+Lut Gaye | Tanishk Bagchi | Lut Gaye
+
+# Vishal Mishra | Bollywood | New
+Kabir Singh | Vishal Mishra | Kaise Hua
+Animal | Vishal Mishra | Pehle Bhi Main
+
+# Sachet Tandon | Bollywood | New
+Kabir Singh | Sachet-Parampara | Bekhayali
+
+# Ankit Tiwari | Bollywood | New
+Aashiqui 2 | Ankit Tiwari | Sunn Raha Hai
+Ek Villain | Ankit Tiwari | Galliyan
+
+# Himesh Reshammiya | Bollywood | Mid
+Aashiq Banaya Aapne | Himesh Reshammiya | Aashiq Banaya Aapne
+Aap Kaa Surroor | Himesh Reshammiya | Tera Suroor; Samjho Na; Naam Hai Tera
+
+# Papon | Bollywood | New
+Dum Laga Ke Haisha | Anu Malik | Moh Moh Ke Dhaage
+Barfi! | Pritam | Kyon
+
+# Monali Thakur | Bollywood | New
+Lootera | Amit Trivedi | Sawaar Loon
+
+# Amit Mishra | Bollywood | New
+Ae Dil Hai Mushkil | Pritam | Bulleya
+Dilwale | Pritam | Manma Emotion Jaage
+
+# Shilpa Rao | Bollywood | New
+Pathaan | Vishal-Shekhar | Besharam Rang
+Lootera | Amit Trivedi | Manmarziyan
+
+# Vishal Dadlani | Bollywood | New
+Tiger Zinda Hai | Vishal-Shekhar | Swag Se Swagat
+Bajirao Mastani | Sanjay Leela Bhansali | Malhari
+
+# Mika Singh | Bollywood | Mid
+Saawan Mein Lag Gayi Aag | - | Saawan Mein Lag Gayi Aag
+Jab We Met | Pritam | Mauja Hi Mauja
+Rowdy Rathore | Sajid-Wajid | Chinta Ta Ta Chita Chita
+Desi Boyz | Pritam | Subha Hone Na De
+
+# Usha Uthup | Bollywood | Old
+Shalimar | R.D. Burman | One Two Cha Cha Cha
+7 Khoon Maaf | Vishal Bhardwaj | Darling
+
+# Lata Mangeshkar | Hindi Classics | Old
+Mughal-e-Azam | Naushad | *Pyar Kiya To Darna Kya; Mohe Panghat Pe
+Woh Kaun Thi? | Madan Mohan | *Lag Ja Gale; Naina Barse
+Anpadh | Madan Mohan | Aap Ki Nazron Ne Samjha
+Guide | S.D. Burman | Piya Tose Naina Laage Re; Aaj Phir Jeene Ki Tamanna Hai
+Pakeezah | Ghulam Mohammed | Chalte Chalte; Inhi Logon Ne; Thade Rahiyo
+Mahal | Khemchand Prakash | Aayega Aanewala
+Madhumati | Salil Chowdhury | Aaja Re Pardesi
+Satyam Shivam Sundaram | Laxmikant-Pyarelal | Satyam Shivam Sundaram; Yashomati Maiya Se Bole
+Silsila | Shiv-Hari | Yeh Kahan Aa Gaye Hum
+Dil Se.. | A.R. Rahman | Jiya Jale
+Lekin... | Hridaynath Mangeshkar | Yaara Seeli Seeli
+Rang De Basanti | A.R. Rahman | Luka Chuppi
+Hum Aapke Hain Koun..! | Raamlaxman | Didi Tera Devar Deewana; Maye Ni Maye
+Maine Pyar Kiya | Raamlaxman | Kabootar Ja Ja Ja
+Dilwale Dulhania Le Jayenge | Jatin-Lalit | Mere Khwabon Mein Jo Aaye; Ho Gaya Hai Tujhko
+Veer-Zaara | Madan Mohan | Tere Liye; Kyun Hawa
+Bobby | Laxmikant-Pyarelal | Hum Tum Ek Kamre Mein Band Ho
+Kabhi Khushi Kabhie Gham | Jatin-Lalit | Kabhi Khushi Kabhie Gham
+Shree 420 | Shankar-Jaikishan | Pyar Hua Ikrar Hua
+
+# Kishore Kumar | Hindi Classics | Old
+Aradhana | S.D. Burman | *Mere Sapno Ki Rani; Roop Tera Mastana; Kora Kagaz Tha Ye Man Mera
+Kati Patang | R.D. Burman | Yeh Shaam Mastani; Pyar Deewana Hota Hai; Yeh Jo Mohabbat Hai
+Amar Prem | R.D. Burman | Chingari Koi Bhadke; Kuch To Log Kahenge; Yeh Kya Hua
+Don | Kalyanji-Anandji | Khaike Paan Banaraswala; Arre Diwano Mujhe Pehchano
+Sholay | R.D. Burman | Yeh Dosti Hum Nahi Todenge
+Gol Maal | R.D. Burman | Aanewala Pal
+Ghar | R.D. Burman | Phir Wahi Raat Hai; Aap Ki Aankhon Mein Kuch
+Muqaddar Ka Sikandar | Kalyanji-Anandji | O Saathi Re; Rote Hue Aate Hain Sab
+Blackmail | Kalyanji-Anandji | *Pal Pal Dil Ke Paas
+Safar | Kalyanji-Anandji | Zindagi Ka Safar
+Aap Ki Kasam | R.D. Burman | Zindagi Ke Safar Mein; Jai Jai Shiv Shankar
+Mili | S.D. Burman | Badi Sooni Sooni Hai
+Andaz | Shankar-Jaikishan | Zindagi Ek Safar Hai Suhana
+Chalti Ka Naam Gaadi | S.D. Burman | Ek Ladki Bheegi Bhaagi Si; Haal Kaisa Hai Janaab Ka
+Padosan | R.D. Burman | Mere Samne Wali Khidki Mein; Ek Chatur Naar
+Sharaabi | Bappi Lahiri | Inteha Ho Gayi Intezaar Ki; Manzilein Apni Jagah Hain; De De Pyar De
+Silsila | Shiv-Hari | Dekha Ek Khwab
+Mr. India | Laxmikant-Pyarelal | Zindagi Ki Yahi Reet Hai
+
+# Mohammed Rafi | Hindi Classics | Old
+Teesri Manzil | R.D. Burman | O Haseena Zulfonwali; Tumne Mujhe Dekha; Aaja Aaja
+Suraj | Shankar-Jaikishan | Baharo Phool Barsao
+Junglee | Shankar-Jaikishan | Chahe Koi Mujhe Junglee Kahe; Ehsaan Tera Hoga Mujh Par
+Kashmir Ki Kali | O.P. Nayyar | *Yeh Chand Sa Roshan Chehra; Deewana Hua Badal
+Guide | S.D. Burman | Tere Mere Sapne; Din Dhal Jaye
+Dosti | Laxmikant-Pyarelal | Chahunga Main Tujhe
+Hum Kisise Kum Naheen | R.D. Burman | Kya Hua Tera Wada
+Karz | Laxmikant-Pyarelal | Dard-E-Dil
+Pyaasa | S.D. Burman | Yeh Duniya Agar Mil Bhi Jaye
+Baiju Bawra | Naushad | Man Tarpat Hari Darshan; O Duniya Ke Rakhwale
+Chaudhvin Ka Chand | Ravi | Chaudhvin Ka Chand Ho
+Hum Dono | Jaidev | Abhi Na Jao Chhod Kar; Main Zindagi Ka Saath Nibhata
+Heer Raanjha | Madan Mohan | Yeh Duniya Yeh Mehfil
+An Evening in Paris | Shankar-Jaikishan | An Evening in Paris
+Amar Akbar Anthony | Laxmikant-Pyarelal | Parda Hai Parda
+Brahmachari | Shankar-Jaikishan | Dil Ke Jharoke Mein; Aaj Kal Tere Mere Pyar Ke Charche
+
+# Asha Bhosle | Hindi Classics | Old
+Caravan | R.D. Burman | Piya Tu Ab To Aaja
+Yaadon Ki Baaraat | R.D. Burman | *Chura Liya Hai Tumne
+Hare Rama Hare Krishna | R.D. Burman | Dum Maro Dum
+Umrao Jaan | Khayyam | Dil Cheez Kya Hai; In Aankhon Ki Masti; Yeh Kya Jagah Hai Doston
+Don | Kalyanji-Anandji | Yeh Mera Dil
+Rangeela | A.R. Rahman | Rangeela Re; Tanha Tanha
+Ijaazat | R.D. Burman | Mera Kuch Saamaan; Katra Katra
+Howrah Bridge | O.P. Nayyar | Aaiye Meherbaan
+Mere Sanam | O.P. Nayyar | Jaiye Aap Kahan Jayenge; Yeh Hai Reshmi Zulfon Ka Andhera
+
+# Mukesh | Hindi Classics | Old
+Anand | Salil Chowdhury | Kahin Door Jab Din Dhal Jaye; Maine Tere Liye Hi
+Kabhi Kabhie | Khayyam | *Kabhi Kabhie Mere Dil Mein; Main Pal Do Pal Ka Shair Hoon
+Mera Naam Joker | Shankar-Jaikishan | Jeena Yahan Marna Yahan; Jaane Kahan Gaye Woh Din
+Shree 420 | Shankar-Jaikishan | Mera Joota Hai Japani
+Awaara | Shankar-Jaikishan | Awaara Hoon
+Anari | Shankar-Jaikishan | Kisi Ki Muskurahaton Pe; Sab Kuch Seekha Humne
+Teesri Kasam | Shankar-Jaikishan | Sajan Re Jhoot Mat Bolo; Duniya Banane Wale
+Sangam | Shankar-Jaikishan | Dost Dost Na Raha; Bol Radha Bol
+Saraswatichandra | Kalyanji-Anandji | Chandan Sa Badan
+Dharam Karam | R.D. Burman | Ek Din Bik Jayega
+
+# Manna Dey | Hindi Classics | Old
+Waqt | Ravi | Ae Meri Zohra Jabeen
+Kabuliwala | Salil Chowdhury | Ae Mere Pyare Watan
+Anand | Salil Chowdhury | Zindagi Kaisi Hai Paheli
+Upkar | Kalyanji-Anandji | Kasme Vaade Pyar Wafa
+Dil Hi To Hai | Roshan | Laaga Chunari Mein Daag
+
+# Hemant Kumar | Hindi Classics | Old
+Pyaasa | S.D. Burman | Jaane Woh Kaise Log
+Jaal | S.D. Burman | Yeh Raat Yeh Chandni
+Bees Saal Baad | Hemant Kumar | Beqarar Karke Humein
+
+# Geeta Dutt | Hindi Classics | Old
+Baazi | S.D. Burman | Tadbeer Se Bigdi Hui Taqdeer
+Kaagaz Ke Phool | S.D. Burman | Waqt Ne Kiya
+Aar Paar | O.P. Nayyar | Babuji Dheere Chalna
+Sahib Bibi Aur Ghulam | Hemant Kumar | Na Jao Saiyan
+
+# R.D. Burman | Hindi Classics | Old
+Sholay | R.D. Burman | Mehbooba Mehbooba
+Shaan | R.D. Burman | Yamma Yamma
+
+# Bappi Lahiri | Hindi Classics | Old
+Disco Dancer | Bappi Lahiri | Yaad Aa Raha Hai
+The Dirty Picture | Vishal-Shekhar | Ooh La La
+
+# Suresh Wadkar | Hindi Classics | Old
+Prem Rog | Laxmikant-Pyarelal | Main Hoon Prem Rogi
+Sadma | Ilaiyaraaja | Ae Zindagi Gale Laga Le
+
+# Talat Mahmood | Hindi Classics | Old
+Sujata | S.D. Burman | Jalte Hain Jiske Liye
+
+# K.J. Yesudas | Hindi Classics | Old
+Chitchor | Ravindra Jain | Gori Tera Gaon Bada Pyara; Jab Deep Jale Aana
+Sadma | Ilaiyaraaja | Surmayee Ankhiyon Mein
+
+# S.P. Balasubrahmanyam | Bollywood | Mid
+Ek Duuje Ke Liye | Laxmikant-Pyarelal | Tere Mere Beech Mein
+Maine Pyar Kiya | Raamlaxman | Dil Deewana; Mere Rang Mein Rangne Wali
+Hum Aapke Hain Koun..! | Raamlaxman | Pehla Pehla Pyar
+Saajan | Nadeem-Shravan | Tumse Milne Ki Tamanna Hai
+Roja (Hindi) | A.R. Rahman | Roja Jaaneman; Yeh Haseen Wadiyan
+
+# S.P. Balasubrahmanyam | Tamil | Mid
+Thalapathi | Ilaiyaraaja | Rakkamma Kaiya Thattu; Sundari Kannal
+Mouna Ragam | Ilaiyaraaja | Nilaave Vaa; Mandram Vantha
+
+# K.J. Yesudas | Tamil | Old
+Moondram Pirai | Ilaiyaraaja | Kanne Kalaimaane
+
+# Hariharan | Bollywood | Mid
+Bombay | A.R. Rahman | Tu Hi Re
+Taal | A.R. Rahman | Nahin Saamne
+
+# K.S. Chithra | Bollywood | Mid
+Bombay | A.R. Rahman | Kehna Hi Kya
+Virasat | Anu Malik | Payalein Chunmun
+
+# K.S. Chithra | Tamil | Mid
+Autograph | Bharadwaj | Ovvoru Pookalume
+
+# Sid Sriram | Telugu | New
+Geetha Govindam | Gopi Sundar | Inkem Inkem Inkem Kaavaale
+Ala Vaikunthapurramuloo | Thaman S | Samajavaragamana
+Pushpa: The Rise | Devi Sri Prasad | *Srivalli
+
+# Sid Sriram | Tamil | New
+Kadal | A.R. Rahman | Adiye
+I | A.R. Rahman | Ennodu Nee Irundhaal
+Achcham Yenbadhu Madamaiyada | A.R. Rahman | Thalli Pogathey
+Viswasam | D. Imman | Kannaana Kanney
+
+# Rahul Sipligunj | Telugu | New
+RRR | M.M. Keeravani | *Naatu Naatu
+
+# Anirudh Ravichander | Tamil | New
+Master | Anirudh Ravichander | Vaathi Coming
+Beast | Anirudh Ravichander | Arabic Kuthu
+Petta | Anirudh Ravichander | Marana Mass
+Jailer | Anirudh Ravichander | Hukum
+
+# Dhanush | Tamil | New
+3 | Anirudh Ravichander | *Why This Kolaveri Di
+Maari 2 | Yuvan Shankar Raja | Rowdy Baby
+
+# Diljit Dosanjh | Punjabi | New
+G.O.A.T. | - | *G.O.A.T.; Born To Shine; Clash
+MoonChild Era | - | Lover; Vibe
+Udta Punjab | Amit Trivedi | Ikk Kudi
+Proper Patola | - | Proper Patola
+Do You Know | - | Do You Know
+Patiala Peg | - | Patiala Peg
+5 Taara | - | 5 Taara
+Laembadgini | - | Laembadgini
+Crew | - | Naina
+
+# Sidhu Moose Wala | Punjabi | New
+PBX 1 | - | Badfella; Selfmade; Dawood; Jatt Da Muqabala
+Moosetape | - | *295; Moosedrilla
+So High | - | So High
+Levels | - | Levels
+The Last Ride | - | The Last Ride
+
+# AP Dhillon | Punjabi | New
+Brown Munde | - | *Brown Munde
+Excuses | - | Excuses
+Hidden Gems | - | Desires
+Insane | - | Insane
+Summer High | - | Summer High
+With You | - | With You
+
+# Karan Aujla | Punjabi | New
+Making Memories | - | Softly; Admirin' You; Try Me
+Don't Look | - | Don't Look
+Bad Newz | Karan Aujla | Tauba Tauba
+
+# Guru Randhawa | Punjabi | New
+Lahore | - | Lahore
+High Rated Gabru | - | High Rated Gabru
+Suit Suit | - | Suit Suit
+Ishare Tere | - | Ishare Tere
+Patola | - | Patola
+
+# Daler Mehndi | Punjabi | Mid
+Bolo Ta Ra Ra | - | Bolo Ta Ra Ra
+Dardi Rab Rab | - | Dardi Rab Rab
+Tunak Tunak Tun | - | *Tunak Tunak Tun
+Ho Jayegi Balle Balle | - | Ho Jayegi Balle Balle
+Rang De Basanti | A.R. Rahman | Rang De Basanti
+
+# Gurdas Maan | Punjabi | Mid
+Apna Punjab | - | Apna Punjab
+Dil Da Mamla Hai | - | Dil Da Mamla Hai
+
+# Harrdy Sandhu | Punjabi | New
+Soch | B Praak | Soch
+Joker | B Praak | Joker
+Backbone | B Praak | Backbone
+Naah | B Praak | Naah
+Kya Baat Ay | B Praak | Kya Baat Ay
+Bijlee Bijlee | B Praak | Bijlee Bijlee
+
+# B Praak | Punjabi | New
+Mann Bharryaa | B Praak | Mann Bharryaa
+Filhall | B Praak | Filhall
+Kesari | Arko | Teri Mitti
+Shershaah | - | Ranjha
+
+# Ammy Virk | Punjabi | New
+Qismat | B Praak | Qismat
+
+# Badshah | Hip Hop/Rap | New
+DJ Waley Babu | - | DJ Waley Babu
+Genda Phool | - | Genda Phool
+Jugnu | - | Jugnu
+Kapoor & Sons | - | Kar Gayi Chull
+
+# Yo Yo Honey Singh | Hip Hop/Rap | New
+International Villager | - | Brown Rang
+Desi Kalakaar | - | Desi Kalakaar; Love Dose
+Chennai Express | - | Lungi Dance
+Blue Eyes | - | Blue Eyes
+Sonu Ke Titu Ki Sweety | - | Dil Chori
+
+# DIVINE | Hip Hop/Rap | New
+Gully Boy | - | Mere Gully Mein
+Kohinoor | - | Kohinoor
+Punya Paap | - | Mirchi
+
+# Ranveer Singh | Hip Hop/Rap | New
+Gully Boy | - | Apna Time Aayega
+
+# Lucky Ali | Indian Pop | Mid
+Sunoh | - | *O Sanam
+Sifar | - | Dekha Hai Aise Bhi
+Kaho Naa... Pyaar Hai | - | Ek Pal Ka Jeena; Na Tum Jaano Na Hum
+Tamasha | A.R. Rahman | Safarnama
+
+# Alisha Chinai | Indian Pop | Mid
+Made in India | Biddu | Made in India
+Bunty Aur Babli | Shankar-Ehsaan-Loy | Kajra Re
+
+# Falguni Pathak | Indian Pop | Mid
+Yaad Piya Ki Aane Lagi | - | Yaad Piya Ki Aane Lagi
+Maine Payal Hai Chhankai | - | Maine Payal Hai Chhankai
+
+# Nazia Hassan | Indian Pop | Old
+Disco Deewane | Biddu | Disco Deewane
+Qurbani | Biddu | Aap Jaisa Koi
+
+# Euphoria | Indian Pop | Mid
+Dhoom | - | Dhoom Pichak Dhoom
+Phir Dhoom | - | Maaeri
+
+# Silk Route | Indian Pop | Mid
+Boondein | - | Dooba Dooba
+
+# Indian Ocean | Indian Pop | Mid
+Kandisa | - | Kandisa
+Black Friday | Indian Ocean | Bandeh
+
+# Prateek Kuhad | Indian Pop | New
+cold/mess | Prateek Kuhad | cold/mess
+Kasoor | Prateek Kuhad | Kasoor
+
+# Anuv Jain | Indian Pop | New
+Baarishein | Anuv Jain | Baarishein
+Alag Aasmaan | Anuv Jain | Alag Aasmaan
+Husn | Anuv Jain | Husn
+
+# The Local Train | Indian Pop | New
+Aalas Ka Pedh | - | Choo Lo; Aaoge Tum Kabhi
+
+# Darshan Raval | Indian Pop | New
+Tera Zikr | Darshan Raval | Tera Zikr
+Loveyatri | - | Chogada
+
+# Ritviz | Indian Pop | New
+Udd Gaye | Ritviz | Udd Gaye
+Liggi | Ritviz | Liggi
+
+# Nusrat Fateh Ali Khan | Sufi | Old
+Mustt Mustt | - | Mustt Mustt
+Sangam | - | *Afreen Afreen
+Dhadkan | - | Dulhe Ka Sehra
+Dum Mast Qalandar | - | Dum Mast Qalandar
+Tumhe Dillagi | - | Tumhe Dillagi
+Ye Jo Halka Halka Saroor Hai | - | Ye Jo Halka Halka Saroor Hai
+Piya Re Piya Re | - | Piya Re Piya Re
+
+# Rahat Fateh Ali Khan | Sufi | Mid
+Ishqiya | Vishal Bhardwaj | Dil To Bachcha Hai Ji
+Omkara | Vishal Bhardwaj | Naina Thag Lenge
+Dabangg | Sajid-Wajid | Tere Mast Mast Do Nain
+Bodyguard | Himesh Reshammiya | Teri Meri
+Singh Is Kinng | Pritam | Teri Ore
+My Name Is Khan | Shankar-Ehsaan-Loy | Sajda
+Love Aaj Kal | Pritam | Aaj Din Chadheya
+Namastey London | Himesh Reshammiya | Main Jahaan Rahoon
+Back 2 Love | - | Zaroori Tha
+
+# Kailash Kher | Sufi | Mid
+Kailasa | - | *Teri Deewani; Tauba Tauba
+Jhoomo Re | - | Saiyyan
+Waisa Bhi Hota Hai Part II | Vishal-Shekhar | Allah Ke Bande
+Salaam-E-Ishq | Shankar-Ehsaan-Loy | Ya Rabba
+
+# Jagjit Singh | Ghazal | Old
+Arth | - | *Tum Itna Jo Muskura Rahe Ho; Jhuki Jhuki Si Nazar
+Saath Saath | Kuldeep Singh | Tum Ko Dekha To Yeh Khayal Aaya
+Prem Geet | Jagjit Singh | Hothon Se Chhu Lo Tum
+Sarfarosh | Jatin-Lalit | Hoshwalon Ko Khabar Kya
+Dushman | Uttam Singh | Chitthi Na Koi Sandesh
+The Unforgettables | Jagjit Singh | Baat Niklegi To Phir
+Mirza Ghalib | Jagjit Singh | Hazaron Khwahishen Aisi; Dil-E-Nadaan Tujhe Hua Kya
+
+# Pankaj Udhas | Ghazal | Old
+Naam | Laxmikant-Pyarelal | Chitthi Aayi Hai
+Chandi Jaisa Rang Hai Tera | Pankaj Udhas | Chandi Jaisa Rang Hai Tera
+
+# Ghulam Ali | Ghazal | Old
+Nikaah | - | Chupke Chupke Raat Din
+Hungama Hai Kyon Barpa | - | Hungama Hai Kyon Barpa
+
+# Mehdi Hassan | Ghazal | Old
+Ranjish Hi Sahi | - | Ranjish Hi Sahi
+
+# Begum Akhtar | Ghazal | Old
+Ae Mohabbat Tere Anjaam Pe Rona Aaya | - | Ae Mohabbat Tere Anjaam Pe Rona Aaya
+
+# Ravi Shankar | Indian Classical | Old
+The Sounds of India | Ravi Shankar | Dadra; Bhimpalasi; Sindhi-Bhairavi
+
+# M.S. Subbulakshmi | Indian Classical | Old
+Kurai Ondrum Illai | - | Kurai Ondrum Illai
+Bhaja Govindam | - | Bhaja Govindam
+Venkateswara Suprabhatam | - | Venkateswara Suprabhatam
+
+# Hariharan | Devotional | Mid
+Shree Hanuman Chalisa | - | Hanuman Chalisa
+
+# Anup Jalota | Devotional | Old
+Aisi Lagi Lagan | - | Aisi Lagi Lagan
+
+# K.J. Yesudas | Devotional | Old
+Harivarasanam | - | Harivarasanam
+
+# K.L. Saigal | Hindi Classics | Old
+Shahjehan | Naushad | Jab Dil Hi Toot Gaya; Gham Diye Mustaqil
+
+# Noor Jehan | Hindi Classics | Old
+Anmol Ghadi | Naushad | Awaaz De Kahan Hai; Jawan Hai Mohabbat
+
+# Suraiya | Hindi Classics | Old
+Badi Behen | Husnlal Bhagatram | Woh Paas Rahen Ya Door Rahen
+Mirza Ghalib | Ghulam Mohammed | Nuktacheen Hai Gham-E-Dil
+
+# Shamshad Begum | Hindi Classics | Old
+C.I.D. | O.P. Nayyar | Kahin Pe Nigahen Kahin Pe Nishana
+Patanga | C. Ramchandra | Mere Piya Gaye Rangoon
+Aar Paar | O.P. Nayyar | Kabhi Aar Kabhi Paar
+
+# Zohrabai Ambalewali | Hindi Classics | Old
+Rattan | Naushad | Ankhiyan Milake
+
+# C. Ramchandra | Hindi Classics | Old
+Albela | C. Ramchandra | Shola Jo Bhadke
+
+# Mahendra Kapoor | Hindi Classics | Old
+Upkar | Kalyanji-Anandji | Mere Desh Ki Dharti
+Gumrah | Ravi | Chalo Ek Baar Phir Se
+Hamraaz | Ravi | Neele Gagan Ke Tale
+
+# Bhupinder Singh | Hindi Classics | Old
+Mausam | Madan Mohan | Dil Dhoondta Hai
+Kinara | R.D. Burman | Naam Gum Jaayega
+Gharaonda | Jaidev | Do Deewane Shahar Mein; Ek Akela Is Shahar Mein
+
+# Shailendra Singh | Hindi Classics | Old
+Bobby | Laxmikant-Pyarelal | Main Shayar To Nahin
+
+# Hemlata | Hindi Classics | Old
+Ankhiyon Ke Jharokhon Se | Ravindra Jain | Ankhiyon Ke Jharokhon Se
+
+# Preeti Sagar | Hindi Classics | Old
+Julie | Rajesh Roshan | My Heart Is Beating
+Manthan | Vanraj Bhatia | Mero Gaam Katha Parey
+
+# Vani Jairam | Hindi Classics | Old
+Guddi | Vasant Desai | Bole Re Papihara; Humko Man Ki Shakti Dena
+
+# Mubarak Begum | Hindi Classics | Old
+Hamari Yaad Aayegi | Snehal Bhatkar | Kabhi Tanhaiyon Mein Yun
+
+# Amit Kumar | Hindi Classics | Old
+Love Story | R.D. Burman | Yaad Aa Rahi Hai
+Balika Badhu | R.D. Burman | Bade Achhe Lagte Hain
+
+# Salma Agha | Hindi Classics | Old
+Nikaah | Ravi | Dil Ke Armaan Aansuon Mein Beh Gaye
+
+# Reshma | Sufi | Old
+Hero (1983) | Laxmikant-Pyarelal | Lambi Judaai
+
+# Runa Laila | Sufi | Old
+Damadam Mast Kalandar | - | Damadam Mast Kalandar
+
+# Farida Khanum | Ghazal | Old
+Aaj Jaane Ki Zid Na Karo | - | Aaj Jaane Ki Zid Na Karo
+
+# Iqbal Bano | Ghazal | Old
+Hum Dekhenge | - | Hum Dekhenge
+
+# Surinder Kaur | Punjabi | Old
+Lathe Di Chadar | - | Lathe Di Chadar
+
+# Asa Singh Mastana | Punjabi | Old
+Kali Teri Gut | - | Kali Teri Gut
+
+# Kuldeep Manak | Punjabi | Old
+Tere Tille Ton | - | Tere Tille Ton
+
+# Amar Singh Chamkila | Punjabi | Old
+Pehle Lalkare Naal | - | Pehle Lalkare Naal
+
+# Lal Chand Yamla Jatt | Punjabi | Old
+Satguru Nanak Teri Leela | - | Satguru Nanak Teri Leela
+
+# T.M. Soundararajan | Tamil | Old
+Thiruvilayadal | K.V. Mahadevan | Paattum Naane
+
+# P. Susheela | Tamil | Old
+Paava Mannippu | Viswanathan-Ramamoorthy | Athaan Ennathaan
+
+# S. Janaki | Tamil | Old
+16 Vayathinile | Ilaiyaraaja | Senthoora Poove
+
+# Ghantasala | Telugu | Old
+Mayabazar | - | Lahiri Lahiri
+
+# Bhimsen Joshi | Devotional | Old
+Majhe Maher Pandhari | - | Majhe Maher Pandhari
+
+# Anuradha Paudwal | Bollywood | Mid
+Dil Hai Ke Manta Nahin | Nadeem-Shravan | Tu Pyar Hai Kisi Aur Ka
+Beta | Anand-Milind | Dhak Dhak Karne Laga
+Saajan | Nadeem-Shravan | Bahut Pyar Karte Hain
+
+# Sadhana Sargam | Bollywood | Mid
+Saathiya | A.R. Rahman | Chupke Se
+Vishwatma | Viju Shah | Saat Samundar Paar
+
+# Vinod Rathod | Bollywood | Mid
+Baazigar | Anu Malik | Ae Mere Humsafar
+Deewana | Nadeem-Shravan | Aisi Deewangi; Koi Na Koi Chahiye
+
+# Jaspinder Narula | Bollywood | Mid
+Pyaar To Hona Hi Tha | Jatin-Lalit | Pyaar To Hona Hi Tha
+
+# Roop Kumar Rathod | Bollywood | Mid
+Border | Anu Malik | To Chalun
+Anwar | Mithoon | Maula Mere Maula
+Rab Ne Bana Di Jodi | Salim-Sulaiman | *Tujh Mein Rab Dikhta Hai
+
+# Baba Sehgal | Hip Hop/Rap | Mid
+Thanda Thanda Pani | - | Thanda Thanda Pani
+
+# Hans Raj Hans | Punjabi | Mid
+Silli Silli Aundi Hai Hawa | - | Silli Silli Aundi Hai Hawa
+
+# Babbu Maan | Punjabi | Mid
+Saaun Di Jhadi | Babbu Maan | Saaun Di Jhadi
+Mitran Di Chhatri | Babbu Maan | Mitran Di Chhatri
+
+# Jazzy B | Punjabi | Mid
+Naag | - | Naag
+Jine Mera Dil Luteya | - | Jine Mera Dil Luteya
+
+# Sukhbir | Punjabi | Mid
+Ishq Tera Tadpave | - | Ishq Tera Tadpave
+Gal Ban Gayi | - | Gal Ban Gayi
+
+# Malkit Singh | Punjabi | Mid
+Gur Naalon Ishq Mitha | - | Gur Naalon Ishq Mitha
+Tutak Tutak Tutiyan | - | Tutak Tutak Tutiyan
+
+# Remo Fernandes | Indian Pop | Mid
+Bombay | A.R. Rahman | Humma Humma
+O Meri Munni | Remo Fernandes | O Meri Munni
+
+# Ila Arun | Indian Pop | Mid
+Vote for Ghagra | - | Vote for Ghagra
+Lamhe | Shiv-Hari | Morni Baga Ma Bole
+
+# Richa Sharma | Bollywood | Mid
+Kaante | - | Maahi Ve
+Om Shanti Om | Vishal-Shekhar | Jag Soona Soona Lage
+
+# Shubha Mudgal | Indian Pop | Mid
+Ab Ke Sawan | - | Ab Ke Sawan
+Ali More Angana | - | Ali More Angana
+
+# Kunal Ganjawala | Bollywood | Mid
+Murder | Anu Malik | Bheege Honth Tere
+
+# Adnan Sami | Indian Pop | Mid
+Kabhi To Nazar Milao | Adnan Sami | Kabhi To Nazar Milao; Lift Karadey
+Tera Chehra | Adnan Sami | Tera Chehra
+Bajrangi Bhaijaan | Pritam | Bhar Do Jholi Meri
+
+# Ali Zafar | Indian Pop | Mid
+Huqa Pani | - | Channo
+Mere Brother Ki Dulhan | Sohail Sen | Madhubala
+
+# Strings | Indian Pop | Mid
+Duur | - | Duur
+Dhaani | - | Dhaani
+
+# Junoon | Indian Pop | Mid
+Azadi | - | Sayonee
+
+# Colonial Cousins | Indian Pop | Mid
+Colonial Cousins | - | Krishna Nee Begane Baro
+
+# Altaf Raja | Indian Pop | Mid
+Tum To Thehre Pardesi | - | Tum To Thehre Pardesi
+
+# Bombay Vikings | Indian Pop | Mid
+Kya Soorat Hai | - | Kya Soorat Hai
+Woh Chali | - | Woh Chali
+
+# Anu Malik | Bollywood | Mid
+Judwaa | Anu Malik | Oonchi Hai Building
+
+# Jasbir Jassi | Punjabi | Mid
+Dil Le Gayee | - | Dil Le Gayee
+
+# Zubeen Garg | Bollywood | Mid
+Gangster | Pritam | Ya Ali
+
+# Mahalaxmi Iyer | Bollywood | Mid
+Dil Se.. | A.R. Rahman | Ae Ajnabi
+Jhoom Barabar Jhoom | Shankar-Ehsaan-Loy | Bol Na Halke Halke
+
+# Vasundhara Das | Bollywood | Mid
+Kal Ho Naa Ho | Shankar-Ehsaan-Loy | It's the Time to Disco
+
+# Kavita Seth | Bollywood | Mid
+Wake Up Sid | Amit Trivedi | Iktara
+
+# Vijay Benedict | Bollywood | Mid
+Disco Dancer | Bappi Lahiri | I Am a Disco Dancer
+
+# P. Unnikrishnan | Tamil | Mid
+Kadhalan | A.R. Rahman | Ennavale Adi Ennavale
+
+# Minmini | Tamil | Mid
+Roja | A.R. Rahman | Chinna Chinna Aasai
+
+# Tulsi Kumar | Bollywood | New
+Airlift | Amaal Mallik | Soch Na Sake
+Tere Naal | - | Tere Naal
+
+# Dhvani Bhanushali | Indian Pop | New
+Vaaste | Tanishk Bagchi | *Vaaste
+Leja Re | Tanishk Bagchi | Leja Re
+
+# Asees Kaur | Bollywood | New
+Kesari | Tanishk Bagchi | Ve Maahi
+Kapoor & Sons | Tanishk Bagchi | Bolna
+
+# Jonita Gandhi | Bollywood | New
+Highway | A.R. Rahman | Kahaan Hoon Main
+Ae Dil Hai Mushkil | Pritam | The Breakup Song
+
+# Jasleen Royal | Indian Pop | New
+Baar Baar Dekho | Jasleen Royal | Kho Gaye Hum Kahan
+Phillauri | Jasleen Royal | Din Shagna Da
+Heeriye | Jasleen Royal | Heeriye
+
+# King | Indian Pop | New
+Champagne Talk | - | *Maan Meri Jaan
+The Carnival | - | Tu Aake Dekhle
+
+# Raftaar | Hip Hop/Rap | New
+Swag Mera Desi | - | Swag Mera Desi
+Dangal | Pritam | Dhaakad
+
+# MC Stan | Hip Hop/Rap | New
+Basti Ka Hasti | MC Stan | Basti Ka Hasti
+
+# Emiway Bantai | Hip Hop/Rap | New
+Machayenge | - | Machayenge
+Firse Machayenge | - | Firse Machayenge
+
+# Hanumankind | Hip Hop/Rap | New
+Big Dawgs | - | Big Dawgs
+
+# Shubh | Punjabi | New
+We Rollin | - | We Rollin
+No Love | - | No Love
+Elevated | - | Elevated
+Still Rollin | - | *Cheques
+Baller | - | Baller
+
+# Jass Manak | Punjabi | New
+Prada | - | Prada
+Lehanga | - | Lehanga
+
+# Satinder Sartaaj | Punjabi | New
+Sai | - | Sai
+Udaarian | - | Udaarian
+
+# Kaka | Punjabi | New
+Libaas | - | Libaas
+Keh Len De | - | Keh Len De
+Temporary Pyar | - | Temporary Pyar
+
+# Akhil | Punjabi | New
+Khaab | - | Khaab
+
+# Parmish Verma | Punjabi | New
+Gaal Ni Kadni | - | Gaal Ni Kadni
+
+# Sunanda Sharma | Punjabi | New
+Jaani Tera Naa | - | Jaani Tera Naa
+Patake | - | Patake
+
+# Jasmine Sandlas | Punjabi | New
+Illegal Weapon | - | Illegal Weapon
+Munjya | Sachin-Jigar | Taras
+
+# Garry Sandhu | Punjabi | New
+Yeah Baby | - | Yeah Baby
+
+# Afsana Khan | Punjabi | New
+Titliaan | - | Titliaan
+
+# Harshdeep Kaur | Bollywood | New
+Jab Tak Hai Jaan | A.R. Rahman | Heer
+Raazi | Shankar-Ehsaan-Loy | Dilbaro
+
+# Neeti Mohan | Bollywood | New
+Student of the Year | Vishal-Shekhar | Ishq Wala Love
+Jab Tak Hai Jaan | A.R. Rahman | Jiya Re
+
+# Kanika Kapoor | Bollywood | New
+Ragini MMS 2 | Meet Bros | Baby Doll
+Roy | Meet Bros | Chittiyaan Kalaiyaan
+
+# Nakash Aziz | Bollywood | New
+Fan | Vishal-Shekhar | Jabra Fan
+
+# Akhil Sachdeva | Bollywood | New
+Badrinath Ki Dulhania | Akhil Sachdeva | Humsafar
+Kabir Singh | Akhil Sachdeva | Tera Ban Jaunga
+
+# Tony Kakkar | Indian Pop | New
+Dheeme Dheeme | Tony Kakkar | Dheeme Dheeme
+Coca Cola Tu | Tony Kakkar | Coca Cola Tu
+
+# Vilen | Indian Pop | New
+Ek Raat | Vilen | Ek Raat
+
+# Mitraz | Indian Pop | New
+Akhiyaan | Mitraz | Akhiyaan
+Muskurahat | - | Muskurahat
+
+# Dhee | Tamil | New
+Enjoy Enjaami | - | Enjoy Enjaami
+
+# Michael Jackson | Pop | World
+Thriller | - | *Billie Jean; *Thriller; Beat It; Wanna Be Startin' Somethin'; Human Nature
+Bad | - | Bad; Smooth Criminal; Man in the Mirror; The Way You Make Me Feel
+Dangerous | - | Black or White; Remember the Time; Heal the World
+Off the Wall | - | Don't Stop 'Til You Get Enough; Rock with You
+HIStory | - | They Don't Care About Us; You Are Not Alone; Earth Song
+
+# The Beatles | Rock | World
+Abbey Road | - | *Here Comes the Sun; Come Together; Something
+Let It Be | - | Let It Be; Get Back; Across the Universe
+Help! | - | Yesterday; Help!; Ticket to Ride
+Sgt. Pepper's Lonely Hearts Club Band | - | Lucy in the Sky with Diamonds; With a Little Help from My Friends; A Day in the Life
+Rubber Soul | - | Norwegian Wood; In My Life; Michelle
+Revolver | - | Eleanor Rigby; Yellow Submarine
+Hey Jude | - | Hey Jude
+
+# Elvis Presley | Rock And Roll | World
+Elvis Presley | - | Blue Suede Shoes; Tutti Frutti
+Jailhouse Rock | - | Jailhouse Rock
+Blue Hawaii | - | Can't Help Falling in Love
+Hound Dog | - | Hound Dog
+Suspicious Minds | - | Suspicious Minds
+
+# Bob Marley & The Wailers | Reggae | World
+Exodus | - | *Three Little Birds; One Love; Jamming; Waiting in Vain; Exodus
+Uprising | - | Redemption Song; Could You Be Loved
+Kaya | - | Is This Love
+Burnin' | - | I Shot the Sheriff; Get Up, Stand Up
+Confrontation | - | Buffalo Soldier
+
+# ABBA | Pop | World
+Arrival | - | *Dancing Queen; Money, Money, Money; Knowing Me, Knowing You
+ABBA | - | Mamma Mia; SOS
+The Album | - | Take a Chance on Me; Thank You for the Music
+Super Trouper | - | Super Trouper; The Winner Takes It All
+
+# Eagles | Rock | World
+Hotel California | - | *Hotel California; New Kid in Town; Life in the Fast Lane
+Eagles | - | Take It Easy; Peaceful Easy Feeling
+Desperado | - | Desperado; Tequila Sunrise
+
+# John Lennon | Rock | World
+Imagine | John Lennon | Imagine; Jealous Guy
+
+# Elton John | Pop | World
+Elton John | Elton John, Bernie Taupin | Your Song
+Honky Château | Elton John, Bernie Taupin | Rocket Man
+Madman Across the Water | Elton John, Bernie Taupin | Tiny Dancer
+
+# Madonna | Pop | World
+Like a Virgin | - | Like a Virgin; Material Girl
+Like a Prayer | - | Like a Prayer
+Ray of Light | - | Frozen; Ray of Light
+
+# Whitney Houston | R&B/Soul | World
+The Bodyguard | - | I Will Always Love You; I Have Nothing
+Whitney | - | I Wanna Dance with Somebody
+Whitney Houston | - | Greatest Love of All
+
+# Celine Dion | Pop | World
+Let's Talk About Love | - | My Heart Will Go On
+Falling into You | - | Because You Loved Me; It's All Coming Back to Me Now
+
+# Backstreet Boys | Pop | World
+Millennium | - | I Want It That Way; Show Me the Meaning of Being Lonely
+Backstreet's Back | - | Everybody; As Long as You Love Me
+
+# Coldplay | Rock | World
+Parachutes | - | Yellow; Trouble
+A Rush of Blood to the Head | - | The Scientist; Clocks; In My Place
+X&Y | - | *Fix You; Speed of Sound
+Viva la Vida | - | Viva la Vida
+Mylo Xyloto | - | Paradise
+Ghost Stories | - | A Sky Full of Stars; Magic
+A Head Full of Dreams | - | Hymn for the Weekend; Adventure of a Lifetime
+
+# Linkin Park | Alternative | World
+Hybrid Theory | - | *In the End; Crawling; One Step Closer; Papercut
+Meteora | - | Numb; Faint; Breaking the Habit; Somewhere I Belong
+Minutes to Midnight | - | What I've Done; Shadow of the Day; Bleed It Out
+
+# Eminem | Hip Hop/Rap | World
+8 Mile | - | *Lose Yourself
+The Marshall Mathers LP | - | Stan; The Real Slim Shady; The Way I Am
+The Eminem Show | - | Without Me; Cleanin' Out My Closet; Sing for the Moment
+Recovery | - | Not Afraid; Love the Way You Lie
+The Slim Shady LP | - | My Name Is
+
+# Adele | Pop | World
+19 | - | Chasing Pavements; Hometown Glory
+21 | - | *Rolling in the Deep; Someone Like You; Set Fire to the Rain; Rumour Has It
+25 | - | Hello; When We Were Young; Send My Love
+Skyfall | - | Skyfall
+30 | - | Easy on Me
+
+# Ed Sheeran | Pop | World
++ | - | The A Team; Lego House
+x | - | Thinking Out Loud; Photograph; Sing; Don't
+÷ | - | *Shape of You; Perfect; Castle on the Hill; Galway Girl
+= | - | Bad Habits; Shivers
+
+# Taylor Swift | Pop | World
+Fearless | - | Love Story; You Belong with Me; Fifteen
+Red | - | 22; I Knew You Were Trouble; All Too Well
+1989 | - | *Blank Space; Shake It Off; Style; Wildest Dreams; Bad Blood
+Lover | - | Lover; Cruel Summer; You Need to Calm Down
+Folklore | - | Cardigan; August
+Midnights | - | Anti-Hero; Karma
+
+# Shakira | Latin | World
+Laundry Service | - | Whenever, Wherever; Underneath Your Clothes
+Oral Fixation, Vol. 2 | - | *Hips Don't Lie
+Sale el Sol | - | Waka Waka; Loca
+
+# Enrique Iglesias | Latin | World
+Escape | - | Hero; Escape
+Euphoria | - | I Like It; Tonight
+Sex and Love | - | Bailando
+
+# Luis Fonsi | Latin | World
+Vida | - | *Despacito; Échame la Culpa
+
+# Beyoncé | R&B/Soul | World
+Dangerously in Love | - | Crazy in Love; Baby Boy
+I Am... Sasha Fierce | - | Halo; Single Ladies; If I Were a Boy
+Lemonade | - | Formation
+
+# Rihanna | R&B/Soul | World
+Good Girl Gone Bad | - | Umbrella; Don't Stop the Music
+Loud | - | Only Girl; What's My Name?
+Unapologetic | - | Diamonds; Stay
+Anti | - | Work; Love on the Brain
+
+# Bruno Mars | Pop | World
+Doo-Wops & Hooligans | - | Just the Way You Are; Grenade; The Lazy Song; Count on Me
+Unorthodox Jukebox | - | Locked Out of Heaven; When I Was Your Man; Treasure
+24K Magic | - | 24K Magic; That's What I Like
+
+# Mark Ronson | Pop | World
+Uptown Special | - | Uptown Funk
+
+# Maroon 5 | Pop | World
+Songs About Jane | - | This Love; She Will Be Loved; Sunday Morning
+Overexposed | - | Payphone; One More Night
+V | - | Sugar; Animals; Maps
+
+# Katy Perry | Pop | World
+One of the Boys | - | Hot n Cold
+Teenage Dream | - | Firework; Teenage Dream; Last Friday Night
+Prism | - | Roar; Dark Horse
+
+# Lady Gaga | Pop | World
+The Fame | - | Poker Face; Just Dance; Paparazzi
+The Fame Monster | - | Bad Romance; Telephone
+A Star Is Born | - | Shallow
+
+# Justin Bieber | Pop | World
+My World 2.0 | - | Baby
+Purpose | - | Sorry; Love Yourself; What Do You Mean?
+Justice | - | Peaches
+
+# One Direction | Pop | World
+Up All Night | - | What Makes You Beautiful
+Take Me Home | - | Little Things
+Midnight Memories | - | Story of My Life
+Four | - | Night Changes; Steal My Girl
+
+# Akon | R&B/Soul | World
+Trouble | - | Lonely; Locked Up
+Konvicted | - | Smack That; Don't Matter
+Ra.One | Vishal-Shekhar | Chammak Challo
+
+# The Weeknd | R&B/Soul | World
+After Hours | - | *Blinding Lights; Save Your Tears; In Your Eyes
+Beauty Behind the Madness | - | Can't Feel My Face; The Hills; Earned It
+Starboy | - | Starboy; Die for You; I Feel It Coming
+
+# Drake | Hip Hop/Rap | World
+Scorpion | - | God's Plan; In My Feelings; Nice for What
+Views | - | One Dance; Hotline Bling
+Take Care | - | Take Care
+
+# Billie Eilish | Alternative | World
+When We All Fall Asleep, Where Do We Go? | - | Bad Guy; When the Party's Over
+Happier Than Ever | - | Happier Than Ever
+Hit Me Hard and Soft | - | Birds of a Feather
+
+# Dua Lipa | Pop | World
+Dua Lipa | - | New Rules; IDGAF
+Future Nostalgia | - | Levitating; Don't Start Now; Physical
+
+# Imagine Dragons | Alternative | World
+Night Visions | - | Radioactive; Demons; It's Time
+Evolve | - | *Believer; Thunder; Whatever It Takes
+
+# Sia | Pop | World
+1000 Forms of Fear | - | Chandelier; Elastic Heart
+This Is Acting | - | Cheap Thrills; Unstoppable
+
+# Avicii | Electronica/Dance | World
+True | - | Wake Me Up; Hey Brother
+Stories | - | Waiting for Love
+The Days / Nights | - | The Nights
+
+# Alan Walker | Electronica/Dance | World
+Different World | - | Faded; Alone; Darkside
+
+# BTS | K-Pop | World
+BE | - | Dynamite; Life Goes On
+Butter | - | *Butter; Permission to Dance
+Love Yourself: Her | - | DNA
+Map of the Soul: Persona | - | Boy with Luv
+
+# BLACKPINK | K-Pop | World
+The Album | - | How You Like That; Lovesick Girls
+Kill This Love | - | Kill This Love
+Born Pink | - | Pink Venom; Shut Down
+
+# PSY | K-Pop | World
+Gangnam Style | - | Gangnam Style

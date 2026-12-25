@@ -1,12 +1,12 @@
 /**
- * Worked examples for the landing page. The figures are real Chinook values.
+ * Worked examples for the landing page. The figures are real values of backend/data/music.sqlite.
  * In `words` and `sql`, the number links a word to its SQL lines:
  * 0 plain, 1 grouping, 2 measure, 3 filter, 4 limit or order.
  */
 export const EXAMPLES = [
   {
     name: 'Top artists',
-    answer: 'Iron Maiden earned the most in 2025, with $35.64.',
+    answer: 'Arijit Singh earned the most in 2025, with $10.90.',
     words: [
       [0, 'Show the '], [4, 'top 5'], [0, ' '], [1, 'artists'], [0, ' by '], [2, 'revenue'], [0, ' in '], [3, '2025'],
     ],
@@ -22,7 +22,7 @@ export const EXAMPLES = [
       [1, 'GROUP BY ar.ArtistId'],
       [4, 'ORDER BY revenue DESC LIMIT 5;'],
     ],
-    rows: [['Iron Maiden', 35.64], ['U2', 24.75], ['Metallica', 16.83], ['Lost', 15.92], ['Led Zeppelin', 14.85]],
+    rows: [['Arijit Singh', 10.9], ['Udit Narayan', 9.91], ['Eric Clapton', 9.9], ['Lata Mangeshkar', 9.9], ['Metallica', 8.91]],
   },
   {
     name: 'Countries',
@@ -100,9 +100,9 @@ export const FEATURES = [
   { icon: 'activity', title: 'Activity log', text: 'Logins, questions and exports, recorded with time and employee.' },
 ]
 
-/** Sizes of the Chinook sample database. */
+/** Sizes of the music store database. */
 export const STATS = [
-  { value: 3503, name: 'tracks to ask about' },
+  { value: 2093, name: 'songs to ask about' },
   { value: 412, name: 'invoices, 2021 to 2025' },
   { value: 24, name: 'countries on the map' },
   { value: 11, name: 'connected tables' },
@@ -112,9 +112,9 @@ export const SAMPLE_QUESTIONS = [
   'Top 5 artists by revenue in 2025',
   'Which countries brought the most revenue in 2024?',
   'Monthly sales in 2025',
-  'How many tracks were never sold?',
-  'Which genre has the longest tracks?',
+  'How many songs does Arijit Singh have?',
+  'Top 5 Punjabi songs by tracks sold',
   'Top customers by total spend',
   'Which employee supports the most customers?',
-  'Albums with more than 20 tracks',
+  'Bollywood songs composed by A.R. Rahman',
 ]
