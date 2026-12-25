@@ -1,5 +1,10 @@
 /** Draws an employee's ID card, and saves it as a picture or as a PDF in the size of a bank card. */
+import QrCode from 'qrcode-generator'
 import { saveFile } from './download.js'
+import { formatDate } from './format.js'
+
+/** Cards always point here, also when they are made on the laptop. */
+export const LIVE_SITE = 'https://queryai-ten.vercel.app'
 
 // 54 x 85.6 mm, a bank card standing up, at 300 dots per inch.
 const WIDTH = 638
@@ -14,6 +19,8 @@ const QUIET = '#64748b'
 const LINE = '#e2e8f0'
 const MARGIN = 54
 const MIDDLE = WIDTH / 2
+const QR_DOT = 5
+const QR_TOP = 758
 
 /** What has to be filled in before a card can be made. */
 export const missingDetails = (user) =>
@@ -27,7 +34,7 @@ export const missingDetails = (user) =>
     .filter(([, value]) => !value)
     .map(([name]) => name)
 
-export async function drawIdCard(canvas, user) {
+export async function drawIdCard(canvas, user, code) {
   await document.fonts.load(`700 46px ${FONT}`)
   const photo = new Image()
   photo.src = `/api/auth/photo/${user.id}?at=${encodeURIComponent(user.photo_at)}`
@@ -42,7 +49,7 @@ export async function drawIdCard(canvas, user) {
   drawPhoto(pen, photo)
   drawName(pen, user)
   drawDetails(pen, user)
-  drawBottom(pen, user)
+  drawBottom(pen, code)
 }
 
 function fillShape(pen, colour, ...points) {
@@ -104,22 +111,20 @@ function drawName(pen, user) {
   write(pen, user.department.toUpperCase(), MIDDLE, 546, { size: 24, weight: 700, spacing: 3 })
 }
 
-/** Two details side by side in each row, and the email over the whole width. */
+/** Two details side by side in each row, and the email next to the QR code. */
 function drawDetails(pen, user) {
-  const joined = new Date(`${user.joining_date}T00:00`)
-  const date = { day: '2-digit', month: 'short', year: 'numeric' }
   const half = MIDDLE + 18
   const details = [
     ['Employee ID', user.employee_code, MARGIN, 0],
     ['Role', user.role === 'admin' ? 'Admin' : 'Employee', half, 0],
     ['Phone', user.phone, MARGIN, 1],
-    ['Date of joining', user.joining_date ? joined.toLocaleDateString('en-GB', date) : '-', half, 1],
+    ['Date of joining', user.joining_date ? formatDate(user.joining_date) : '-', half, 1],
     ['Email', user.email, MARGIN, 2],
   ]
   pen.textAlign = 'left'
   details.forEach(([name, value, x, row]) => {
     const y = 610 + row * 80
-    const space = row === 2 ? WIDTH - 2 * MARGIN : half - MARGIN - 28
+    const space = row === 2 ? 335 : half - MARGIN - 28
     pen.fillStyle = QUIET
     write(pen, name, x, y, { size: 20, weight: 500 })
     pen.fillStyle = INK
@@ -129,40 +134,27 @@ function drawDetails(pen, user) {
   for (const y of [574, 654, 734]) pen.fillRect(MARGIN, y, WIDTH - 2 * MARGIN, 2)
 }
 
-function drawBottom(pen, user) {
-  drawBarcode(pen, user.employee_code.toUpperCase(), 834, 82)
-  fillShape(pen, SKY, [0, 966], [WIDTH, 940], [WIDTH, HEIGHT], [0, HEIGHT])
-  fillShape(pen, NAVY, [0, 976], [WIDTH, 950], [WIDTH, HEIGHT], [0, HEIGHT])
-}
-
-// Code 39, which common barcode scanners read. Each sign has 9 bars and gaps, and 1 is a wide one.
-const CODE_39 = {
-  0: '000110100', 1: '100100001', 2: '001100001', 3: '101100000', 4: '000110001', 5: '100110000',
-  6: '001110000', 7: '000100101', 8: '100100100', 9: '001100100', A: '100001001', B: '001001001',
-  C: '101001000', D: '000011001', E: '100011000', F: '001011000', G: '000001101', H: '100001100',
-  I: '001001100', J: '000011100', K: '100000011', L: '001000011', M: '101000010', N: '000010011',
-  O: '100010010', P: '001010010', Q: '000000111', R: '100000110', S: '001000110', T: '000010110',
-  U: '110000001', V: '011000001', W: '111000000', X: '010010001', Y: '110010000', Z: '011010000',
-  '-': '010000101', '.': '110000100', ' ': '011000100', '*': '010010100',
-}
-const WIDE = 2.5
-
-/** The employee ID as bars. An ID with other signs, or a very long one, gets no barcode. */
-function drawBarcode(pen, code, y, height) {
-  const signs = [...`*${code}*`].map((sign) => CODE_39[sign])
-  const units = signs.length * (6 + 3 * WIDE + 1) - 1
-  const unit = Math.min(4, Math.floor((WIDTH - 2 * MARGIN) / units))
-  if (signs.includes(undefined) || unit < 2) return
-  let x = MIDDLE - (units * unit) / 2
-  pen.fillStyle = INK
-  for (const sign of signs) {
-    ;[...sign].forEach((isWide, index) => {
-      const width = unit * (isWide === '1' ? WIDE : 1)
-      if (index % 2 === 0) pen.fillRect(x, y, width, height)
-      x += width
-    })
-    x += unit
+/** A QR code that opens the page which says if this card is valid. */
+function drawBottom(pen, code) {
+  const qr = QrCode(0, 'M')
+  qr.addData(`${LIVE_SITE}/verify/${code}`)
+  qr.make()
+  const count = qr.getModuleCount()
+  const left = WIDTH - MARGIN - count * QR_DOT
+  pen.fillStyle = '#000'
+  for (let row = 0; row < count; row++) {
+    for (let column = 0; column < count; column++) {
+      if (qr.isDark(row, column)) pen.fillRect(left + column * QR_DOT, QR_TOP + row * QR_DOT, QR_DOT, QR_DOT)
+    }
   }
+  pen.fillStyle = BLUE
+  write(pen, 'Scan to verify', MARGIN, 868, { size: 25, weight: 700 })
+  pen.fillStyle = QUIET
+  write(pen, 'Shows if this person is', MARGIN, 897, { size: 20, weight: 500 })
+  write(pen, 'an employee today', MARGIN, 922, { size: 20, weight: 500 })
+
+  fillShape(pen, SKY, [0, 978], [WIDTH, 954], [WIDTH, HEIGHT], [0, HEIGHT])
+  fillShape(pen, NAVY, [0, 988], [WIDTH, 964], [WIDTH, HEIGHT], [0, HEIGHT])
 }
 
 /** Long names get smaller letters, so they never run out of the card. */

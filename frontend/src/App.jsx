@@ -10,6 +10,7 @@ import { useDesign } from './stores/designStore.js'
 
 const Landing = lazy(() => import('./pages/Landing.jsx'))
 const Login = lazy(() => import('./pages/Login.jsx'))
+const VerifyCard = lazy(() => import('./pages/VerifyCard.jsx'))
 const RequestAccess = lazy(() => import('./pages/RequestAccess.jsx'))
 
 const PAGE_FILES = {
@@ -65,6 +66,7 @@ export default function App() {
         <Route path="/" element={<DesignPart name="Landing" fallback={Landing} />} />
         <Route path="/login" element={<Login />} />
         <Route path="/request-access" element={<RequestAccess />} />
+        <Route path="/verify/:code" element={<VerifyCard />} />
         <Route element={<AppLayout />}>
           {ALL_PAGES.map(({ path }) => (
             <Route key={path} path={path} element={<AppPage path={path} />} />

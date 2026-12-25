@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useCardCode } from '../api/idCard.js'
 import { drawIdCard, missingDetails, saveCardPdf, saveCardPicture } from '../data/idCard.js'
 import ProfileDialog from './ProfileDialog.jsx'
 
@@ -28,21 +29,23 @@ export default function IdCard({ user }) {
 
 function Card({ user, onEdit }) {
   const canvas = useRef(null)
+  const { data: code, isError } = useCardCode(user)
   const [state, setState] = useState('drawing') // then "ready" or "failed"
 
   useEffect(() => {
-    drawIdCard(canvas.current, user).then(() => setState('ready'), () => setState('failed'))
-  }, [user])
+    if (!code) return
+    drawIdCard(canvas.current, user, code).then(() => setState('ready'), () => setState('failed'))
+  }, [user, code])
 
-  if (state === 'failed') {
-    return <p className="role-3 mt-2 font-medium text-role" role="alert">Your photo could not be loaded. Reload the page and try again.</p>
+  if (state === 'failed' || isError) {
+    return <p className="role-3 mt-2 font-medium text-role" role="alert">Your card could not be made. Reload the page and try again.</p>
   }
   return (
     <div className="mt-3.5 flex flex-wrap items-center gap-x-10 gap-y-5">
       <canvas ref={canvas} role="img" aria-label={`ID card of ${user.name}`} className="w-full max-w-[300px] rounded-2xl border border-line shadow-panel" />
       <div className="w-full max-w-[320px]">
         <p className="text-lg font-semibold">Your card is ready</p>
-        <p className="mt-1 mb-4 text-quiet">The PDF is made for printing, in the size of a bank card. Print it at 100%.</p>
+        <p className="mt-1 mb-4 text-quiet">The PDF is made for printing, in the size of a bank card. Print it at 100%. Anyone who scans the QR code sees that you are an employee.</p>
         <div className="flex flex-col gap-2.5">
           <button type="button" className="btn btn-primary min-h-12" disabled={state !== 'ready'} onClick={() => saveCardPdf(canvas.current, user)}>Download PDF</button>
           <button type="button" className="btn btn-quiet min-h-12" disabled={state !== 'ready'} onClick={() => saveCardPicture(canvas.current, user)}>Download picture</button>

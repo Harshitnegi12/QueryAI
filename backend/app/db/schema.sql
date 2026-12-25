@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS employees (
     theme         TEXT NOT NULL DEFAULT '',  -- '' until the employee picks one
     unlocked_at   TEXT NOT NULL DEFAULT '',  -- wrong logins before this time do not count
     removed_at    TEXT NOT NULL DEFAULT '',  -- a removed employee stays here for the activity log
+    card_code     TEXT NOT NULL DEFAULT '',  -- the secret in the QR code of the ID card
     photo_at      TEXT NOT NULL DEFAULT '',  -- when the photo was added, '' without one
     created_at    TEXT NOT NULL
 );

@@ -18,6 +18,7 @@ from app.routers import (
     employees,
     explorer,
     history,
+    id_card,
     reports,
     studio,
 )
@@ -36,7 +37,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 hidden = {"docs_url": None, "redoc_url": None, "openapi_url": None} if settings.online else {}
 app = FastAPI(title="QueryAI", lifespan=lifespan, **hidden)
 
-for module in (auth, access, employees, activity, explorer, dashboard, chat, history, studio, reports):
+for module in (auth, access, employees, activity, explorer, dashboard, chat, history, studio, reports, id_card):
     app.include_router(module.router)
 
 

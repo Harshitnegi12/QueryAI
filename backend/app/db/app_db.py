@@ -22,6 +22,7 @@ NEW_COLUMNS = [
     ("employees", "theme", "TEXT NOT NULL DEFAULT ''"),
     ("employees", "unlocked_at", "TEXT NOT NULL DEFAULT ''"),
     ("employees", "removed_at", "TEXT NOT NULL DEFAULT ''"),
+    ("employees", "card_code", "TEXT NOT NULL DEFAULT ''"),
     ("employees", "photo_at", "TEXT NOT NULL DEFAULT ''"),
 ]
 
