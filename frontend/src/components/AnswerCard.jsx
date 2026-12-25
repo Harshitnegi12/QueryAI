@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import DataTable from './DataTable.jsx'
 import Icon from './Icon.jsx'
 import ResultChart from './ResultChart.jsx'
@@ -31,6 +32,12 @@ export default function AnswerCard({ answer, onAsk, isBusy }) {
       {view === 'chart' && <ResultChart chart={chart} />}
       {view === 'table' && <DataTable {...answer} />}
       {view === 'sql' && <SqlView sql={answer.sql} />}
+      <div className="flex flex-wrap gap-2">
+        {chart && chart.type !== 'number' && (
+          <Link to={`/studio?answer=${answer.id}`} className="btn btn-quiet">Change the chart</Link>
+        )}
+        <Link to={`/reports?answer=${answer.id}`} className="btn btn-quiet">Make a report</Link>
+      </div>
       {followUps.length > 0 && (
         <div>
           <h3 className="label tracking-normal">Ask next</h3>

@@ -168,7 +168,7 @@ function SalesCards({ data }) {
         ))}
       </div>
 
-      <div className="grid gap-[18px] lg:grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)]">
+      <div className="grid grid-cols-1 gap-[18px] lg:grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)]">
         <section className="card">
           <h2>{data.year ? `Revenue by month, ${data.year}` : 'Revenue by year'}</h2>
           <p className="mt-1 mb-3 text-quiet">
@@ -182,7 +182,7 @@ function SalesCards({ data }) {
         </section>
       </div>
 
-      <div className="grid gap-[18px] lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-[18px] lg:grid-cols-2">
         <section className="card">
           <h2 className="mb-3.5">Revenue by genre</h2>
           <BarList rows={genres} format={formatMoney} />

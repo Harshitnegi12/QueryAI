@@ -30,7 +30,17 @@ export const MENU = [
   {
     title: 'Explore',
     pages: [
-      { path: '/studio', name: 'Make a chart', about: 'Pick what to compare and how it should look', icon: 'chart', help: [] },
+      {
+        path: '/studio',
+        name: 'Make a chart',
+        about: 'Pick what to compare and how it should look',
+        icon: 'chart',
+        help: [
+          'Choose what to compare.',
+          'Choose the number to measure, a chart type and a colour.',
+          'Download the chart as a PNG picture.',
+        ],
+      },
       {
         path: '/explorer',
         name: 'Browse data',
@@ -58,7 +68,17 @@ export const MENU = [
   {
     title: 'My work',
     pages: [
-      { path: '/reports', name: 'Reports', about: 'Turn an answer into a file you can share', icon: 'report', help: [] },
+      {
+        path: '/reports',
+        name: 'Reports',
+        about: 'Turn an answer into a file you can share',
+        icon: 'report',
+        help: [
+          'Pick one of your answers.',
+          'Choose PDF, Excel or CSV.',
+          'Check the page on the right, then download.',
+        ],
+      },
       {
         path: '/history',
         name: 'My history',

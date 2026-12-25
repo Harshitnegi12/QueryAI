@@ -17,7 +17,7 @@ export default function Maps() {
   const share = ((current.revenue / total) * 100).toFixed(1)
 
   return (
-    <div className="grid items-start gap-[18px] lg:grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)]">
+    <div className="grid items-start grid-cols-1 gap-[18px] lg:grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)]">
       <section className="card">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3" aria-live="polite">
           <div>

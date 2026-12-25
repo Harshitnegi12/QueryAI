@@ -29,7 +29,11 @@ def test_summary_and_chart(data, summary, chart_type):
 
 
 def test_ids_are_not_measured_and_names_are_joined():
-    data = result(["CustomerId", "FirstName", "LastName", "total"], [6, "Ana", "Li", 49.62], [7, "Bo", None, 40.0])
+    data = result(
+        ["CustomerId", "FirstName", "LastName", "Country", "total"],
+        [6, "Ana", "Li", "India", 49.62],
+        [7, "Bo", None, "USA", 40.0],
+   )
     answer = describe(data)
-    assert answer["formats"] == ["text", "text", "text", "money"]
-    assert [row["name"] for row in answer["chart"]["rows"]] == ["Ana Li", "Bo Unknown"]
+    assert answer["formats"] == ["text", "text", "text", "text", "money"]
+    assert [row["name"] for row in answer["chart"]["rows"]] == ["Ana Li, India", "Bo Unknown, USA"]

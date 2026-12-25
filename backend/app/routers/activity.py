@@ -1,8 +1,6 @@
 """Activity log. Employees see their own record, admins see everyone's."""
-import csv
-import io
 import sqlite3
-from datetime import date, timedelta
+from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Response
@@ -10,6 +8,7 @@ from pydantic import BaseModel, Field
 
 from app.activity import log_activity
 from app.deps import Admin, Database, User
+from app.reports import make_csv
 
 router = APIRouter(prefix="/api", tags=["activity"])
 
@@ -42,11 +41,11 @@ def find_activities(
         conditions.append("a.type = ?")
         params.append(filters.type)
     if filters.date_from:
-        conditions.append("a.created_at >= ?")
+        conditions.append("date(a.created_at, 'localtime') >= ?")
         params.append(filters.date_from.isoformat())
     if filters.date_to:
-        conditions.append("a.created_at < ?")
-        params.append((filters.date_to + timedelta(days=1)).isoformat())
+        conditions.append("date(a.created_at, 'localtime') <= ?")
+        params.append(filters.date_to.isoformat())
 
     rows = db.execute(
         "SELECT a.id, a.employee_id, e.name AS employee_name, e.employee_code, "
@@ -67,13 +66,6 @@ def find_sessions(db: sqlite3.Connection, employee_id: int | None, limit: int) -
         (employee_id, employee_id, limit),
     )
     return [dict(row) for row in rows]
-
-
-def safe_cell(value: object) -> object:
-    """Stop Excel from running text that looks like a formula."""
-    if isinstance(value, str) and value.startswith(("=", "+", "-", "@", "\t", "\r")):
-        return f"'{value}"
-    return value
 
 
 @router.post("/activity/page", status_code=204)
@@ -134,15 +126,11 @@ def failed_logins(db: Database, admin: Admin, limit: Limit = 100) -> list[dict]:
 @router.get("/admin/activity/export")
 def export_activity(db: Database, admin: Admin, filters: Filters) -> Response:
     columns = ["created_at", "employee_code", "employee_name", "type", "detail"]
-    output = io.StringIO()
-    writer = csv.writer(output)
-    writer.writerow(columns)
-    for row in find_activities(db, filters):
-        writer.writerow([safe_cell(row[column]) for column in columns])
+    rows = [[row[column] for column in columns] for row in find_activities(db, filters)]
 
     log_activity(db, admin.id, admin.session_id, "export", "Activity log CSV")
     return Response(
-        "\ufeff" + output.getvalue(),
+        make_csv(columns, rows),
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": 'attachment; filename="activity-log.csv"'},
     )

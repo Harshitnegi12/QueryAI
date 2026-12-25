@@ -8,3 +8,6 @@ const useChinook = (path) =>
 export const useCountries = () => useChinook('/maps/countries')
 export const useTables = () => useChinook('/explorer/tables')
 export const useTable = (name) => useChinook(`/explorer/tables/${name}`)
+
+/** Ready-made sales data: group is country, artist, genre or year. */
+export const useSales = (group) => useChinook(`/studio/sales/${group}`)

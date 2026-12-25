@@ -49,7 +49,7 @@ function EmployeeTable({ employees, onEdit }) {
   const toggle = (employee) => save.mutate({ ...employee, is_active: !employee.is_active })
 
   return (
-    <div className="card overflow-x-auto px-3 py-2">
+    <div className="card relative overflow-x-auto px-3 py-2">
       {save.isError && <p className="role-3 px-3 py-2 font-medium text-role" role="alert">{errorMessage(save.error)}</p>}
       <table className="table">
         <thead>

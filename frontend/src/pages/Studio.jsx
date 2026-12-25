@@ -1,0 +1,152 @@
+import { useRef, useState } from 'react'
+import { useSearchParams } from 'react-router'
+import { useSales } from '../api/data.js'
+import { useAnswer } from '../api/history.js'
+import ErrorCard from '../components/ErrorCard.jsx'
+import Segments from '../components/Segments.jsx'
+import Skeleton from '../components/Skeleton.jsx'
+import StudioChart from '../components/StudioChart.jsx'
+import { saveChartAsPng } from '../data/download.js'
+import { formatColumn, formatValue } from '../data/format.js'
+
+const GROUPS = ['country', 'artist', 'genre', 'year'].map((value) => ({ value, name: formatColumn(value) }))
+const TYPES = [
+  { value: 'bar', name: 'Bar' },
+  { value: 'line', name: 'Line' },
+  { value: 'pie', name: 'Pie' },
+]
+const COLOURS = [
+  { value: 'var(--c1)', name: 'Green' },
+  { value: 'var(--c2)', name: 'Blue' },
+  { value: 'var(--c3)', name: 'Amber' },
+  { value: 'var(--c4)', name: 'Violet' },
+]
+const MAX_POINTS = 12
+
+/** Draws the sales data, or the answer named in the address (?answer=12). */
+export default function Studio() {
+  const [params, setParams] = useSearchParams()
+  const answerId = params.get('answer')
+  return answerId ? (
+    <AnswerStudio id={answerId} onClose={() => setParams({})} />
+  ) : (
+    <SalesStudio />
+  )
+}
+
+function SalesStudio() {
+  const [group, setGroup] = useState('country')
+  const query = useSales(group)
+  return (
+    <Editor
+      key={group}
+      query={query}
+      source={
+        <Setting name="Compare">
+          <Segments label="Compare" options={GROUPS} value={group} onChange={setGroup} />
+        </Setting>
+      }
+    />
+  )
+}
+
+function AnswerStudio({ id, onClose }) {
+  const query = useAnswer(id)
+  return (
+    <Editor
+      query={query}
+      source={
+        <Setting name="Your answer">
+          <p className="font-medium">{query.data?.question}</p>
+          <button type="button" className="btn-link" onClick={onClose}>Use sales data instead</button>
+        </Setting>
+      }
+    />
+  )
+}
+
+function Setting({ name, children }) {
+  return (
+    <div>
+      <h3 className="label tracking-normal">{name}</h3>
+      {children}
+    </div>
+  )
+}
+
+function Editor({ query, source }) {
+  const { data, error, isPending, refetch } = query
+  const chartBox = useRef(null)
+  const [choice, setChoice] = useState({})
+  const [color, setColor] = useState(COLOURS[0].value)
+  const update = (changes) => setChoice({ ...choice, ...changes })
+
+  if (isPending) return <Skeleton className="h-[480px]" />
+  if (error) return <ErrorCard error={error} onRetry={refetch} />
+
+  const columns = data.columns.map((name, value) => ({ value, name: formatColumn(name) }))
+  const measures = columns.filter(({ value }) => data.formats[value] !== 'text')
+  const labels = columns.filter(({ value }) => data.formats[value] === 'text')
+  if (!measures.length || !labels.length || data.rows.length < 2) {
+    return (
+      <section className="card flex flex-col items-start gap-4">
+        {source}
+        <p className="text-quiet">This answer has no numbers to compare, so it cannot become a chart.</p>
+      </section>
+    )
+  }
+
+  const x = choice.x ?? labels[0].value
+  const y = choice.y ?? measures[0].value
+  const type = choice.type ?? (data.chart?.type === 'line' ? 'line' : 'bar')
+  const measure = columns[y].name
+  const allRows = data.rows.map((row) => ({ name: String(row[x] ?? 'Unknown'), value: row[y] ?? 0 }))
+  const rows = type === 'bar' ? allRows.slice(0, MAX_POINTS) : allRows
+  const title = `${measure} by ${columns[x].name.toLowerCase()}`
+
+  const download = () =>
+    saveChartAsPng(chartBox.current.querySelector('svg'), title, `${title.toLowerCase().replaceAll(' ', '-')}.png`)
+
+  return (
+    <div className="grid items-start grid-cols-1 gap-[18px] lg:grid-cols-[370px_minmax(0,1fr)]">
+      <section className="card flex flex-col gap-[18px]">
+        {source}
+        {labels.length > 1 && (
+          <Setting name="X axis"><Segments label="X axis" options={labels} value={x} onChange={(value) => update({ x: value })} /></Setting>
+        )}
+        <Setting name="Measure"><Segments label="Measure" options={measures} value={y} onChange={(value) => update({ y: value })} /></Setting>
+        <Setting name="Chart type"><Segments label="Chart type" options={TYPES} value={type} onChange={(value) => update({ type: value })} /></Setting>
+        {type !== 'pie' && (
+          <Setting name="Colour">
+            <div className="flex gap-2.5">
+              {COLOURS.map(({ value, name }) => (
+                <button
+                  key={name}
+                  type="button"
+                  aria-label={name}
+                  aria-pressed={value === color}
+                  className="size-11 rounded-lg border-4 border-card aria-pressed:outline-2 aria-pressed:outline-ink"
+                  style={{ background: value }}
+                  onClick={() => setColor(value)}
+                />
+              ))}
+            </div>
+          </Setting>
+        )}
+        <button type="button" className="btn btn-primary" onClick={download}>Download PNG</button>
+      </section>
+      <section className="card">
+        <h2 className="text-xl">{title}</h2>
+        <p className="mt-1 mb-4 text-quiet">{describeRows(type, rows.length, allRows.length)}</p>
+        <div ref={chartBox}>
+          <StudioChart type={type} rows={rows} measure={measure} format={(value) => formatValue(value, data.formats[y])} color={color} />
+        </div>
+      </section>
+    </div>
+  )
+}
+
+function describeRows(type, shown, total) {
+  if (type === 'pie') return total > 5 ? 'The four largest, and the rest as Others.' : 'Share of the total.'
+  return shown < total ? `The first ${shown} of ${total}.` : `All ${total}.`
+}

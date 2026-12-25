@@ -16,7 +16,7 @@ export default function Profile() {
 
   return (
     <>
-      <div className="grid gap-[18px] lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-[18px] lg:grid-cols-2">
         <Details user={user} />
         {isPending && <Skeleton className="h-80" />}
         {error && <ErrorCard error={error} onRetry={refetch} />}

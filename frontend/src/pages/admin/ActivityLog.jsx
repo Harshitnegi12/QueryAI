@@ -71,7 +71,7 @@ function Log({ filters }) {
   if (!rows.length) return <p className="card text-quiet">Nothing recorded for this choice. Try another day or employee.</p>
 
   return (
-    <div className="card overflow-x-auto px-3 py-2">
+    <div className="card relative overflow-x-auto px-3 py-2">
       <table className="table">
         <thead>
           <tr>

@@ -53,7 +53,7 @@ function Overview({ onPickWord }) {
 
   const rows = Object.entries(RESULTS).map(([key, { name, color }]) => ({ name, color, value: stats[key] }))
   return (
-    <div className="grid gap-[18px] md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-[18px] md:grid-cols-2">
       <section className="card">
         <h2 className="mb-3.5">How your questions went</h2>
         <DonutChart rows={rows} label="Share of questions by result" />
@@ -118,7 +118,7 @@ function Questions({ search, result }) {
   }
 
   return (
-    <div className="card overflow-x-auto px-3 py-2">
+    <div className="card relative overflow-x-auto px-3 py-2">
       <table className="table">
         <thead>
           <tr>

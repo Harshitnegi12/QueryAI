@@ -3,17 +3,18 @@ import { Route, Routes } from 'react-router'
 import AppLayout from './components/AppLayout.jsx'
 import Skeleton from './components/Skeleton.jsx'
 import { ALL_PAGES } from './data/pages.js'
-import ComingSoon from './pages/ComingSoon.jsx'
 import Landing from './pages/Landing.jsx'
 import Login from './pages/Login.jsx'
 import NotFound from './pages/NotFound.jsx'
 
-/** Each page is loaded when it is first opened. Pages missing here show ComingSoon. */
-const READY = {
+/** Each page is loaded when it is first opened. */
+const PAGES = {
   '/dashboard': lazy(() => import('./pages/Home.jsx')),
   '/chat': lazy(() => import('./pages/Chat.jsx')),
+  '/studio': lazy(() => import('./pages/Studio.jsx')),
   '/explorer': lazy(() => import('./pages/Explorer.jsx')),
   '/maps': lazy(() => import('./pages/Maps.jsx')),
+  '/reports': lazy(() => import('./pages/Reports.jsx')),
   '/history': lazy(() => import('./pages/History.jsx')),
   '/profile': lazy(() => import('./pages/Profile.jsx')),
   '/admin/employees': lazy(() => import('./pages/admin/Employees.jsx')),
@@ -21,7 +22,7 @@ const READY = {
 }
 
 function AppPage({ path }) {
-  const Page = READY[path] ?? ComingSoon
+  const Page = PAGES[path]
   return (
     <Suspense fallback={<Skeleton className="h-80" />}>
       <Page />

@@ -6,7 +6,7 @@ read-only copy of the Chinook music store database, and shows the result.
 ## Folders
 
 - `backend`: Python and FastAPI. Login, employee activity, dashboard data and database explorer.
-- `frontend`: React and Tailwind CSS. Landing, login and home are ready, the other pages are being built.
+- `frontend`: React and Tailwind CSS. All pages from the landing page to the admin area.
 
 ## Set up once (Command Prompt)
 

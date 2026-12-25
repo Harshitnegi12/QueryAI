@@ -66,7 +66,7 @@ def _make_chart(result: dict, formats: list[str]) -> dict | None:
         "format": formats[measure],
         "rows": [
             {
-                "name": " ".join(_label_value(columns[index], row[index]) for index in labels),
+                "name": _join_labels([columns[i] for i in labels], [row[i] for i in labels]),
                 "value": row[measure] or 0,
             }
             for row in shown
@@ -107,6 +107,16 @@ def label_column(column: str) -> str:
     """'total_revenue' and 'TotalRevenue' become 'Total revenue'."""
     spaced = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", column).replace("_", " ")
     return " ".join(spaced.split()).capitalize()
+
+
+def _join_labels(columns: list[str], values: list) -> str:
+    """'Ana Li, Brazil' from the columns FirstName, LastName and Country."""
+    text = ""
+    for index, (column, value) in enumerate(zip(columns, values, strict=True)):
+        follows_first_name = index > 0 and "first" in columns[index - 1].lower()
+        separator = " " if follows_first_name else ", "
+        text += (separator if index else "") + _label_value(column, value)
+    return text
 
 
 def _label_value(column: str, value: object) -> str:
