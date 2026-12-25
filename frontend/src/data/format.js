@@ -83,3 +83,6 @@ export function formatBrowser(userAgent) {
   const system = find([['Windows', 'Windows'], ['Android', 'Android'], ['iPhone', 'iPhone'], ['Mac OS', 'Mac'], ['Linux', 'Linux']])
   return `${browser ?? 'Unknown browser'}${system ? ` on ${system}` : ''}`
 }
+
+/** 'Asha Rao' becomes 'AR'. */
+export const initials = (name) => name.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase()

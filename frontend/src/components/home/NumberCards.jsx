@@ -1,5 +1,5 @@
 import { formatShort } from '../../data/format.js'
-import { MEASURES, measureFormat, measureName, percentOf, valueOf } from '../../data/sales.js'
+import { changeOf, MEASURES, measureFormat, measureName, valueOf } from '../../data/sales.js'
 import { useDataset } from '../../stores/datasetStore.js'
 import { useHome } from '../../stores/homeStore.js'
 import Icon from '../Icon.jsx'
@@ -30,20 +30,19 @@ export default function NumberCards({ data }) {
 }
 
 // These stay the same between renders, so CountUp does not start again.
-const MEASURE_FORMATS = {
+export const MEASURE_FORMATS = {
   INR: (value) => formatShort(value, 'INR'),
   USD: (value) => formatShort(value, 'USD'),
   number: (value) => formatShort(Math.round(value), 'number'),
 }
 
 /** The change against the year before, for example +12%. */
-function Change({ data, measure }) {
+export function Change({ data, measure }) {
   const { filters } = useHome()
   if (!filters.year) return <span className="text-[13px] text-quiet">All years</span>
-  const before = data.previous_totals && valueOf(data.previous_totals, measure)
-  if (!before) return <span className="text-[13px] text-quiet">Nothing to compare with</span>
-
-  const change = Math.round(percentOf(valueOf(data.totals, measure) - before, before))
+  const exact = changeOf(data, measure)
+  if (exact === null) return <span className="text-[13px] text-quiet">Nothing to compare with</span>
+  const change = Math.round(exact)
   const isUp = change >= 0
   return (
     <span className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-quiet">

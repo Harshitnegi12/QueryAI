@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { formatCount, MONTHS } from '../../data/format.js'
 import { useDataset } from '../../stores/datasetStore.js'
 import { useHome } from '../../stores/homeStore.js'
+import CardTitle from '../CardTitle.jsx'
 
 /** Weekday numbers as SQLite gives them: 0 is Sunday. */
 const DAYS = [[1, 'Monday'], [2, 'Tuesday'], [3, 'Wednesday'], [4, 'Thursday'], [5, 'Friday'], [6, 'Saturday'], [0, 'Sunday']]
@@ -18,7 +19,7 @@ export default function BusyDays({ rows }) {
   return (
     <section className="card">
       <div className="mb-3.5 flex flex-wrap items-center justify-between gap-x-3">
-        <h2>Busy days</h2>
+        <CardTitle icon="calendar">Busy days</CardTitle>
         <span className="text-[13px] text-quiet">{pointed || 'Point at a square to read it'}</span>
       </div>
       <p className="sr-only">

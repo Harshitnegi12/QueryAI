@@ -1,13 +1,19 @@
 import { formatDollars } from '../data/format.js'
 import { EXAMPLES } from '../data/landing.js'
 import BarList from './BarList.jsx'
+import DesignPart from './DesignPart.jsx'
 import Logo from './Logo.jsx'
 import ModeButton from './ModeButton.jsx'
 
 const example = EXAMPLES[1]
 
-/** Logo on top, a form on the left and an example answer beside it. */
+/** The page around the login and request forms, in the chosen design. */
 export default function FormPage({ children }) {
+  return <DesignPart name="FormPage" fallback={ClassicFormPage}>{children}</DesignPart>
+}
+
+/** Logo on top, a form on the left and an example answer beside it. */
+function ClassicFormPage({ children }) {
   return (
     <div className="grid min-h-screen bg-card lg:grid-cols-2">
       <main className="flex flex-col gap-7 px-6 py-6 lg:px-7">

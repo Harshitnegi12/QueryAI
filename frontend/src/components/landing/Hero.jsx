@@ -26,8 +26,8 @@ export default function Hero() {
               Type a question. QueryAI writes the SQL, checks it, runs it with read-only access, and returns a chart and a table.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Link to="/login" className="btn btn-primary btn-shine min-h-12 px-[22px]">Log in</Link>
-              <Link to="/request-access" className="btn btn-quiet min-h-12">Request access</Link>
+              <Link to="/request-access" className="btn btn-primary btn-shine min-h-12 px-[22px]">Request access</Link>
+              <Link to="/login" className="btn btn-quiet min-h-12">Log in</Link>
             </div>
           </div>
         </div>

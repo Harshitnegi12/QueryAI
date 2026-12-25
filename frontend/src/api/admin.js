@@ -3,6 +3,7 @@ import { api } from './client.js'
 
 const EMPLOYEES_KEY = ['employees']
 const REQUESTS_KEY = ['access-requests']
+const CHECK_EVERY = 60_000
 
 export function useEmployees() {
   return useQuery({
@@ -22,12 +23,14 @@ export function useSaveEmployee() {
   })
 }
 
-/** People waiting for an account. */
-export function useAccessRequests() {
+/** People waiting for an account. Only admins may ask for this list. */
+export function useAccessRequests({ enabled = true } = {}) {
   return useQuery({
+    enabled,
     queryKey: REQUESTS_KEY,
     queryFn: async () => (await api.get('/admin/access-requests')).data,
     staleTime: 0,
+    refetchInterval: CHECK_EVERY,
   })
 }
 

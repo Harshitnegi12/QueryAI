@@ -1,6 +1,7 @@
 import { capitalise, formatDate, formatMoney } from '../../data/format.js'
 import { useDataset } from '../../stores/datasetStore.js'
 import { usePanel } from '../../stores/panelStore.js'
+import CardTitle from '../CardTitle.jsx'
 
 const STATUS_ROLES = { Delivered: 'role-1', Paid: 'role-1', Shipped: 'role-2', Cancelled: 'role-3' }
 
@@ -14,7 +15,7 @@ export default function LatestOrders({ orders }) {
   const place = capitalise(words.place[0])
   return (
     <section className="card">
-      <h2 className="mb-1.5">Latest {words.order[1]}</h2>
+      <div className="mb-1.5"><CardTitle icon="report" role={2}>Latest {words.order[1]}</CardTitle></div>
       <table className="table table-stack">
         <thead>
           <tr>

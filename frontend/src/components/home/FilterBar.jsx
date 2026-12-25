@@ -1,6 +1,7 @@
 import { MONTHS } from '../../data/format.js'
 import { useDataset } from '../../stores/datasetStore.js'
 import { useHome } from '../../stores/homeStore.js'
+import CardTitle from '../CardTitle.jsx'
 import Icon from '../Icon.jsx'
 import Segments from '../Segments.jsx'
 
@@ -9,13 +10,13 @@ const PICKABLE = ['month', 'category', 'place', 'product']
 /** The picked filters, each with a cross, and the year. */
 export default function FilterBar() {
   const { filters, toggle, setYear, clear } = useHome()
-  const { shortName, years } = useDataset()
+  const { years } = useDataset()
   const picked = PICKABLE.filter((name) => filters[name])
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="mr-1.5 text-[17px]">{shortName} overview</h2>
+        <div className="mr-1.5"><CardTitle icon="chart">Sales overview</CardTitle></div>
         {picked.map((name) => {
           const text = name === 'month' ? MONTHS[filters.month - 1] : filters[name]
           return (

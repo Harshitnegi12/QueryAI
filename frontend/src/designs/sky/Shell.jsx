@@ -1,0 +1,82 @@
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { useAccessRequests } from '../../api/admin.js'
+import DatasetPicker from '../../components/DatasetPicker.jsx'
+import HelpTips from '../../components/HelpTips.jsx'
+import Icon from '../../components/Icon.jsx'
+import LogoutButton from '../../components/LogoutButton.jsx'
+import MenuLinks from '../../components/MenuLinks.jsx'
+import ModeButton from '../../components/ModeButton.jsx'
+import { initials } from '../../data/format.js'
+import HelpAndMode, { useIsHelpOpen } from './HelpAndMode.jsx'
+import SkyLogo from './SkyLogo.jsx'
+import Waves from './Waves.jsx'
+
+/** The frame of every page: a pale blue menu, then the page with a large heading. */
+export default function Shell({ user, page, pageKey, children }) {
+  const isHelpOpen = useIsHelpOpen()
+  return (
+    <div className="sky-shell">
+      <Menu user={user} />
+      <main key={pageKey} className="sky-main animate-page">
+        <Waves kind="header" />
+        <Header user={user} page={page} />
+        {isHelpOpen && <HelpTips tips={page.help} />}
+        {children}
+      </main>
+    </div>
+  )
+}
+
+function Menu({ user }) {
+  const [isOpen, setIsOpen] = useState(false)
+  const close = () => setIsOpen(false)
+  return (
+    <nav aria-label="Main" className="sky-menu">
+      <div className="flex items-center justify-between">
+        <SkyLogo to="/dashboard" onClick={close} />
+        <button type="button" className="sky-menu-button btn btn-primary" aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>
+          {isOpen ? 'Close' : 'Menu'}
+        </button>
+      </div>
+      <div className="sky-menu-links" data-open={isOpen}>
+        <DatasetPicker />
+        <MenuLinks user={user} onPick={close} />
+        <div className="mt-auto pt-6">
+          <ModeButton className="nav-item" />
+          <LogoutButton />
+        </div>
+      </div>
+      <Waves kind="menu" />
+    </nav>
+  )
+}
+
+function Header({ user, page }) {
+  return (
+    <header className="flex flex-wrap items-start justify-between gap-3">
+      <div className="min-w-0">
+        <h1 className="text-[clamp(25px,3vw,32px)]">{page.name}</h1>
+        <p className="mt-0.5 text-quiet">{page.about}</p>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        {/* On a wide screen Home shows this box in its right column. */}
+        <HelpAndMode className={page.path === '/dashboard' ? 'sky-narrow-only' : ''} />
+        {user.role === 'admin' && <Bell />}
+        <Link to="/profile" className="sky-round sky-me" aria-label={`Your profile, ${user.name}`}>{initials(user.name)}</Link>
+      </div>
+    </header>
+  )
+}
+
+/** A red dot means that somebody waits for approval. */
+function Bell() {
+  const { data: requests = [] } = useAccessRequests()
+  const label = requests.length ? `Access requests, ${requests.length} waiting` : 'Access requests, none waiting'
+  return (
+    <Link to="/admin/employees" className="sky-round" aria-label={label} title={label}>
+      <Icon name="bell" />
+      {requests.length > 0 && <span className="sky-dot" />}
+    </Link>
+  )
+}

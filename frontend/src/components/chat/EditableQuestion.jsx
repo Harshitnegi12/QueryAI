@@ -4,7 +4,7 @@ import { useState } from 'react'
  * A question made of words that can be changed. `editable` holds the plan, its words and
  * the choices for each word. The page can follow the pointed word with `onPoint`.
  */
-export default function EditableQuestion({ editable, onChange, onPoint, isBusy = false }) {
+export default function EditableQuestion({ editable, onChange, onPoint, isBusy = false, className = 'text-[17px] leading-[1.7]' }) {
   const [open, setOpen] = useState(null)
   const { plan, words, changes } = editable
   const isOpen = open !== null && words.some((word) => word.key === open)
@@ -15,7 +15,7 @@ export default function EditableQuestion({ editable, onChange, onPoint, isBusy =
   }
   return (
     <div>
-      <p className="text-[17px] leading-[1.7] font-semibold">
+      <p className={`font-semibold ${className}`}>
         {words.map(({ text, role, key }, index) =>
           key ? (
             <button

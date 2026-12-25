@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router'
 import AppLayout from './components/AppLayout.jsx'
+import DesignBar from './components/DesignPicker.jsx'
+import DesignPart from './components/DesignPart.jsx'
 import Skeleton from './components/Skeleton.jsx'
 import { ALL_PAGES } from './data/pages.js'
 import NotFound from './pages/NotFound.jsx'
@@ -33,10 +35,9 @@ function useEarlyLoading() {
 
 function AppPage({ path }) {
   useEarlyLoading()
-  const Page = PAGES[path]
   return (
     <Suspense fallback={<Skeleton className="h-80" />}>
-      <Page />
+      <DesignPart name={path} fallback={PAGES[path]} />
     </Suspense>
   )
 }
@@ -50,8 +51,9 @@ export default function App() {
 
   return (
     <Suspense>
+      <DesignBar />
       <Routes>
-        <Route path="/" element={<Landing />} />
+        <Route path="/" element={<DesignPart name="Landing" fallback={Landing} />} />
         <Route path="/login" element={<Login />} />
         <Route path="/request-access" element={<RequestAccess />} />
         <Route element={<AppLayout />}>

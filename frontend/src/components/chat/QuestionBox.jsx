@@ -59,7 +59,10 @@ export default function QuestionBox({ onAsk, isBusy = false, isAbove = false, au
           setActive(-1)
         }}
       />
-      <button type="submit" className="btn btn-primary min-h-12 px-6" disabled={isBusy}>Ask</button>
+      <button type="submit" className="btn btn-primary min-h-12 px-6" disabled={isBusy}>
+        <span className="extra-icon"><Icon name="send" size={18} /></span>
+        Ask
+      </button>
       {showList && (
         <ul id="question-matches" role="listbox" className={`absolute inset-x-0 z-20 overflow-hidden rounded-[10px] border border-line bg-card shadow-lg ${isAbove ? 'bottom-[calc(100%+18px)]' : 'top-[calc(100%+6px)]'}`}>
           {matches.map((match, index) => (

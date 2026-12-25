@@ -11,9 +11,10 @@ const NARROW = 520
 /**
  * A line over time, drawn as plain SVG so pages open fast. Rows look like { name, value }.
  * `format` is INR, USD or number. `previous` adds a dashed line, as { name, values }.
+ * `isSoft` draws a rounded line with a dot on every point, and a bubble on the best one.
  * With `onPick` a point can be clicked, and `picked` is the position of the chosen one.
  */
-export default function TrendChart({ rows, name, format, previous, picked, onPick }) {
+export default function TrendChart({ rows, name, format, previous, picked, onPick, isSoft = false }) {
   const [box, width] = useWidth()
   const [active, setActive] = useState(null)
 
@@ -24,7 +25,7 @@ export default function TrendChart({ rows, name, format, previous, picked, onPic
   const [lowest, highest] = [ticks[0], ticks.at(-1)]
   const x = (index) => SPACE.left + (rows.length > 1 ? (index / (rows.length - 1)) * chartWidth : chartWidth / 2)
   const y = (value) => SPACE.top + (1 - (value - lowest) / (highest - lowest)) * chartHeight
-  const drawLine = (points) => points.map((value, index) => `${index ? 'L' : 'M'}${x(index)},${y(value)}`).join('')
+  const drawLine = (points) => (isSoft ? softPath : straightPath)(points.map((value, index) => [x(index), y(value)]))
 
   const line = drawLine(values)
   const area = `${line}L${x(rows.length - 1)},${y(lowest)}L${x(0)},${y(lowest)}Z`
@@ -35,8 +36,10 @@ export default function TrendChart({ rows, name, format, previous, picked, onPic
     const position = (clientX - currentTarget.getBoundingClientRect().left - SPACE.left) / chartWidth
     setActive(Math.min(rows.length - 1, Math.max(0, Math.round(position * (rows.length - 1)))))
   }
-  const point = rows[active]
-  const dot = point ? active : picked
+  const best = isSoft ? values.indexOf(Math.max(...values)) : undefined
+  const dot = active ?? picked ?? best
+  const shown = isSoft ? dot : active
+  const point = rows[shown]
 
   return (
     <div ref={box} className="relative" style={{ height: HEIGHT }}>
@@ -62,9 +65,11 @@ export default function TrendChart({ rows, name, format, previous, picked, onPic
           {!onPick && rows.map((row, index) => index % labelStep === 0 && (
             <text key={index} x={x(index)} y={HEIGHT - 8} textAnchor="middle" fontSize={13} fill="var(--ink2)">{row.name}</text>
           ))}
-          <path d={area} fill="var(--c1)" fillOpacity={0.12} />
+          {isSoft && <SoftShade />}
+          <path d={area} fill={isSoft ? 'url(#soft-shade)' : 'var(--c1)'} fillOpacity={isSoft ? 1 : 0.12} />
           {previous && <path d={drawLine(previous.values)} fill="none" stroke="var(--ink2)" strokeWidth={1.6} strokeDasharray="5 4" />}
           <path d={line} fill="none" stroke="var(--c1)" strokeWidth={2.5} strokeLinejoin="round" />
+          {isSoft && rows.map((row, index) => <circle key={index} cx={x(index)} cy={y(row.value)} r={4.5} fill="var(--c1)" />)}
           {rows[dot] && <circle cx={x(dot)} cy={y(rows[dot].value)} r={6} fill="var(--c1)" stroke="var(--s1)" strokeWidth={2} />}
         </svg>
       )}
@@ -81,17 +86,46 @@ export default function TrendChart({ rows, name, format, previous, picked, onPic
           {isShort ? row.name.at(0) : row.name}
         </button>
       ))}
-      {point && (
+      {point && width > 0 && (
         <div
-          className="pointer-events-none absolute top-0 left-0 z-10 rounded-lg bg-ink px-3 py-1.5 whitespace-nowrap text-ground"
-          style={{ transform: `translate(${x(active)}px, ${y(point.value)}px) translate(${active > rows.length / 2 ? 'calc(-100% - 12px)' : '12px'}, -50%)` }}
+          className={`pointer-events-none absolute top-0 left-0 z-10 rounded-lg px-3 py-1.5 whitespace-nowrap ${isSoft ? 'border border-line bg-card shadow-lg' : 'bg-ink text-ground'}`}
+          style={{ transform: `translate(${x(shown)}px, ${y(point.value)}px) translate(${shown > rows.length / 2 ? 'calc(-100% - 12px)' : '12px'}, -50%)` }}
         >
           <p className="text-[13px]">{point.name}</p>
           <p className="font-semibold tabular-nums">{formatValue(point.value, format)}</p>
-          {previous && <p className="text-[13px] tabular-nums">{previous.name}: {formatValue(previous.values[active], format)}</p>}
+          {previous && <p className="text-[13px] tabular-nums">{previous.name}: {formatValue(previous.values[shown], format)}</p>}
         </div>
       )}
     </div>
+  )
+}
+
+const straightPath = (points) => points.map(([x, y], index) => `${index ? 'L' : 'M'}${x},${y}`).join('')
+
+/** A curve through all points that never goes above or below its neighbours. */
+function softPath(points) {
+  if (points.length < 3) return straightPath(points)
+  const slopes = points.slice(1).map(([x, y], index) => (y - points[index][1]) / (x - points[index][0]))
+  const bends = points.map((_, index) => {
+    const [before, after] = [slopes[index - 1] ?? slopes[index], slopes[index] ?? slopes[index - 1]]
+    return before * after <= 0 ? 0 : (2 * before * after) / (before + after)
+  })
+  return points.slice(1).reduce((path, [x, y], index) => {
+    const [lastX, lastY] = points[index]
+    const third = (x - lastX) / 3
+    return `${path}C${lastX + third},${lastY + bends[index] * third} ${x - third},${y - bends[index + 1] * third} ${x},${y}`
+  }, `M${points[0]}`)
+}
+
+/** The colour below a soft line, fading towards the axis. */
+function SoftShade() {
+  return (
+    <defs>
+      <linearGradient id="soft-shade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="var(--c1)" stopOpacity={0.45} />
+        <stop offset="1" stopColor="var(--c1)" stopOpacity={0.05} />
+      </linearGradient>
+    </defs>
   )
 }
 

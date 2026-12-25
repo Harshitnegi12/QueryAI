@@ -3,9 +3,12 @@ import { useOutletContext } from 'react-router'
 import { errorMessage } from '../api/client.js'
 import { useChangePassword, useMySessions } from '../api/profile.js'
 import BarList from '../components/BarList.jsx'
+import { DesignChoices } from '../components/DesignPicker.jsx'
 import ErrorCard from '../components/ErrorCard.jsx'
 import Skeleton from '../components/Skeleton.jsx'
 import { formatBrowser, formatDay, formatDuration, formatTime } from '../data/format.js'
+import { DESIGNS } from '../designs/index.js'
+import { useHasColours } from '../stores/designStore.js'
 import { useTheme } from '../stores/themeStore.js'
 
 const DAYS_SHOWN = 7
@@ -24,7 +27,7 @@ export default function Profile() {
         {sessions && <ActiveHours sessions={sessions} />}
       </div>
       {sessions && <Logins sessions={sessions.slice(0, LOGINS_SHOWN)} />}
-      <AppColour />
+      <Appearance />
       <ChangePassword />
     </>
   )
@@ -106,17 +109,21 @@ const PALETTES = [
   { value: 'purple', name: 'Blue and purple' },
 ]
 
-function AppColour() {
+function Appearance() {
   const { palette, setPalette } = useTheme()
+  const hasColours = useHasColours()
   return (
     <section className="card">
-      <h2>App colour</h2>
+      <h2>Design and colour</h2>
       <p className="mt-1 mb-3.5 text-quiet">Changes only this browser.</p>
-      <div className="flex flex-wrap gap-2">
-        {PALETTES.map(({ value, name }) => (
-          <button key={value} type="button" className="chip" aria-pressed={palette === value} onClick={() => setPalette(value)}>{name}</button>
-        ))}
-      </div>
+      {DESIGNS.length > 1 && <DesignChoices className="mb-3 gap-2" />}
+      {hasColours && (
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Colour">
+          {PALETTES.map(({ value, name }) => (
+            <button key={value} type="button" className="chip" aria-pressed={palette === value} onClick={() => setPalette(value)}>{name}</button>
+          ))}
+        </div>
+      )}
     </section>
   )
 }

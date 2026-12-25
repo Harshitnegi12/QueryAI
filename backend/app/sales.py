@@ -12,7 +12,8 @@ LATEST_ORDERS = 6
 MEASURES = """
 ROUND(COALESCE(SUM(amount), 0), 2) AS revenue,
 COUNT(DISTINCT order_id)           AS orders,
-COALESCE(SUM(units), 0)            AS units
+COALESCE(SUM(units), 0)            AS units,
+COUNT(DISTINCT customer)           AS customers
 """
 
 
@@ -63,7 +64,7 @@ class SalesTable:
     def over_time(self, group: str, periods: range, filters: Filters) -> list[dict]:
         """Totals for every month or year. A period without sales is there with zeros."""
         found = {row["name"]: row for row in self.grouped(group, filters)}
-        empty = {"revenue": 0, "orders": 0, "units": 0}
+        empty = {"revenue": 0, "orders": 0, "units": 0, "customers": 0}
         return [found.get(period, {"name": period, **empty}) for period in periods]
 
 

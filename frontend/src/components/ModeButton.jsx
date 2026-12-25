@@ -3,7 +3,7 @@ import { useTheme } from '../stores/themeStore.js'
 import Icon from './Icon.jsx'
 
 /** Switches between day and night with a short fade, where the browser supports it. */
-export default function ModeButton() {
+export default function ModeButton({ className = 'btn btn-quiet' }) {
   const { mode, toggleMode } = useTheme()
   const isNight = mode === 'night'
   const change = () => {
@@ -12,7 +12,7 @@ export default function ModeButton() {
   }
 
   return (
-    <button type="button" className="btn btn-quiet" onClick={change}>
+    <button type="button" className={className} onClick={change}>
       <Icon name={isNight ? 'sun' : 'moon'} />
       {isNight ? 'Day' : 'Night'}
     </button>

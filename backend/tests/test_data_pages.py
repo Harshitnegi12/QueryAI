@@ -14,7 +14,7 @@ def test_dashboard_totals_match_the_breakdowns(client, login):
 def test_dashboard_for_one_year(client, login):
     login("employee")
     data = client.get("/api/dashboard", params={"year": 2025}).json()
-    assert data["totals"] == {"revenue": 450.58, "orders": 80, "units": 442}
+    assert data["totals"] == {"revenue": 450.58, "orders": 80, "units": 442, "customers": 46}
     assert data["previous_totals"]["revenue"] == 477.53
     assert len(data["series"]) == len(data["previous_series"]) == 12
     assert client.get("/api/dashboard", params={"year": 1999}).status_code == 422
